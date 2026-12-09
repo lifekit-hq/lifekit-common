@@ -1,5 +1,29 @@
 # Changelog
 
+## [6.0.0](https://github.com/lifekit-hq/lifekit-common/compare/v5.9.1...v6.0.0) (2026-12-09)
+
+
+### ⚠ BREAKING CHANGES
+
+* **config:** apps that did not run `--max-warnings 0` now fail `ng lint` on raw controls, local currency formatting, reasonless or unused disables, inline styles, and raw px or `!` classes. See docs/MIGRATING-TO-6.md.
+* **ui:** an app that relied on no attribute meaning Carbon now renders Lifekit; set `data-preset="carbon"` to keep Carbon. Nothing else is required beyond the upgrade. The pre-paint script changed, so its CSP hash changes: apps that pin it re-run `lifekit-theme-sync`.
+
+### Features
+
+* **config:** make lint guardrails errors and require a reason on every disable ([#436](https://github.com/lifekit-hq/lifekit-common/issues/436)) ([d7c2f7e](https://github.com/lifekit-hq/lifekit-common/commit/d7c2f7eb79b553b6f4087162c5ce038b0668b2ff))
+* **config:** run the stylelint preset in CI with Tailwind accepted and !important, ::ng-deep and 100vh banned ([#432](https://github.com/lifekit-hq/lifekit-common/issues/432)) ([9b12011](https://github.com/lifekit-hq/lifekit-common/commit/9b12011614fda8744bcd9e717e212316efc48b93))
+* **tokens:** drift check fails apps that skip the shared pieces ([#426](https://github.com/lifekit-hq/lifekit-common/issues/426)) ([7c98471](https://github.com/lifekit-hq/lifekit-common/commit/7c98471be36c6225cd92ed8d9290fe1ffba7a6bc))
+* **ui:** add cmn-settings-page, the default Account, About and Session frame ([#437](https://github.com/lifekit-hq/lifekit-common/issues/437)) ([ea17513](https://github.com/lifekit-hq/lifekit-common/commit/ea17513e21268b438393e0a13d53c36e8d88aa25))
+* **ui:** add provideLifekitApp to compose the shared app providers in one call ([#435](https://github.com/lifekit-hq/lifekit-common/issues/435)) ([6937133](https://github.com/lifekit-hq/lifekit-common/commit/6937133b40b870bfa33757bd65ffc0049842adc7))
+* **ui:** make Lifekit the default design preset, Carbon selectable ([#424](https://github.com/lifekit-hq/lifekit-common/issues/424)) ([c30adb5](https://github.com/lifekit-hq/lifekit-common/commit/c30adb5da2f3bbdf57b37f706734fac5326a51ef))
+* **ui:** offer every design preset to every app with no configuration ([#427](https://github.com/lifekit-hq/lifekit-common/issues/427)) ([84e7a6e](https://github.com/lifekit-hq/lifekit-common/commit/84e7a6e5dca58a6c670bf6e2d10487dbf3676f78))
+
+
+### Bug Fixes
+
+* **config:** allow API field names, widen page-root glob, real peer ranges, lint-staged --no-stash ([#433](https://github.com/lifekit-hq/lifekit-common/issues/433)) ([230d00f](https://github.com/lifekit-hq/lifekit-common/commit/230d00f9b58242a76efe35bfcb2b2e5765df83fa))
+* **ui:** size the phone shell frame by CSS alone, drop the viewport heal ([#430](https://github.com/lifekit-hq/lifekit-common/issues/430)) ([c507c55](https://github.com/lifekit-hq/lifekit-common/commit/c507c5538ffb833c04b962ee581f4294d07cd543))
+
 ## [5.9.1](https://github.com/lifekit-hq/lifekit-common/compare/v5.9.0...v5.9.1) (2026-11-24)
 
 
