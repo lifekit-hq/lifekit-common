@@ -2,7 +2,7 @@
    palette: it sets geometry, density, type and the anatomy hooks, and no --color-* (colour stays on
    the seed axis, so Linear's violet is an app's seed choice and light and dark both pass the same
    checks). Dark-first is the app's call: an app that wants it opts in with data-preset="linear" and
-   boots with data-theme="dark"; the library default stays Carbon.
+   boots with data-theme="dark"; the library default is Lifekit.
    - Type: Inter, the variable file with its optical-size axis, so a heading is drawn in the Display
      cut and body text in the text cut (font-optical-sizing is auto). Geist was rendered beside it
      and set wider, which costs the density this look is for. Inter alone was "the problem" before;
