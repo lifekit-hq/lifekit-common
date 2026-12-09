@@ -203,7 +203,7 @@ on a fixed bar height, safe-area insets included:
 Outside the phone shell all three are unset, and everything that reads them falls back to 0px.
 
 The shell also publishes the bottom cover on the document root as `--cmn-overlay-inset-bottom`
-(`CMN_OVERLAY_INSET_BOTTOM`), measured from the viewport's bottom edge, for overlays that live
+(`CMN_OVERLAY_INSET_BOTTOM`), the same cover as `--cmn-content-inset-bottom` since `<main>` ends on the viewport's bottom edge, for overlays that live
 outside `<main>`. The toast stack sits that far up plus 24px, and never below the bottom safe
 area; outside the phone shell the property is unset.
 
