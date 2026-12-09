@@ -209,6 +209,9 @@ Sections, in this order. An app includes only the ones that apply.
 
 Personal sections (Account tier) come before Workspace sections.
 
+`cmn-settings-page` draws Account, About and Session in this order and leaves the space between them
+for the app's sections: [SETTINGS-PAGE.md](SETTINGS-PAGE.md).
+
 ### Save model
 
 - **Toggles, selects and pickers apply immediately**, with the optimistic store patch and an error
