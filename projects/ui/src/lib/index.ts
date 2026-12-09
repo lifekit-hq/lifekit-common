@@ -137,9 +137,11 @@ export * from './services/theme/theme.service';
 // Providers
 export * from './providers/provide-app-mark';
 export * from './providers/provide-custom-icons';
+export * from './providers/provide-lifekit-app';
 export * from './providers/provide-lucide-icons';
 
 // Tokens
+export * from './tokens/app-seed';
 export * from './tokens/app-version';
 export * from './tokens/breakpoints';
 export * from './tokens/overlay-inset';

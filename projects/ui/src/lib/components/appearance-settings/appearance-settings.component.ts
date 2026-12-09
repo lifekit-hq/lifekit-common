@@ -14,6 +14,7 @@ import {DEFAULT_INTENSITY} from '@lifekit-hq/tokens/engine';
 import {AppearanceService, THEME_MODES} from '../../services/appearance/appearance.service';
 import {PresetService} from '../../services/preset/preset.service';
 import {type ThemePreference} from '../../services/theme/theme.service';
+import {APP_SEED} from '../../tokens/app-seed';
 import {SegmentedComponent, type SegmentedOption} from '../segmented/segmented.component';
 
 const LABELS: Record<ThemePreference, string> = {system: 'System', light: 'Light', dark: 'Dark'};
@@ -113,9 +114,9 @@ const DEVICE_CAPTION = 'On this device';
 export class AppearanceSettingsComponent {
   private readonly appearance = inject(AppearanceService);
   private readonly presets = inject(PresetService);
-  private readonly themeSeed = readAppSeed();
+  private readonly themeSeed = inject(APP_SEED) || readAppSeed();
 
-  /** The app's own colour as `#rrggbb` (an `APP_SEEDS` entry); defaults to the seed theme's. */
+  /** The app's own colour as `#rrggbb` (an `APP_SEEDS` entry); defaults to `APP_SEED`, then the seed theme's. */
   public readonly appSeed = input<string>('');
 
   protected readonly effectiveSeed = computed(() => this.appSeed() || this.themeSeed);

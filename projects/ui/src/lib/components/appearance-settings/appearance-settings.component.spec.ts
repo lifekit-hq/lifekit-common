@@ -15,6 +15,7 @@ import {
   PREFERS_MORE_CONTRAST,
   ThemeService,
 } from '../../services/theme/theme.service';
+import {APP_SEED} from '../../tokens/app-seed';
 import {AppearanceSettingsComponent} from './appearance-settings.component';
 
 const TEAL = '#175a6d';
@@ -120,6 +121,13 @@ describe('AppearanceSettingsComponent', () => {
       document.documentElement.style.setProperty('--app-seed', '#000000');
       fixture.detectChanges();
       expect(picker(fixture).getAttribute('app-seed')).toBe(TEAL);
+    });
+
+    it("takes the app's APP_SEED over the seed theme", () => {
+      document.documentElement.style.setProperty('--app-seed', TEAL);
+      TestBed.configureTestingModule({providers: [{provide: APP_SEED, useValue: '#8e3b8a'}]});
+      const fixture = setup(true);
+      expect(picker(fixture).getAttribute('app-seed')).toBe('#8e3b8a');
     });
 
     it('is overridden by an appSeed input', () => {
