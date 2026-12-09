@@ -9,7 +9,7 @@ import {SegmentedComponent} from '../../components/segmented/segmented.component
 import {type CmnTab, TabGroupComponent} from '../../components/tab-group/tab-group.component';
 import {TagComponent} from '../../components/tag/tag.component';
 import {ToggleComponent} from '../../components/toggle/toggle.component';
-import {PresetService, provideDesignPresets} from './preset.service';
+import {DEFAULT_PRESET, PresetService, provideDesignPresets} from './preset.service';
 
 /**
  * A preset for this story only. It is the whole contract in miniature: one rule under
@@ -17,7 +17,7 @@ import {PresetService, provideDesignPresets} from './preset.service';
  * values (radius, control height); the second is the hooks, the anatomy a value cannot change: a
  * framed field, a card held by a shadow, a tinted tab row with a filled tab, a tonal secondary
  * button, a pill segmented control and a wider toggle. The real presets live in
- * `@lifekit-hq/tokens/presets/` (Lifekit; Carbon, the default, is `theme.css`).
+ * `@lifekit-hq/tokens/presets/` (Lifekit, the default; Linear; Carbon is the base `theme.css` declares).
  */
 const DEMO_PRESET_CSS = `
 :root[data-preset='demo'] {
@@ -109,7 +109,7 @@ const OPTIONS = [
         <p class="mb-cmn-4 text-cmn-sm text-text-secondary">
           Nothing below knows about presets. Choosing Demo swaps token values (corners, control
           height) and the hooks (field frame, card shadow, tab style, secondary button, toggle
-          geometry), so the same components change anatomy; choosing Carbon puts them back.
+          geometry), so the same components change anatomy; choosing Lifekit puts them back.
         </p>
         <div class="mb-cmn-4 flex flex-wrap items-center gap-cmn-2">
           <cmn-button>Primary</cmn-button>
@@ -151,7 +151,7 @@ class StoryPresetPanelComponent {
     inject(DestroyRef).onDestroy(() => {
       observer.disconnect();
       style.remove();
-      this.presets.setPreset('carbon');
+      this.presets.setPreset(DEFAULT_PRESET);
     });
   }
 }
@@ -168,9 +168,9 @@ type Story = StoryObj<StoryPresetPanelComponent>;
 
 /**
  * The design preset is a root attribute, `data-preset`, next to `data-theme`; no attribute is
- * Carbon. `PresetService` sets it, persists it under `cmn-preset` and the pre-paint script restores
- * it before first paint. Pick Demo (a preset defined in this story only) and Carbon to watch the
- * same components change with no component change. In the toolbar, the Design global previews every
+ * Lifekit. `PresetService` sets it, persists it under `cmn-preset` and the pre-paint script restores
+ * it before first paint. Every app offers Lifekit and Carbon; pick Demo (a preset defined in this
+ * story only), Carbon and Lifekit to watch the same components change with no component change. In the toolbar, the Design global previews every
  * story in a preset the same way.
  */
 export const Playground: Story = {};

@@ -42,14 +42,20 @@ export const SyncedToAccount: Story = {
 export const DeviceOnly: Story = {};
 
 /**
- * An app that offers more than one design preset gets a Design control above the colour. The choice
- * is kept on this device whatever the caption below says about the rest: it is not part of the
- * account appearance. Picking Lifekit applies the real preset, whose stylesheet Storybook imports.
+ * Every app gets a Design control above the colour with no configuration: Lifekit, chosen, and
+ * Carbon. The choice is kept on this device whatever the caption below says about the rest: it is not
+ * part of the account appearance. Picking Carbon applies `data-preset="carbon"`.
  */
-export const WithDesignPresets: Story = {
+export const DesignDefault: Story = {};
+
+/**
+ * An app that imports another preset's stylesheet lists it with `provideDesignPresets`, and it joins
+ * the two every app has.
+ */
+export const WithAnotherPreset: Story = {
   decorators: [
     applicationConfig({
-      providers: [provideDesignPresets({id: 'lifekit', label: 'Lifekit'})],
+      providers: [provideDesignPresets({id: 'linear', label: 'Linear'})],
     }),
   ],
 };

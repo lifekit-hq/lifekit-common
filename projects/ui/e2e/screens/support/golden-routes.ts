@@ -1,11 +1,12 @@
 import {type BaselineRoute} from '@lifekit-hq/tokens/screen';
 import {type Page} from '@playwright/test';
 
-// The golden screens as baseline routes, shared by the Carbon specs (`templates.spec.ts`,
-// `controls.spec.ts`, `lists.spec.ts`, `shell.spec.ts`) and the other presets' (`lifekit.spec.ts`).
-// A preset is the Storybook toolbar's `preset` global: leave it out for Carbon, the default, and the
-// URLs and baseline names are the ones the Carbon specs always had; pass an id and each route is the
-// same story under that preset, its baseline named `<preset>-<screen>`.
+// The golden screens as baseline routes, shared by the default specs (`templates.spec.ts`,
+// `controls.spec.ts`, `lists.spec.ts`, `shell.spec.ts`) and the other presets' (`carbon.spec.ts`,
+// `linear.spec.ts`). A preset is the Storybook toolbar's `preset` global: leave it out for Lifekit,
+// the default an app gets with no attribute, and each route is the plain story with a baseline named
+// `<screen>`; pass an id and each route is the same story under that preset, its baseline named
+// `<preset>-<screen>`.
 
 const STORYBOOK_THEME = {light: 'light', dark: 'dark'} as const;
 

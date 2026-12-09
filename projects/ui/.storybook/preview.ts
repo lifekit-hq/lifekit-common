@@ -6,32 +6,32 @@ import {provideDesignPresets} from '../src/lib/services/preset/preset.service';
 // as Webpack does not have a PostCSS/Tailwind loader for raw CSS imports.
 
 /**
- * The design presets the toolbar previews. Carbon is the default and has no stylesheet; every other
- * entry needs its `@lifekit-hq/tokens/presets/<id>.css` imported in `storybook.css`. Adding a preset
- * is one entry here and that import.
+ * The design presets the toolbar previews. Lifekit is the default and Carbon the other every app
+ * offers, and both come with `theme.css`; every other entry needs its
+ * `@lifekit-hq/tokens/presets/<id>.css` imported in `storybook.css`. Adding a preset is one entry
+ * here and that import.
  */
 const PRESETS = [
-  {value: 'carbon', title: 'Carbon'},
   {value: 'lifekit', title: 'Lifekit'},
+  {value: 'carbon', title: 'Carbon'},
   {value: 'linear', title: 'Linear'},
 ];
-const DEFAULT_PRESET = 'carbon';
+const DEFAULT_PRESET = 'lifekit';
+const BUILT_IN = ['lifekit', 'carbon'];
 
 function activePreset(context: {globals: Record<string, unknown>}): string {
   return (context.globals['preset'] as string) ?? DEFAULT_PRESET;
 }
 
 /**
- * `PresetService` keeps a `data-preset` it is offered, so a story drawn in another preset is offered
- * the toolbar's choices (the appearance control then shows its Design entry). A Carbon story is drawn
- * as an app that stays on Carbon draws it, offered nothing else, so it has no Design control and the
- * Carbon screens do not move when a preset is added.
+ * `PresetService` keeps a `data-preset` it is offered, so a story drawn in a preset an app has to
+ * import (Linear) is offered it, next to the two every app has. A Lifekit or Carbon story is drawn
+ * as an app that configures nothing draws it, so the Design control lists just those two.
  */
 const withOfferedPresets: Decorator = (storyFn, context) => {
-  const offered =
-    activePreset(context) === DEFAULT_PRESET
-      ? []
-      : PRESETS.map(({value, title}) => ({id: value, label: title}));
+  const offered = BUILT_IN.includes(activePreset(context))
+    ? []
+    : PRESETS.map(({value, title}) => ({id: value, label: title}));
   return applicationConfig({providers: [provideDesignPresets(...offered)]})(storyFn, context);
 };
 

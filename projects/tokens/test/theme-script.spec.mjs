@@ -92,48 +92,48 @@ describe('theme script', () => {
 
 describe('theme script design preset', () => {
   it('sets data-preset from the stored id', () => {
-    assert.equal(runPage({preset: 'lifekit'}).preset, 'lifekit');
+    assert.equal(runPage({preset: 'carbon'}).preset, 'carbon');
     assert.equal(runPage({preset: 'soft-2'}).preset, 'soft-2');
   });
 
-  it('leaves the attribute off for no choice and for carbon on a page with no default', () => {
+  it('leaves the attribute off for no choice and for lifekit on a page with no default', () => {
     assert.equal(runPage({}).preset, undefined);
-    assert.equal(runPage({preset: 'carbon'}).preset, undefined);
+    assert.equal(runPage({preset: 'lifekit'}).preset, undefined);
   });
 
   it('keeps the page default when nothing is stored', () => {
-    assert.equal(runPage({pagePreset: 'lifekit'}).preset, 'lifekit');
+    assert.equal(runPage({pagePreset: 'carbon'}).preset, 'carbon');
   });
 
-  it('treats a stored carbon as a choice and removes the default the page ships', () => {
-    assert.equal(runPage({pagePreset: 'lifekit', preset: 'carbon'}).preset, undefined);
+  it('treats a stored lifekit as a choice and removes the default the page ships', () => {
+    assert.equal(runPage({pagePreset: 'carbon', preset: 'lifekit'}).preset, undefined);
   });
 
   it('lets a stored id win over the page default', () => {
-    assert.equal(runPage({pagePreset: 'lifekit', preset: 'soft'}).preset, 'soft');
+    assert.equal(runPage({pagePreset: 'carbon', preset: 'soft'}).preset, 'soft');
   });
 
   it('ignores a value that is not a plain id, so nothing hostile reaches the selector', () => {
-    for (const preset of ['', 'Lifekit', '1soft', "x'] { }", 'a b', 'a/b']) {
+    for (const preset of ['', 'Carbon', '1soft', "x'] { }", 'a b', 'a/b']) {
       assert.equal(runPage({preset}).preset, undefined, preset);
-      assert.equal(runPage({preset, pagePreset: 'lifekit'}).preset, 'lifekit', preset);
+      assert.equal(runPage({preset, pagePreset: 'carbon'}).preset, 'carbon', preset);
     }
   });
 
   it('survives blocked storage and still applies the theme', () => {
-    const page = runPage({preset: 'lifekit', storageThrows: true, osDark: true});
+    const page = runPage({preset: 'carbon', storageThrows: true, osDark: true});
     assert.equal(page.preset, undefined);
     assert.equal(page.theme, 'light');
     assert.equal(
-      runPage({preset: 'carbon', pagePreset: 'lifekit', storageThrows: true}).preset,
-      'lifekit'
+      runPage({preset: 'lifekit', pagePreset: 'carbon', storageThrows: true}).preset,
+      'carbon'
     );
   });
 
   it('is independent of the theme and of the seed colour', () => {
     const seed = storedSeed({seed: '#4f46e5', intensity: 0.45});
-    const page = runPage({preset: 'lifekit', stored: 'dark', seed});
-    assert.equal(page.preset, 'lifekit');
+    const page = runPage({preset: 'carbon', stored: 'dark', seed});
+    assert.equal(page.preset, 'carbon');
     assert.equal(page.theme, 'dark');
     assert.ok(Object.keys(page.style).length > 0);
   });
@@ -185,7 +185,7 @@ describe('theme script CSP hash', () => {
   // A script edit changes the hash every app pins in its CSP. Update this value
   // deliberately, in the same change, and say so in the release notes.
   it('is pinned', () => {
-    assert.equal(themeScriptCspHash(), "'sha256-lB2TK3fM1tmz+XVy+rs1kVppL/vjx0TWtCmXNmzwVYY='");
+    assert.equal(themeScriptCspHash(), "'sha256-i5+/3ztwR3Gsaam6qhRVHSvWcydl7zR85re76AbeGcQ='");
   });
 });
 

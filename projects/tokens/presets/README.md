@@ -1,12 +1,16 @@
 # Design presets
 
 A preset is a look the whole library can wear, chosen like a theme: `data-preset="<id>"` on
-`<html>`, next to `data-theme`. Carbon is the default and the unscoped values in `theme.css`, so
-**no attribute means Carbon** and there is no `carbon.css`. Colour is a third axis (the app's seed
-palette, set inline), so the result is theme x seed x preset.
+`<html>`, next to `data-theme`. **No attribute means Lifekit**: `theme.css` imports `lifekit.css`,
+whose rules match an absent attribute as well as `data-preset="lifekit"`, so an app gets it with no
+configuration. **Carbon** is the alternative every app offers, `data-preset="carbon"`: the unscoped
+values in `theme.css` itself, which show once nothing in `lifekit.css` matches, so there is no
+`carbon.css`. Colour is a third axis (the app's seed palette, set inline), so the result is theme x
+seed x preset.
 
 One preset is one file here, `<id>.css`, exported as `@lifekit-hq/tokens/presets/<id>.css`. An app
-imports only the presets it offers; an app that stays on Carbon imports nothing.
+imports only the others it offers (`linear.css`); an app that offers just Lifekit and Carbon imports
+nothing.
 
 ```css
 /* presets/example.css */
@@ -37,7 +41,9 @@ imports only the presets it offers; an app that stays on Carbon imports nothing.
 
 - **Own selector only.** Every rule is `:root[data-preset='<id>']`, optionally with
   `[data-theme='dark']`, plain or inside `@media`. That is specificity 0,2,0, so it beats the
-  unscoped `:root` of `theme.css` (0,1,0). `<id>` is the file name.
+  unscoped `:root` of `theme.css` (0,1,0). `<id>` is the file name. `lifekit.css`, the default, is
+  the one exception: its selector is `:root:is(:not([data-preset]), [data-preset='lifekit'])`, the
+  same specificity, so it also matches an absent attribute.
 - **Existing tokens only, never `--color-*`.** A preset sets names `theme.css` already declares, so
   the Carbon values stay the documented defaults. Colour stays on the seed axis.
 - **Restate what theme.css varies.** The preset's base rule is more specific than `theme.css`'s
@@ -81,7 +87,7 @@ same in every look. `test/hooks.spec.mjs` fails on a hook with no Carbon default
 1. Write `<id>.css` here; `npm run test:tokens` checks it.
 2. Import it in the app's entry stylesheet (Storybook's is `projects/ui/.storybook/storybook.css`)
    and list it in `provideDesignPresets` (app) and the toolbar list in `.storybook/preview.ts`.
-3. Add a section for it to `DESIGN.md`, and a spec like `projects/ui/e2e/screens/lifekit.spec.ts` that
+3. Add a section for it to `DESIGN.md`, and a spec like `projects/ui/e2e/screens/carbon.spec.ts` that
    passes its id to the shared golden routes; its baselines come from the Update screen baselines workflow.
 
-Shipped: `lifekit.css` (the library's own direction) and `linear.css` (dark, dense, quiet; it imports its own self-hosted Inter, so the font is fetched only when the preset is used); see `DESIGN.md`. Carbon is `theme.css`.
+Shipped: `lifekit.css` (the library's own direction, and the default: `theme.css` imports it) and `linear.css` (dark, dense, quiet; it imports its own self-hosted Inter, so the font is fetched only when the preset is used); see `DESIGN.md`. Carbon is `theme.css`.
