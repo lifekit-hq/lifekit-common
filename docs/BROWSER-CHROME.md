@@ -351,7 +351,8 @@ It takes files or directories (default: the current directory), reads `.css`, `.
 `.tsx` and `.html`, and skips `node_modules`, `dist`, `storybook-static`, `coverage`,
 dot-directories, `*.spec.*`, `*.test.*`, `*.stories.*` and `*.d.ts`. It prints every finding as
 `file:line [rule] message`, exits 1 when there is any, 2 on a usage error. There is no ignore list
-and no baseline: a finding is fixed, not suppressed.
+and no baseline for these rules: a finding is fixed, not suppressed. The app rules below are the one
+place with a waiver.
 
 | Rule                | Flags                                                                                                                                                                                                                                                                                                                                                                                             |
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -375,6 +376,60 @@ lifekit-common runs it against Storybook (`npm run design:scan`).
 
 The rule logic is adapted from [impeccable](https://github.com/pbakaus/impeccable) (Apache-2.0).
 See [`NOTICE.md`](../projects/tokens/NOTICE.md).
+
+### App conformance
+
+Run inside an app (a directory whose `package.json` depends on any `@lifekit-hq/*` package, which is
+the app's CI working directory), the same command also checks that the app behaves like the other
+lifekit apps, not only that its styles use the tokens. Elsewhere, lifekit-common's own `check:drift`
+among them, these rules do not run.
+
+```bash
+npx lifekit-chrome-check drift src                  # the latest release is read from the registry
+npx lifekit-chrome-check drift --latest 5.9.1 src   # or given: also LIFEKIT_LATEST=5.9.1
+```
+
+| Rule              | Flags                                                                                                                                                                                                                                                                                                     |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `design-presets`  | The app overrides the default design: a `data-preset` on `<html>` in a scanned HTML file other than `lifekit`, or `{provide: DESIGN_PRESETS}` in TS. Lifekit and Carbon are built in, so an app omits nothing; add presets with `provideDesignPresets`, and leave the look to the user (Settings, Design) |
+| `version-lag`     | A `@lifekit-hq/*` dependency resolves to more than one minor behind the latest release, or to an older major. The resolved version is the one in `package-lock.json`, else `node_modules`, else the declared range. One minor behind passes. Reported on the dependency's line in `package.json`          |
+| `theme-service`   | An import of `ThemeService` from any `@lifekit-hq/*` module (plain, aliased or `type`). Appearance goes through `AppearanceService` (`provideAccountAppearance()`), which keeps the account, the device cache and the page in step                                                                        |
+| `account-service` | A class named exactly `AccountService`, or `{provide: GATEWAY_ACCOUNT}` in TS. The account is `provideGatewayAccount()` and `inject(GATEWAY_ACCOUNT)`                                                                                                                                                     |
+| `waiver`          | The waiver file itself: invalid, expired, past the horizon, or matching nothing (below)                                                                                                                                                                                                                   |
+
+The latest release comes from `--latest`, then `LIFEKIT_LATEST`, then `npm view @lifekit-hq/tokens
+version` (the registry an app's CI already reaches to install the packages). When none gives one the
+command exits 2 rather than skip the rule, so a gate never passes unchecked. Source scanning skips the
+same files as the style rules (specs, stories, `node_modules`, `dist`) and reads comments as blank.
+
+#### Waivers
+
+A justified exception goes in `lifekit-waivers.json` at the app root, next to `package.json`:
+
+```json
+{
+  "waivers": [
+    {
+      "rule": "theme-service",
+      "path": "src/app/legacy",
+      "reason": "Legacy picker, replaced in #214",
+      "expires": "2027-01-31"
+    }
+  ]
+}
+```
+
+- `rule` is one of the four app rules; style rules cannot be waived.
+- `reason` is required.
+- `expires` is a `YYYY-MM-DD` date at most 90 days from today (`MAX_WAIVER_DAYS`). The waiver covers
+  that day and stops the next; an expired waiver is a `waiver` finding and the drift it covered
+  fails again.
+- `path` is optional: a file or a directory, relative to the app root. Without it the waiver covers
+  the rule across the app. A `version-lag` waiver takes `package.json` or no path.
+- A waiver that matches no finding is a `waiver` finding: delete it when the drift is fixed.
+
+What a live waiver covers is printed as `waived until <date> <file>:<line> [rule] <reason>` and does
+not fail the run. Renew a waiver by editing its date and reason in a reviewed PR, never by widening it.
 
 ## Icon check
 
