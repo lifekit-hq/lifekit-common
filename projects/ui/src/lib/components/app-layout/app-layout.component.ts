@@ -27,6 +27,7 @@ import {AppearanceService} from '../../services/appearance/appearance.service';
 import {CmnDialogService} from '../../services/dialog/dialog.service';
 import {CmnDrawerService} from '../../services/drawer/drawer.service';
 import {CmnPageActionsService} from '../../services/page-actions/page-actions.service';
+import {PresetService} from '../../services/preset/preset.service';
 import {CmnPullRefreshService} from '../../services/pull-refresh/pull-refresh.service';
 import {CmnShellService} from '../../services/shell/shell.service';
 import {ThemeService} from '../../services/theme/theme.service';
@@ -786,6 +787,9 @@ export class AppLayoutComponent {
   protected readonly overlayTabBarClasses = OVERLAY_TAB_BAR_CLASSES;
 
   constructor() {
+    // The shell puts the design preset in effect (the stored choice, else Lifekit) whatever the app
+    // configures; the Design control and `data-preset` need nothing from the app.
+    inject(PresetService);
     this.pageFrame.connect(() => this.chrome()?.title ?? '');
     this.shell.connect({
       scroller: () => this.main().nativeElement,

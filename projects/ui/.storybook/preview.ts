@@ -1,15 +1,11 @@
-import {applicationConfig, type Decorator, type Preview} from '@storybook/angular';
-
-import {provideDesignPresets} from '../src/lib/services/preset/preset.service';
+import {type Decorator, type Preview} from '@storybook/angular';
 
 // theme.css is injected via angular.json styles array — do not import here,
 // as Webpack does not have a PostCSS/Tailwind loader for raw CSS imports.
 
 /**
- * The design presets the toolbar previews. Lifekit is the default and Carbon the other every app
- * offers, and both come with `theme.css`; every other entry needs its
- * `@lifekit-hq/tokens/presets/<id>.css` imported in `storybook.css`. Adding a preset is one entry
- * here and that import.
+ * The design presets the toolbar previews: every preset the library ships, all of them in
+ * `theme.css`, so a story is drawn as an app that configures nothing draws it.
  */
 const PRESETS = [
   {value: 'lifekit', title: 'Lifekit'},
@@ -17,23 +13,10 @@ const PRESETS = [
   {value: 'linear', title: 'Linear'},
 ];
 const DEFAULT_PRESET = 'lifekit';
-const BUILT_IN = ['lifekit', 'carbon'];
 
 function activePreset(context: {globals: Record<string, unknown>}): string {
   return (context.globals['preset'] as string) ?? DEFAULT_PRESET;
 }
-
-/**
- * `PresetService` keeps a `data-preset` it is offered, so a story drawn in a preset an app has to
- * import (Linear) is offered it, next to the two every app has. A Lifekit or Carbon story is drawn
- * as an app that configures nothing draws it, so the Design control lists just those two.
- */
-const withOfferedPresets: Decorator = (storyFn, context) => {
-  const offered = BUILT_IN.includes(activePreset(context))
-    ? []
-    : PRESETS.map(({value, title}) => ({id: value, label: title}));
-  return applicationConfig({providers: [provideDesignPresets(...offered)]})(storyFn, context);
-};
 
 const withThemeAndPreset: Decorator = (storyFn, context) => {
   const theme = (context.globals['theme'] as string) ?? 'light';
@@ -73,7 +56,7 @@ const preview: Preview = {
       },
     },
   },
-  decorators: [withOfferedPresets, withThemeAndPreset],
+  decorators: [withThemeAndPreset],
 };
 
 export default preview;

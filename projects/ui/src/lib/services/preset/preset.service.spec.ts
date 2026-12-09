@@ -11,7 +11,7 @@ import {
 } from './preset.service';
 
 const CARBON: DesignPresetOption = {id: 'carbon', label: 'Carbon'};
-const LINEAR: DesignPresetOption = {id: 'linear', label: 'Linear'};
+const BRAND: DesignPresetOption = {id: 'brand', label: 'Brand'};
 const SOFT: DesignPresetOption = {id: 'soft', label: 'Soft'};
 
 class MemoryStorage implements Storage {
@@ -88,21 +88,43 @@ describe('PresetService', () => {
     expect(storage.getItem('cmn-preset')).toBeNull();
   });
 
-  it('offers Lifekit and Carbon with no configuration', () => {
+  it('offers every preset the library ships with no configuration', () => {
     const {service} = build({});
     expect(service.available).toEqual([
       {id: 'lifekit', label: 'Lifekit'},
       {id: 'carbon', label: 'Carbon'},
+      {id: 'linear', label: 'Linear'},
     ]);
   });
 
-  it('keeps Lifekit and Carbon first and ignores a repeat of either among the provided presets', () => {
+  it('keeps the shipped presets first and ignores a repeat of any among the provided presets', () => {
     const {service} = build({
-      offered: [LINEAR, {id: 'lifekit', label: 'Other'}, {id: 'carbon', label: 'Other'}, SOFT],
+      offered: [
+        BRAND,
+        {id: 'lifekit', label: 'Other'},
+        {id: 'carbon', label: 'Other'},
+        {id: 'linear', label: 'Other'},
+        SOFT,
+      ],
     });
-    expect(service.available.map(p => p.id)).toEqual(['lifekit', 'carbon', 'linear', 'soft']);
-    expect(service.available[0].label).toBe('Lifekit');
-    expect(service.available[1].label).toBe('Carbon');
+    expect(service.available.map(p => p.id)).toEqual([
+      'lifekit',
+      'carbon',
+      'linear',
+      'brand',
+      'soft',
+    ]);
+    expect(service.available.map(p => p.label).slice(0, 3)).toEqual([
+      'Lifekit',
+      'Carbon',
+      'Linear',
+    ]);
+  });
+
+  it('applies Linear with nothing provided, as the app has no way to offer it otherwise', () => {
+    const {service} = build({});
+    service.setPreset('linear');
+    expect(attribute()).toBe('linear');
   });
 
   it('sets data-preset, publishes the signal and persists a chosen preset', () => {
@@ -165,29 +187,29 @@ describe('PresetService', () => {
   });
 
   it('restores a stored preset the app offers', () => {
-    const {service} = build({stored: 'soft', offered: [LINEAR, SOFT]});
+    const {service} = build({stored: 'soft', offered: [BRAND, SOFT]});
     expect(service.preset()).toBe('soft');
     expect(attribute()).toBe('soft');
   });
 
   it('falls back to Lifekit, and clears the attribute the pre-paint script set, for a stored preset the app does not offer', () => {
     document.documentElement.setAttribute('data-preset', 'gone');
-    const {service} = build({stored: 'gone', offered: [LINEAR]});
+    const {service} = build({stored: 'gone', offered: [BRAND]});
     expect(service.preset()).toBe('lifekit');
     expect(attribute()).toBeNull();
   });
 
   it('keeps an offered data-preset already on the page when nothing is stored, as an app default', () => {
-    document.documentElement.setAttribute('data-preset', 'linear');
-    const {service, storage} = build({offered: [LINEAR]});
-    expect(service.preset()).toBe('linear');
-    expect(attribute()).toBe('linear');
+    document.documentElement.setAttribute('data-preset', 'brand');
+    const {service, storage} = build({offered: [BRAND]});
+    expect(service.preset()).toBe('brand');
+    expect(attribute()).toBe('brand');
     expect(storage.getItem('cmn-preset')).toBeNull();
   });
 
   it('lets a stored choice win over the data-preset already on the page', () => {
-    document.documentElement.setAttribute('data-preset', 'linear');
-    const {service} = build({stored: 'soft', offered: [LINEAR, SOFT]});
+    document.documentElement.setAttribute('data-preset', 'brand');
+    const {service} = build({stored: 'soft', offered: [BRAND, SOFT]});
     expect(service.preset()).toBe('soft');
     expect(attribute()).toBe('soft');
   });
@@ -218,8 +240,13 @@ describe('PresetService', () => {
   });
 
   it('reads DESIGN_PRESETS as the offered list', () => {
-    build({offered: [LINEAR]});
-    expect(TestBed.inject(DESIGN_PRESETS).map(p => p.id)).toEqual(['lifekit', 'carbon', 'linear']);
+    build({offered: [BRAND]});
+    expect(TestBed.inject(DESIGN_PRESETS).map(p => p.id)).toEqual([
+      'lifekit',
+      'carbon',
+      'linear',
+      'brand',
+    ]);
     expect(TestBed.inject(DESIGN_PRESETS)).toContainEqual(CARBON);
   });
 });

@@ -28,15 +28,24 @@ export const DEFAULT_PRESET = 'lifekit';
 /** Carbon: the alternative every app offers, selected by `data-preset="carbon"`. */
 export const CARBON_PRESET = 'carbon';
 
+/** Linear: dark, dense and quiet; every app offers it, selected by `data-preset="linear"`. */
+export const LINEAR_PRESET = 'linear';
+
 const DEFAULT_OPTION: DesignPresetOption = {id: DEFAULT_PRESET, label: 'Lifekit'};
 const CARBON_OPTION: DesignPresetOption = {id: CARBON_PRESET, label: 'Carbon'};
-const BUILT_IN_PRESETS: readonly DesignPresetOption[] = [DEFAULT_OPTION, CARBON_OPTION];
+const LINEAR_OPTION: DesignPresetOption = {id: LINEAR_PRESET, label: 'Linear'};
+const BUILT_IN_PRESETS: readonly DesignPresetOption[] = [
+  DEFAULT_OPTION,
+  CARBON_OPTION,
+  LINEAR_OPTION,
+];
 const PRESET_STORAGE_KEY = 'cmn-preset';
 
 /**
- * The presets the app offers, Lifekit first, then Carbon. Both ship in `theme.css`, so every app
- * offers them with no configuration and the appearance control shows its Design choice;
- * `provideDesignPresets` adds the others it imports.
+ * The presets the app offers: Lifekit first, then Carbon and Linear. Every preset the library ships
+ * comes with `theme.css`, so every app offers them with no configuration (no provider, no preset
+ * stylesheet, no `data-preset` in `index.html`) and the appearance control shows its Design choice.
+ * `provideDesignPresets` is only for a preset the app brings itself.
  */
 export const DESIGN_PRESETS = new InjectionToken<readonly DesignPresetOption[]>('DESIGN_PRESETS', {
   providedIn: 'root',
@@ -44,12 +53,12 @@ export const DESIGN_PRESETS = new InjectionToken<readonly DesignPresetOption[]>(
 });
 
 /**
- * Offers design presets besides Lifekit and Carbon, which every app already offers. Import each
- * one's stylesheet (`@lifekit-hq/tokens/presets/<id>.css`) in the app's entry stylesheet as well:
- * this only lists what a user can pick.
+ * Offers a design preset the app brings itself, next to the ones the library ships (Lifekit, Carbon
+ * and Linear), which every app already offers: an app never needs this for those. Import the
+ * preset's stylesheet in the app's entry stylesheet as well: this only lists what a user can pick.
  *
  * ```ts
- * provideDesignPresets({id: 'linear', label: 'Linear'})
+ * provideDesignPresets({id: 'brand', label: 'Brand'})
  * ```
  */
 export function provideDesignPresets(...presets: DesignPresetOption[]): EnvironmentProviders {
