@@ -290,7 +290,7 @@ Enforcement labels:
 | Ch3 | Scrub works by touch and by arrow keys                                                                                           | **enforced**: charts-core `scrub` specs (touch and keys) and the line and area chart specs                                                                |
 | $1  | All money and number display goes through one library formatter                                                                  | **enforced**: `formatMoney`, `cmnMoney` and `cmnNumber`, plus consumer-lint `lifekit/no-local-currency-format`                                            |
 | $2  | Deltas carry a sign; an ISO code appears when same-symbol currencies share a screen                                              | **enforced**: `money.spec.ts` across en-IE and uk-UA                                                                                                      |
-| X1  | Zero local copies: no raw `<button>`, `<input>`, `<select>`, `<textarea>` or `<table>` where a `cmn-*` exists                    | **enforced**: consumer-lint `lifekit/no-raw-controls`, a warning for one release and then an error; a disable comment gives its reason                    |
+| X1  | Zero local copies: no raw `<button>`, `<input>`, `<select>`, `<textarea>` or `<table>` where a `cmn-*` exists                    | **enforced**: consumer-lint `lifekit/no-raw-controls`, an error since 6.0; a disable comment gives its reason                                             |
 | X2  | Every component has a story for each state its category needs                                                                    | **enforced**: story-state                                                                                                                                 |
 | X3  | One primary number per screen; detail behind disclosure                                                                          | **review-only**: which number is primary is a product decision                                                                                            |
 | X4  | The NN/g heuristics pass on every new flow                                                                                       | **review-only**: they judge whole flows                                                                                                                   |
@@ -347,7 +347,7 @@ entry whose story lands fails the check until it is removed.
 | Empty state   | empty-state                                                  | `FirstUse`, `NoResults`, `Error`                                  |
 | Overlay       | dialog, drawer, command palette                              | one launcher story per service                                    |
 
-### Consumer lint (X1, $1, K3, page-root)
+### Consumer lint (X1, $1, K3, page-root, disables, inline styles, classes)
 
 `@lifekit-hq/config`'s ESLint preset carries the `lifekit` plugin for apps:
 
@@ -368,15 +368,26 @@ entry whose story lands fails the check until it is removed.
   `min-w-*`, `max-w-*` or `size-*` utility (any variant or `!`), or the CSS `padding`, `margin`,
   `width`, `min-width`, `max-width` and `inline-size` families. A dynamic `[class]` or `[ngClass]`
   expression is not read.
-- `lifekit/require-disable-reason` asks a comment that disables a `lifekit/*` rule to say why
-  after `--`, so each exception can be reviewed.
+- `lifekit/require-disable-reason` asks every comment that disables a rule, `lifekit/*` or not,
+  to say why after `--`, so each exception can be reviewed: `// eslint-disable-next-line rule -- why`.
+  The preset also reports a disable that no longer suppresses anything
+  (`linterOptions.reportUnusedDisableDirectives: 'error'`).
+- `@angular-eslint/template/no-inline-styles` is on with `allowNgStyle` and `allowBindToStyle` set
+  to `'dynamic'`: a `style` attribute and a constant `[style.x]` or `[ngStyle]` fail, a value only
+  known at run time (`[style.width.px]="column.width"`) passes.
+- `lifekit/no-restricted-classes` flags a raw px class (`w-[12px]`, `grid-cols-[1fr_200px]`) and an
+  important class (`!p-2`, `md:!p-2`, `p-2!`) in a template: the static `class` attribute,
+  `[class.x]`, and string literals in `[class]` and `[ngClass]`. A class chosen at run time is not
+  read.
 
 A lint rule sees one file, not the route table, so the preset applies `page-root` where a routed
 page lives: `*.page.ts` and `*.page.html`, `*-page.component.ts` and `*-page.component.html`, and
 anything under a `pages/` folder (inline templates included; specs and stories excluded). A component there that is not a routed page, such as an
 auth screen or a layout shell with its own frame, disables the rule with a reason.
 
-`page-root` is an error since 5.0; `no-raw-controls`, `no-local-currency-format` and `require-disable-reason` are warnings for one release, then errors. The library lints its own source with
+`page-root` is an error since 5.0; `no-raw-controls`, `no-local-currency-format` and
+`require-disable-reason` are errors since 6.0 (warnings through 5.x), as are `no-inline-styles` and
+`no-restricted-classes`. The library lints its own source with
 `createEslintConfig({consumerGuardrails: false})`, since that is where the components themselves
 are built. K3's two template rules are errors
 from the start.
