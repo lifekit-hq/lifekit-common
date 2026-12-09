@@ -379,6 +379,9 @@ test('the preset applies page-root to page files and their inline templates only
       'a/ok.page.ts': component('<cmn-page></cmn-page>'),
       'a/shell.component.ts': component('<div></div>', ", host: {class: 'p-4'}"),
       'a/x.page.spec.ts': component('<div></div>'),
+      'a/accounts/accounts-page.component.ts': component('<div></div>'),
+      'a/accounts/accounts-page.component.html': '<div></div>\n',
+      'a/accounts/accounts-page.component.spec.ts': component('<div></div>'),
     };
     for (const [name, text] of Object.entries(files)) {
       mkdirSync(join(dir, name, '..'), {recursive: true});
@@ -402,6 +405,9 @@ test('the preset applies page-root to page files and their inline templates only
       'a/ok.page.ts': [],
       'a/shell.component.ts': [],
       'a/x.page.spec.ts': [],
+      'a/accounts/accounts-page.component.ts': ['missing'],
+      'a/accounts/accounts-page.component.html': ['missing'],
+      'a/accounts/accounts-page.component.spec.ts': [],
     });
     assert.ok(
       results.every(result =>
@@ -409,6 +415,44 @@ test('the preset applies page-root to page files and their inline templates only
       ),
       'an error since 5.0'
     );
+  } finally {
+    rmSync(dir, {recursive: true, force: true});
+  }
+});
+
+test('naming-convention accepts API field names in object literals and Lit statics', async () => {
+  const {ESLint} = await import('eslint');
+  const {createEslintConfig} = await import('../eslint/index.mjs');
+  const dir = mkdtempSync(join(tmpdir(), 'naming-preset-'));
+  try {
+    writeFileSync(join(dir, 'tsconfig.json'), '{"compilerOptions":{}}');
+    const files = {
+      'api.ts': [
+        "export const body = {access_token: 'a', PushManager: 1, plainField: 2, MAX_RETRIES: 3};",
+        'export class El {',
+        '  public static styles = 1;',
+        '  public static properties = 2;',
+        '}',
+        '',
+      ].join('\n'),
+      'bad.ts': "export const body = {'x-y': 1, mixed_Case: 2};\n",
+    };
+    for (const [name, text] of Object.entries(files)) writeFileSync(join(dir, name), text);
+    const eslint = new ESLint({
+      cwd: dir,
+      overrideConfigFile: true,
+      overrideConfig: createEslintConfig({selectorPrefix: 'app', tsconfigRootDir: dir}),
+    });
+    const results = await eslint.lintFiles(Object.keys(files));
+    const naming = Object.fromEntries(
+      results.map(result => [
+        result.filePath.slice(dir.length + 1),
+        result.messages
+          .filter(m => m.ruleId === '@typescript-eslint/naming-convention')
+          .map(m => m.line),
+      ])
+    );
+    assert.deepEqual(naming, {'api.ts': [], 'bad.ts': [1]});
   } finally {
     rmSync(dir, {recursive: true, force: true});
   }

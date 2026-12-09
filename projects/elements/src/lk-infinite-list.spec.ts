@@ -6,7 +6,6 @@ import {LkInfiniteList} from './lk-infinite-list';
 
 /** Stands in for IntersectionObserver so a test decides when the sentinel comes into reach. */
 class FakeObserver {
-  // eslint-disable-next-line @typescript-eslint/naming-convention
   public static instances: FakeObserver[] = [];
 
   public observed = 0;

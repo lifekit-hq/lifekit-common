@@ -61,7 +61,6 @@ export class LkLineChart extends LitElement {
   private tokenKey = '';
   private themeObserver: MutationObserver | null = null;
 
-  // eslint-disable-next-line @typescript-eslint/naming-convention
   public static override styles = css`
     :host {
       display: block;
@@ -115,7 +114,6 @@ export class LkLineChart extends LitElement {
     }
   `;
 
-  // eslint-disable-next-line @typescript-eslint/naming-convention
   public static override properties: PropertyDeclarations = {
     points: {type: Array},
     label: {type: String},

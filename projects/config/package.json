@@ -11,7 +11,7 @@
   "peerDependencies": {
     "@eslint/js": "*",
     "@smarttools/eslint-plugin-rxjs": "*",
-    "angular-eslint": "*",
+    "angular-eslint": "^21.3.1 || ^22.0.0",
     "eslint": "*",
     "eslint-config-prettier": "*",
     "eslint-plugin-import": "*",
@@ -21,7 +21,8 @@
     "eslint-plugin-unused-imports": "*",
     "stylelint-config-standard-scss": "*",
     "stylelint-prettier": "*",
-    "typescript-eslint": "*"
+    "typescript": ">=5.9.0 <6.1.0",
+    "typescript-eslint": "^8.56.1"
   },
   "description": "lifekit tooling presets — ESLint, Prettier, Stylelint, base tsconfig",
   "license": "MIT",

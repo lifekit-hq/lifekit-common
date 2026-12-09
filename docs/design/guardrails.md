@@ -340,8 +340,8 @@ entry whose story lands fails the check until it is removed.
   after `--`, so each exception can be reviewed.
 
 A lint rule sees one file, not the route table, so the preset applies `page-root` where a routed
-page lives: `*.page.ts` and `*.page.html`, and anything under a `pages/` folder (inline templates
-included; specs and stories excluded). A component there that is not a routed page, such as an
+page lives: `*.page.ts` and `*.page.html`, `*-page.component.ts` and `*-page.component.html`, and
+anything under a `pages/` folder (inline templates included; specs and stories excluded). A component there that is not a routed page, such as an
 auth screen or a layout shell with its own frame, disables the rule with a reason.
 
 `page-root` is an error since 5.0; `no-raw-controls`, `no-local-currency-format` and `require-disable-reason` are warnings for one release, then errors. The library lints its own source with
