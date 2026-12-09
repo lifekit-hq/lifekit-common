@@ -84,6 +84,7 @@ export * from './components/select/select.component';
 export * from './components/selectable-card/selectable-card.component';
 export * from './components/session-section/session-section.component';
 export * from './components/setting-row/setting-row.component';
+export * from './components/settings-page/settings-page.component';
 export * from './components/settings-section/settings-section.component';
 export * from './components/sidebar-nav/sidebar-nav.component';
 export * from './components/skeleton/skeleton.component';
