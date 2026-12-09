@@ -180,6 +180,7 @@ test('no-restricted-classes flags raw px and important classes in templates', ()
         filename: 'a.html',
       },
       {code: '<p>w-[12px] !p-2 as text</p>', filename: 'a.html'},
+      {code: '<div class="flex {{ extra }} p-cmn-4"></div>', filename: 'a.html'},
     ],
     invalid: [
       {
@@ -198,6 +199,16 @@ test('no-restricted-classes flags raw px and important classes in templates', ()
         errors: [{messageId: 'rawPx'}],
       },
       {code: '<div class="!p-2"></div>', filename: 'a.html', errors: [{messageId: 'important'}]},
+      {
+        code: '<div class="flex !p-2 {{ extra }}"></div>',
+        filename: 'a.html',
+        errors: [{messageId: 'important'}],
+      },
+      {
+        code: '<div class="{{ extra }} w-[12px]"></div>',
+        filename: 'a.html',
+        errors: [{messageId: 'rawPx'}],
+      },
       {code: '<div class="md:!p-2"></div>', filename: 'a.html', errors: [{messageId: 'important'}]},
       {code: '<div class="p-2!"></div>', filename: 'a.html', errors: [{messageId: 'important'}]},
       {

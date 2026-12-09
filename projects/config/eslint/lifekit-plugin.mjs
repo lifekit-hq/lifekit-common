@@ -424,6 +424,9 @@ function literalStrings(node, found = [], seen = new Set()) {
   if (node.type === 'LiteralMap') {
     node.keys.forEach(entry => found.push(String(entry.key)));
   }
+  if (node.type === 'Interpolation') {
+    found.push(...node.strings);
+  }
   for (const [key, child] of Object.entries(node)) {
     if (key !== 'loc' && key !== 'parent' && child && typeof child === 'object') {
       (Array.isArray(child) ? child : [child]).forEach(item => literalStrings(item, found, seen));
