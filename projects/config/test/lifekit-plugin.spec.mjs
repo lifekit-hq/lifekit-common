@@ -163,9 +163,13 @@ test('the preset sets the lifekit rules to error for apps and turns them off for
     );
   }
   const custom = createEslintConfig({selectorPrefix: 'app', ignores: ['src/generated/**']});
-  for (const file of ['dist/a.ts', 'coverage/a.ts', 'src/generated/a.ts']) {
-    const [message] = new Linter({configType: 'flat'}).verify('export {};', custom, file);
-    assert.match(message.message, /File ignored/, file);
+  const {ESLint} = await import('eslint');
+  const eslint = new ESLint({overrideConfigFile: true, overrideConfig: custom});
+  for (const file of ['dist/a.ts', 'coverage/a.ts', '.angular/a.ts', 'src/generated/a.ts']) {
+    assert.equal(await eslint.isPathIgnored(file), true, file);
+  }
+  for (const file of ['src/app/a.ts', 'src/app/a.html']) {
+    assert.equal(await eslint.isPathIgnored(file), false, file);
   }
 });
 
