@@ -5,9 +5,13 @@
  * (e.g. `@tailwind base/components/utilities`, `@angular/cdk/overlay-prebuilt.css`).
  */
 
-/* The default look: no `data-preset` means Lifekit. Its rules (presets/lifekit.css) sit over the Carbon
-   values declared below, which show with `data-preset='carbon'`. See presets/README.md. */
+/* Every design preset ships here, so an app imports one stylesheet and offers them all. The default
+   look: no `data-preset` means Lifekit. Its rules (presets/lifekit.css) sit over the Carbon values
+   declared below, which show with `data-preset='carbon'`. Every other preset is scoped to its own
+   `data-preset` and costs nothing until chosen. A new file in presets/ is imported here too
+   (test/presets.spec.mjs fails otherwise). See presets/README.md. */
 @import './presets/lifekit.css';
+@import './presets/linear.css';
 
 /* ─── Light theme (default) ─────────────────────────────────────────────── */
 :root,

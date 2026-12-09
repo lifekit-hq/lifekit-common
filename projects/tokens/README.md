@@ -28,7 +28,7 @@ Design tokens for the lifekit ecosystem, framework-agnostic.
   whose rules match an absent attribute, so an app gets it with no configuration. Carbon is the
   alternative every app offers, `data-preset="carbon"`: the values `theme.css` declares. Any other
   preset overrides token names under `:root[data-preset='<id>']`, never `--color-*`, and loads its own
-  font; an app imports only the others it offers. The contract and the per-preset
+  font. `theme.css` imports every preset, so an app imports no preset stylesheet. The contract and the per-preset
   test are in [`presets/README.md`](presets/README.md); `DESIGN.md` has the Presets section. The
   Lit elements' spacing (`--space-1..4`, 4/8/12/16px) is defined in `theme.css` so a preset can
   reset it. The pre-paint script sets `data-preset` from `cmn-preset`; a stored `lifekit` removes the attribute, so it beats an app's own default.

@@ -240,21 +240,26 @@ describe('AppearanceSettingsComponent', () => {
       );
     }
 
-    const LINEAR: DesignPresetOption = {id: 'linear', label: 'Linear'};
+    const BRAND: DesignPresetOption = {id: 'brand', label: 'Brand'};
 
-    it('shows the Design control with no configuration: Lifekit chosen, Carbon selectable', () => {
+    it('shows the Design control with no configuration: Lifekit chosen, Carbon and Linear selectable', () => {
       const fixture = setup(false);
-      expect(designRadios(fixture).map(r => r.textContent?.trim())).toEqual(['Lifekit', 'Carbon']);
-      expect(designRadios(fixture)[0].getAttribute('aria-checked')).toBe('true');
-      expect(designRadios(fixture)[1].getAttribute('aria-checked')).toBe('false');
-    });
-
-    it('lists a preset the app adds after the two every app has', () => {
-      const fixture = setup(false, [LINEAR]);
       expect(designRadios(fixture).map(r => r.textContent?.trim())).toEqual([
         'Lifekit',
         'Carbon',
         'Linear',
+      ]);
+      expect(designRadios(fixture)[0].getAttribute('aria-checked')).toBe('true');
+      expect(designRadios(fixture)[1].getAttribute('aria-checked')).toBe('false');
+    });
+
+    it('lists a preset the app adds after the ones every app has', () => {
+      const fixture = setup(false, [BRAND]);
+      expect(designRadios(fixture).map(r => r.textContent?.trim())).toEqual([
+        'Lifekit',
+        'Carbon',
+        'Linear',
+        'Brand',
       ]);
     });
 

@@ -9,8 +9,9 @@ values in `theme.css` itself, which show once nothing in `lifekit.css` matches, 
 seed x preset.
 
 One preset is one file here, `<id>.css`, exported as `@lifekit-hq/tokens/presets/<id>.css`. An app
-imports only the others it offers (`linear.css`); an app that offers just Lifekit and Carbon imports
-nothing.
+imports nothing: `theme.css` imports every file here, so the one entry stylesheet carries every
+preset, and `PresetService` offers them all with no `provideDesignPresets`, preset stylesheet or
+`data-preset` in the app. `test/presets.spec.mjs` fails when a file here is not imported by `theme.css`.
 
 ```css
 /* presets/example.css */
@@ -85,9 +86,9 @@ same in every look. `test/hooks.spec.mjs` fails on a hook with no Carbon default
 ## Adding a preset
 
 1. Write `<id>.css` here; `npm run test:tokens` checks it.
-2. Import it in the app's entry stylesheet (Storybook's is `projects/ui/.storybook/storybook.css`)
-   and list it in `provideDesignPresets` (app) and the toolbar list in `.storybook/preview.ts`.
+2. Import it in `theme.css`, add it to the built-in presets in `preset.service.ts` and to the
+   toolbar list in `.storybook/preview.ts`. An app does nothing.
 3. Add a section for it to `DESIGN.md`, and a spec like `projects/ui/e2e/screens/carbon.spec.ts` that
    passes its id to the shared golden routes; its baselines come from the Update screen baselines workflow.
 
-Shipped: `lifekit.css` (the library's own direction, and the default: `theme.css` imports it) and `linear.css` (dark, dense, quiet; it imports its own self-hosted Inter, so the font is fetched only when the preset is used); see `DESIGN.md`. Carbon is `theme.css`.
+Shipped: `lifekit.css` (the library's own direction, and the default) and `linear.css` (dark, dense, quiet; it imports its own self-hosted Inter, so the font is fetched only when the preset is used); see `DESIGN.md`. Carbon is `theme.css`.

@@ -18,6 +18,17 @@ const postcss = require('postcss');
 const PRESETS_DIR = new URL('../presets/', import.meta.url);
 const themeCss = readFileSync(new URL('../theme.css', import.meta.url), 'utf8');
 
+/** The preset files `theme.css` imports, in order (`./presets/<file>`): the entry stylesheet an app gets. */
+const themeImports = () => {
+  const files = [];
+  postcss.parse(themeCss).walkAtRules('import', rule => {
+    const path = /^(?:url\(\s*)?(['"]?)(.+?)\1\s*\)?(?:\s|$)/.exec(rule.params.trim())?.[2];
+    const file = path?.match(/^\.\/presets\/([^/]+)$/)?.[1];
+    if (file) files.push(file);
+  });
+  return files;
+};
+
 /** A theme.css in miniature: one hook of each kind a preset can break. */
 const FIXTURE_THEME = `
 :root, [data-theme='light'] {
@@ -232,6 +243,10 @@ describe('preset rules', () => {
 describe('shipped presets', () => {
   const files = readdirSync(PRESETS_DIR).filter(name => name.endsWith('.css'));
 
+  it('are all imported by theme.css, so an app gets every preset from the one entry stylesheet', () => {
+    assert.deepEqual([...themeImports()].sort(), [...files].sort());
+  });
+
   it('keeps the presets directory to <id>.css files and the README', () => {
     const others = readdirSync(PRESETS_DIR).filter(
       name => !name.endsWith('.css') && name !== 'README.md' && !/\.(woff2?)$/.test(name)
@@ -250,9 +265,8 @@ describe('shipped presets', () => {
 describe('the default look', () => {
   const lifekit = readFileSync(new URL('lifekit.css', PRESETS_DIR), 'utf8');
 
-  it('is Lifekit: theme.css imports it before anything else, and every rule matches an absent attribute', () => {
-    const imports = [...themeCss.matchAll(/^@import\s+(.+?);/gm)].map(match => match[1]);
-    assert.deepEqual(imports, ["'./presets/lifekit.css'"]);
+  it('is Lifekit: theme.css imports it before every other preset, and every rule matches an absent attribute', () => {
+    assert.equal(themeImports()[0], 'lifekit.css');
     const rules = postcss.parse(lifekit);
     let seen = 0;
     rules.walkRules(rule => {

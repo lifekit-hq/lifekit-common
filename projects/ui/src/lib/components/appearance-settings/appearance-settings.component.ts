@@ -56,7 +56,7 @@ const DEVICE_CAPTION = 'On this device';
  * app has called `provideAppearanceSync`, "On this device" when it has not.
  *
  * A Design control lists the design presets above the colour: Lifekit, which an app gets with no
- * configuration, and Carbon, plus any other the app adds with `provideDesignPresets`. The choice goes
+ * configuration, Carbon and Linear, plus any other the app brings with `provideDesignPresets`. The choice goes
  * through `PresetService` and stays on this device: it is not part of the account appearance.
  *
  * `appSeed` is the app's own colour (an `APP_SEEDS` entry): the picker's first swatch, and what a
