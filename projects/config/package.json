@@ -19,6 +19,7 @@
     "eslint-plugin-prettier": "*",
     "eslint-plugin-simple-import-sort": "*",
     "eslint-plugin-unused-imports": "*",
+    "stylelint": "*",
     "stylelint-config-standard-scss": "*",
     "stylelint-prettier": "*",
     "typescript": ">=5.9.0 <6.1.0",

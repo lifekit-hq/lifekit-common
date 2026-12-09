@@ -1,0 +1,27 @@
+/* An app entry stylesheet as the lifekit apps write it: pipeline concerns only. */
+@import '@angular/cdk/overlay-prebuilt.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  color: var(--color-text-primary);
+  background: var(--color-surface-bg);
+}
+
+@layer components {
+  .cmn-note {
+    @apply rounded-md p-4;
+
+    min-height: 100dvh;
+  }
+
+  .cmn-note--quiet {
+    @apply text-sm;
+  }
+}

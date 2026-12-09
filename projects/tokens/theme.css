@@ -87,17 +87,21 @@
   --cmn-radius-field: var(--radius-md);
   --cmn-radius-surface: var(--radius-lg);
   --cmn-radius-inset: var(--radius-sm);
+
   /* Field frame: border widths as a shorthand (Carbon: bottom only), colour, and the select's own. */
   --cmn-field-border-width: 0 0 1px 0;
   --cmn-field-border-color: var(--color-border-strong);
   --cmn-select-bg: var(--color-surface-bg);
   --cmn-select-border-width: 1px;
+
   /* Surfaces: a card is held by a hairline or by a shadow (Carbon: hairline). */
   --cmn-card-border-color: var(--color-border-default);
-  --cmn-card-shadow: 0 0 #0000;
+  --cmn-card-shadow: 0 0 #00000000;
   --cmn-shell-border-color: var(--color-border-default);
+
   /* A floating panel (menu, dialog, palette, tooltip) is held by a hairline and a shadow (Carbon). */
   --cmn-float-border-color: var(--color-border-default);
+
   /* Side nav item geometry and the selected state (Carbon: full-bleed rows, 3px leading bar). */
   --cmn-nav-inset: 0px;
   --cmn-nav-gap: 0px;
@@ -105,19 +109,22 @@
   --cmn-nav-item-radius: 0px;
   --cmn-nav-active-bg: var(--color-accent-subtle);
   --cmn-nav-active-shadow: inset 3px 0 0 var(--color-accent-default);
+
   /* Button: label weight, the secondary kind's colours, and a resting shadow. */
   --cmn-btn-weight: 400;
-  --cmn-btn-shadow: 0 0 #0000;
+  --cmn-btn-shadow: 0 0 #00000000;
   --cmn-btn-secondary-bg: var(--color-surface-raised);
   --cmn-btn-secondary-fg: var(--color-text-primary);
   --cmn-btn-secondary-hover: var(--color-surface-hover);
   --cmn-btn-secondary-border: var(--color-border-default);
+
   /* Toggle geometry and its on colour (Carbon: 48 x 24 track, 16px thumb, success green). */
   --cmn-toggle-w: 48px;
   --cmn-toggle-h: 24px;
   --cmn-toggle-thumb: 16px;
   --cmn-toggle-pad: 4px;
   --cmn-toggle-on: var(--color-status-success);
+
   /* Tabs: a line tab (Carbon) is an indicator under each tab; a pill tab is a filled tab in a tinted row. */
   --cmn-tab-indicator: 2px;
   --cmn-tab-radius: 0px;
@@ -126,6 +133,7 @@
   --cmn-tabs-pad: 0px;
   --cmn-tabs-gap: 0px;
   --cmn-tabs-radius: 0px;
+
   /* Segmented control (Carbon's content switcher): a square box with a deep-accent outline, the chosen
      cell filled with it (the seed's 900 step, as the secondary button). A pill preset rounds the box and the cell and tints the fill. */
   --cmn-segmented-radius: 0px;
@@ -133,6 +141,7 @@
   --cmn-segmented-outline: var(--color-accent-900);
   --cmn-segmented-active-bg: var(--color-accent-900);
   --cmn-segmented-active-fg: var(--color-text-inverse);
+
   /* Alert stripe width and the table header fill. */
   --cmn-alert-stripe: 3px;
   --cmn-table-head-bg: var(--color-surface-raised);
@@ -151,10 +160,12 @@
   --cmn-ease-expressive-standard: cubic-bezier(0.4, 0.14, 0.3, 1);
   --cmn-ease-expressive-decelerate: cubic-bezier(0, 0, 0.3, 1);
   --cmn-ease-expressive-accelerate: cubic-bezier(0.4, 0.14, 1, 1);
+
   /* How far a small surface travels while it fades in or out: a toast (distance-sm), the centred
      dialog (distance-md, Carbon's modal offset). A sheet or drawer moves its whole height instead. */
   --cmn-motion-distance-sm: 8px;
   --cmn-motion-distance-md: 24px;
+
   /* Deprecated: the M3 names these replaced, now aliases of the productive curves so nothing that
      reads them breaks; use decelerate and accelerate. The aliases go in the next major. */
   --cmn-ease-emphasized-decelerate: var(--cmn-ease-decelerate);
@@ -246,8 +257,8 @@
   );
 
   /* Scrim — the veil behind a dialog or drawer; the same in both themes */
-  --color-scrim-dialog: rgb(0 0 0 / 0.55);
-  --color-scrim-drawer: rgb(0 0 0 / 0.35);
+  --color-scrim-dialog: rgb(0 0 0 / 55%);
+  --color-scrim-drawer: rgb(0 0 0 / 35%);
 
   /* Chart series: the seed engine's categorical ramp for the petrol seed (engine/derive.mjs).
      Series 1 is the accent; 2-8 walk the wheel clear of the red and green that gain and loss own, each
@@ -323,9 +334,9 @@
   --color-border-focus: #1d6f85;
 
   /* Shadow — dual-layer, a soft ambient spread over a tight contact shadow */
-  --shadow-sm: 0 1px 4px rgba(25, 28, 29, 0.05), 0 2px 8px rgba(25, 28, 29, 0.04);
-  --shadow-md: 0 8px 32px rgba(25, 28, 29, 0.08), 0 2px 8px rgba(25, 28, 29, 0.04);
-  --shadow-lg: 0 24px 64px rgba(25, 28, 29, 0.1);
+  --shadow-sm: 0 1px 4px rgb(25 28 29 / 5%), 0 2px 8px rgb(25 28 29 / 4%);
+  --shadow-md: 0 8px 32px rgb(25 28 29 / 8%), 0 2px 8px rgb(25 28 29 / 4%);
+  --shadow-lg: 0 24px 64px rgb(25 28 29 / 10%);
 }
 
 /* ─── Dark theme ─────────────────────────────────────────────────────────── */
@@ -336,20 +347,17 @@
   --color-surface-card: #141b1e;
   --color-surface-raised: #1b2428;
   --color-surface-hover: #243036;
-
   --color-skeleton: color-mix(in srgb, var(--color-surface-hover) 88%, var(--color-text-primary));
   --color-skeleton-sheen: color-mix(
     in srgb,
     var(--color-surface-hover) 76%,
     var(--color-text-primary)
   );
-
   --color-text-primary: #e4ebed;
   --color-text-secondary: #a7b5bb;
   --color-text-disabled: #8a989e;
   --color-text-placeholder: #8a989e;
   --color-text-inverse: #0a2830;
-
   --color-accent-100: #0a2830;
   --color-accent-200: #0f3846;
   --color-accent-300: #134858;
@@ -360,17 +368,14 @@
   --color-accent-800: #93cad6;
   --color-accent-900: #c3e2e9;
   --color-accent-1000: #e3f1f4;
-
   --color-accent-default: #5aa9bb;
   --color-accent-hover: #93cad6;
   --color-accent-active: #2f8aa0;
   --color-accent-subtle: #0f3846;
-
   --color-status-info: #8ab4f8;
   --color-status-success: #4cc38a;
   --color-status-warning: #e8a33c;
   --color-status-error: #f27b83;
-
   --color-chart-series-1: #5aa9bb;
   --color-chart-series-2: #de809d;
   --color-chart-series-3: #bbadff;
@@ -380,7 +385,6 @@
   --color-chart-series-7: #e39fe4;
   --color-chart-series-8: #1cb9ad;
   --color-chart-series-9: #98a0a3;
-
   --color-asset-equity: #367588;
   --color-asset-crypto: #f59e0b;
   --color-asset-cash: #10b981;
@@ -388,7 +392,6 @@
   --color-loss: #ff6d6c;
   --color-flow-in-fill: #3bcb83;
   --color-flow-out-fill: #f45054;
-
   --color-category-1: #3b7ad8;
   --color-category-2: #c0dc7a;
   --color-category-3: #f379d0;
@@ -404,14 +407,12 @@
   --color-category-13: #fdb5f6;
   --color-category-14: #7da1e9;
   --color-category-other: #7f888c;
-
   --color-border-default: #27333a;
   --color-border-strong: #62727a;
   --color-border-focus: #5aa9bb;
-
-  --shadow-sm: 0 1px 4px rgba(0, 0, 0, 0.2), 0 2px 8px rgba(0, 0, 0, 0.18);
-  --shadow-md: 0 8px 32px rgba(0, 0, 0, 0.35), 0 2px 8px rgba(0, 0, 0, 0.2);
-  --shadow-lg: 0 24px 64px rgba(0, 0, 0, 0.5);
+  --shadow-sm: 0 1px 4px rgb(0 0 0 / 20%), 0 2px 8px rgb(0 0 0 / 18%);
+  --shadow-md: 0 8px 32px rgb(0 0 0 / 35%), 0 2px 8px rgb(0 0 0 / 20%);
+  --shadow-lg: 0 24px 64px rgb(0 0 0 / 50%);
 }
 
 /* ─── Page rhythm from 768px (Tailwind's md): the desktop and tablet steps ──── */
@@ -431,8 +432,10 @@ html {
 }
 
 /* ─── Reduced motion ─────────────────────────────────────────────────────── */
+
 /* Spinners keep turning (they signal work in progress); pulses and everything else settle.
    Movement (slides, sweeps) becomes nothing; the opacity part of an entrance stays a fade. */
+/* stylelint-disable declaration-no-important -- Reduce Motion (guardrails M2) must beat every component's own animation and transition, whatever its specificity; this is the one place `!important` is the platform pattern. */
 @media (prefers-reduced-motion: reduce) {
   *:not(.animate-spin, .animate-cmn-spin),
   *:not(.animate-spin, .animate-cmn-spin)::before,
@@ -448,6 +451,7 @@ html {
     animation: none !important;
   }
 }
+/* stylelint-enable declaration-no-important */
 
 /* ─── Animations ─────────────────────────────────────────────────────────── */
 @keyframes cmn-spin {
@@ -455,46 +459,56 @@ html {
     transform: rotate(360deg);
   }
 }
+
 @keyframes cmn-pulse {
   0%,
   100% {
     opacity: 1;
   }
+
   50% {
     opacity: 0.45;
   }
 }
+
 @keyframes cmn-skeleton-sweep {
   from {
     transform: translateX(-100%);
   }
+
   to {
     transform: translateX(100%);
   }
 }
+
 @keyframes cmn-fade-in {
   from {
     opacity: 0;
   }
+
   to {
     opacity: 1;
   }
 }
+
 @keyframes cmn-slide-in {
   from {
     transform: translateY(10px) scale(0.98);
     opacity: 0;
   }
+
   to {
     transform: translateY(0) scale(1);
     opacity: 1;
   }
 }
+
 @keyframes cmn-slide-in-right {
   from {
     transform: translateX(16px);
     opacity: 0;
   }
+
   to {
     transform: translateX(0);
     opacity: 1;
@@ -502,6 +516,7 @@ html {
 }
 
 /* ─── Toast (cmn-toast-stack) ───────────────────────────────────────────── */
+
 /* A toast rises into the stack and leaves the way it came, fading as it moves a short distance
    (M3 snackbar; Carbon's notifications are static). In is a surface entering (medium, decelerate),
    out is faster (short, accelerate). Scoped to the stack so a toast drawn alone (a story, a
@@ -530,6 +545,7 @@ cmn-toast-stack > cmn-toast.cmn-toast--leaving {
 }
 
 /* ─── Skeleton (cmn-skeleton) ───────────────────────────────────────────── */
+
 /* A placeholder block with a sheen that sweeps across it. Only the sheen moves, and only by
    transform, so it stays on the compositor; Reduce Motion (above) leaves the still block. */
 .cmn-skeleton-sweep {
@@ -549,6 +565,7 @@ cmn-toast-stack > cmn-toast.cmn-toast--leaving {
 }
 
 /* ─── Route crossfade (view transitions) ──────────────────────────────────── */
+
 /* The page crossfade a router view transition runs (withLkViewTransitions() in @lifekit-hq/core):
    a surface change, so the medium duration on the standard curve. Reduce Motion drops it; the
    router setup also skips the transition there, so the DOM updates at once. */
@@ -558,6 +575,7 @@ cmn-toast-stack > cmn-toast.cmn-toast--leaving {
   animation-timing-function: var(--cmn-ease-standard);
 }
 
+/* stylelint-disable declaration-no-important -- same Reduce Motion override (M2), for the browser's own view-transition pseudo-elements. */
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*),
   ::view-transition-old(*),
@@ -565,6 +583,7 @@ cmn-toast-stack > cmn-toast.cmn-toast--leaving {
     animation: none !important;
   }
 }
+/* stylelint-enable declaration-no-important */
 
 /* ─── Dialog (cmn-dialog) ───────────────────────────────────────────────── */
 .cmn-dialog-panel {
@@ -661,7 +680,7 @@ cmn-dialog-container:is(
 ) {
   display: block;
   width: 100%;
-  margin-bottom: var(--cmn-keyboard-inset, 0px);
+  margin-bottom: var(--cmn-keyboard-inset, 0);
   animation: cmn-dialog-sheet-in var(--cmn-duration-medium) var(--cmn-ease-expressive-decelerate);
   transition: transform var(--cmn-duration-medium) var(--cmn-ease-expressive-decelerate);
 }
@@ -680,11 +699,10 @@ cmn-dialog-container.cmn-dialog--closing {
 cmn-dialog-container[data-presentation='sheet'] .cmn-dialog-shell {
   border-top-left-radius: var(--cmn-radius-surface);
   border-top-right-radius: var(--cmn-radius-surface);
-  max-height: calc(100vh - env(safe-area-inset-top, 0px) - var(--cmn-keyboard-inset, 0px) - 1.5rem);
   max-height: calc(
     100dvh - env(safe-area-inset-top, 0px) - var(--cmn-keyboard-inset, 0px) - 1.5rem
   );
-  padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0);
 }
 
 /* The keyboard covers the home indicator, so its safe-area padding would only be dead space. */
@@ -699,8 +717,8 @@ cmn-dialog-container[data-presentation='full-screen'] {
 }
 
 cmn-dialog-container[data-presentation='full-screen'] .cmn-dialog-shell {
-  padding-top: env(safe-area-inset-top, 0px);
-  padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding-top: env(safe-area-inset-top, 0);
+  padding-bottom: env(safe-area-inset-bottom, 0);
 }
 
 /* Action sheet: floating cards inset from the screen edge, the Cancel card apart from the rest. */
@@ -755,7 +773,7 @@ cmn-drawer-container.cmn-drawer--sheet {
   border-top-left-radius: var(--cmn-radius-surface);
   border-top-right-radius: var(--cmn-radius-surface);
   background-color: var(--color-surface-card);
-  padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0);
   transform: translateY(100%);
 }
 
