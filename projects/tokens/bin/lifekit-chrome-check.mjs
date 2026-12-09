@@ -8,7 +8,8 @@
  * An app served under a sub-path passes it with `--base-path /console/`.
  *
  * `lifekit-chrome-check drift <path…>` is the other check: it scans source for design drift
- * (see drift/index.mjs and docs/BROWSER-CHROME.md).
+ * (see drift/index.mjs and docs/BROWSER-CHROME.md). In an app (a package.json that depends on
+ * `@lifekit-hq/*`) it also checks the app behaves like the other lifekit apps (drift/app.mjs).
  *
  * `lifekit-chrome-check icons <path…>` fails when the app's source uses a Lucide icon name that
  * `<cmn-icon>` would render empty (see icons/index.mjs and docs/BROWSER-CHROME.md).
@@ -21,6 +22,14 @@ import {parseArgs} from 'node:util';
 import {checkBrowserChrome} from '../brand/check.mjs';
 import {BRAND_APPS} from '../brand/mark.mjs';
 import {normalizeBasePath} from '../brand/standard.mjs';
+import {
+  APP_RULES,
+  checkApp,
+  isApp,
+  resolveLatest,
+  WAIVER_FILE,
+  WAIVER_RULE,
+} from '../drift/app.mjs';
 import {checkDrift, DRIFT_RULES} from '../drift/index.mjs';
 import {checkIcons, ICON_RULES} from '../icons/index.mjs';
 import {runScreen, SCREEN_USAGE} from '../screen/cli.mjs';
@@ -32,8 +41,9 @@ const USAGE =
   `       ${SCREEN_USAGE.split('\n')[0].replace(/^usage: /, '')} (see screen --help)`;
 
 const DRIFT_USAGE =
-  'usage: lifekit-chrome-check drift [<path>…]   (files or directories; default: the current directory)\n' +
-  `rules: ${DRIFT_RULES.join(', ')}`;
+  'usage: lifekit-chrome-check drift [--latest <x.y.z>] [<path>…]   (files or directories; default: the current directory)\n' +
+  `rules: ${DRIFT_RULES.join(', ')}\n` +
+  `in an app, also: ${APP_RULES.join(', ')}, ${WAIVER_RULE} (waivers: ${WAIVER_FILE}; the latest release comes from --latest, LIFEKIT_LATEST or the registry)`;
 
 const ICONS_USAGE =
   "usage: lifekit-chrome-check icons [<path>…]   (one app's source: files or directories; default: the current directory)\n" +
@@ -73,12 +83,14 @@ function runDrift(args) {
     console.log(DRIFT_USAGE);
     process.exit(0);
   }
-  const flag = args.find(arg => arg.startsWith('-'));
-  if (flag) {
-    console.error(`unknown option ${flag}\n${DRIFT_USAGE}`);
+  let parsed;
+  try {
+    parsed = parseArgs({args, allowPositionals: true, options: {latest: {type: 'string'}}});
+  } catch (error) {
+    console.error(`${error.message}\n${DRIFT_USAGE}`);
     process.exit(2);
   }
-  const paths = args.length ? args : ['.'];
+  const paths = parsed.positionals.length ? parsed.positionals : ['.'];
   let result;
   try {
     result = checkDrift(paths);
@@ -86,7 +98,22 @@ function runDrift(args) {
     console.error(`lifekit-chrome-check drift: ${error.message}`);
     process.exit(2);
   }
-  const {files, findings} = result;
+  let {files, findings} = result;
+  let waived = [];
+  const root = process.cwd();
+  if (isApp(root)) {
+    try {
+      const app = checkApp(paths, {root, latest: resolveLatest({latest: parsed.values.latest})});
+      findings = [...findings, ...app.findings];
+      waived = app.waived;
+    } catch (error) {
+      console.error(`lifekit-chrome-check drift: ${error.message}`);
+      process.exit(2);
+    }
+  }
+  for (const {file, line, rule, waiver} of waived) {
+    console.log(`  waived until ${waiver.expires} ${file}:${line} [${rule}] ${waiver.reason}`);
+  }
   if (findings.length) {
     console.error(`lifekit-chrome-check drift: ${findings.length} finding(s) in ${files} file(s)`);
     for (const {file, line, rule, message} of findings) {

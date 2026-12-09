@@ -307,7 +307,8 @@ export function scanSource(file, text) {
     .map(problem => ({file, ...problem}));
 }
 
-function* walk(path) {
+/** The files under `path` the drift scans read: one file as given, a directory recursively. */
+export function* sourceFiles(path) {
   if (statSync(path).isFile()) {
     yield path;
     return;
@@ -317,7 +318,7 @@ function* walk(path) {
   )) {
     if (entry.isDirectory()) {
       if (!SKIPPED_DIR.has(entry.name) && !entry.name.startsWith('.'))
-        yield* walk(join(path, entry.name));
+        yield* sourceFiles(join(path, entry.name));
     } else if (SCANNED.has(extname(entry.name).toLowerCase()) && !SKIPPED_FILE.test(entry.name)) {
       yield join(path, entry.name);
     }
@@ -332,7 +333,7 @@ export function checkDrift(paths, {cwd = process.cwd()} = {}) {
   const findings = [];
   let files = 0;
   for (const path of paths) {
-    for (const file of walk(path)) {
+    for (const file of sourceFiles(path)) {
       files++;
       const shown = relative(cwd, file).split(sep).join('/');
       findings.push(...scanSource(shown, readFileSync(file, 'utf8')));
