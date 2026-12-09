@@ -63,7 +63,6 @@ import {PullRefresh} from './pull-refresh';
 import {PullRefreshIndicatorComponent} from './pull-refresh-indicator.component';
 import {fadeRouteChanges} from './route-fade';
 import {matchTab, ShellNavigationService} from './shell-navigation.service';
-import {healViewportOnBlur} from './viewport-heal';
 
 export {type NavItem} from '../sidebar-nav/sidebar-nav.component';
 export * from './account-menu';
@@ -244,11 +243,11 @@ export const CMN_CONTENT_INSET_PROPERTIES = {
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   host: {'(window:keydown)': 'onWindowKeydown($event)'},
   template: `
-    <!-- Pinned with fixed/inset-0, not viewport units: h-screen/h-dvh overshoot the real
-         viewport in iOS home-screen apps, which scrolls the document -->
+    <!-- Sized by CSS alone, no script measures or sets its height. Pinned with fixed/inset-0, not
+         viewport units: h-screen/h-dvh overshoot the real viewport in iOS home-screen apps, which
+         scrolls the document -->
     <!-- touch-manipulation: a double tap never zooms the page -->
-    <!-- The phone shell re-measures it after the keyboard closes (see viewport-heal.ts) -->
-    <div #frame class="fixed inset-0 flex touch-manipulation bg-surface-bg">
+    <div class="fixed inset-0 flex touch-manipulation bg-surface-bg">
       <!-- The sidebar, or its rail, outside the phone shell; the phone shell has the bottom tab bar -->
       <cmn-sidebar-nav
         [items]="navItems()"
@@ -401,7 +400,6 @@ export class AppLayoutComponent {
     }
   });
 
-  private readonly frame = viewChild.required<ElementRef<HTMLElement>>('frame');
   private readonly main = viewChild.required<ElementRef<HTMLElement>>('main');
   private readonly topBarRef = viewChild.required(TopBarComponent, {read: ElementRef});
   private readonly tabBarRef = viewChild.required(BottomTabBarComponent, {read: ElementRef});
@@ -808,14 +806,6 @@ export class AppLayoutComponent {
     this.publishContentInsets();
     fadeRouteChanges(this.router, () => this.main().nativeElement, this.destroyRef);
     effect(onCleanup => onCleanup(stackNotices(this.noticesRef().nativeElement)));
-    // Phone shell only: a standalone iOS app's first keyboard leaves the frame status-bar-height short.
-    effect(onCleanup => {
-      const view = this.document.defaultView;
-      if (!view || !this.shellService.isPhone()) {
-        return;
-      }
-      onCleanup(healViewportOnBlur(view, () => this.frame().nativeElement));
-    });
     effect(onCleanup => {
       if (this.pullEnabled()) {
         onCleanup(this.pull.attach(this.main().nativeElement));
@@ -932,11 +922,8 @@ export class AppLayoutComponent {
         for (const [key, property] of Object.entries(CMN_CONTENT_INSET_PROPERTIES)) {
           main.style.setProperty(property, `${Math.ceil(insets[key as keyof typeof insets])}px`);
         }
-        // The same bottom cover, measured from the viewport, for overlays outside main (toasts).
-        const viewportCover = insets.bottom
-          ? Math.max(0, insets.bottom + window.innerHeight - box.bottom)
-          : 0;
-        root.style.setProperty(CMN_OVERLAY_INSET_BOTTOM, `${Math.ceil(viewportCover)}px`);
+        // The same bottom cover for overlays outside main (toasts): main ends on the viewport's bottom edge.
+        root.style.setProperty(CMN_OVERLAY_INSET_BOTTOM, `${Math.ceil(insets.bottom)}px`);
         const padding = parseFloat(getComputedStyle(main).paddingTop);
         const above = page.getBoundingClientRect().top - box.top + main.scrollTop - padding;
         main.style.setProperty(PAGE_ABOVE_PROPERTY, `${Math.max(0, Math.ceil(above))}px`);
