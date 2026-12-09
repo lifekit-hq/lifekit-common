@@ -324,7 +324,7 @@ entry whose story lands fails the check until it is removed.
   no component yet (`file`, `date`, `range` and the like) pass.
 - `lifekit/no-local-currency-format` flags `Intl.NumberFormat` and `toLocaleString` with
   `style: 'currency'`, and the Angular `currency` pipe.
-- `lifekit/page-root` holds a routed page to its template: the template root is `<cmn-page>` or
+- `lifekit/page-root` holds a routed page to its template (a page is a `*.page.ts`, a `*-page.component.ts` / `.html`, or a file under `pages/`; specs and stories are exempt): the template root is `<cmn-page>` or
   `<cmn-more-page>`, the library's ready-made More tab, which is built on it, or `<cmn-auth-page>` /
   `<cmn-status-page>`, the shell-less `status` screens (whitespace, comments,
   `@let` and `<ng-template>` aside), and the page sets no padding, margin or width of its own. The page template owns them, so a spacing finding is fixed in

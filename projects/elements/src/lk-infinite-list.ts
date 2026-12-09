@@ -87,7 +87,6 @@ export class LkInfiniteList extends LitElement {
   private observerRoot: Element | null = null;
   private hasRows = false;
 
-  // eslint-disable-next-line @typescript-eslint/naming-convention
   public static override styles = css`
     :host {
       display: block;
@@ -253,7 +252,6 @@ export class LkInfiniteList extends LitElement {
     }
   `;
 
-  // eslint-disable-next-line @typescript-eslint/naming-convention
   public static override properties: PropertyDeclarations = {
     hasMore: {type: Boolean, attribute: 'has-more', reflect: true},
     loading: {type: Boolean, reflect: true},

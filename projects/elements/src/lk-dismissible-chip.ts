@@ -42,7 +42,6 @@ const CROSS = svg`
  * </script>
  */
 export class LkDismissibleChip extends LitElement {
-  // eslint-disable-next-line @typescript-eslint/naming-convention
   public static override styles = css`
     :host {
       display: inline-block;
@@ -122,7 +121,6 @@ export class LkDismissibleChip extends LitElement {
     }
   `;
 
-  // eslint-disable-next-line @typescript-eslint/naming-convention
   public static override properties: PropertyDeclarations = {
     label: {type: String},
     removeLabel: {type: String, attribute: 'remove-label'},

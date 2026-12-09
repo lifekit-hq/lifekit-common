@@ -62,9 +62,7 @@ describe('PushSubscriptionService', () => {
     };
     standaloneMatch = false;
     fakeWindow = {
-      // eslint-disable-next-line @typescript-eslint/naming-convention
       PushManager: class {},
-      // eslint-disable-next-line @typescript-eslint/naming-convention
       Notification: {permission: 'default'},
       navigator: {userAgent: 'Mozilla/5.0 (X11; Linux)', platform: 'Linux', maxTouchPoints: 0},
       matchMedia: vi.fn(() => ({matches: standaloneMatch})),

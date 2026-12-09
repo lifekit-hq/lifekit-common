@@ -58,7 +58,6 @@ export class LkThemePicker extends LitElement {
   declare private customSeed: string;
   declare private nearStatusNote: string;
 
-  // eslint-disable-next-line @typescript-eslint/naming-convention
   public static override styles = css`
     :host {
       display: block;
@@ -210,7 +209,6 @@ export class LkThemePicker extends LitElement {
     }
   `;
 
-  // eslint-disable-next-line @typescript-eslint/naming-convention
   public static override properties: PropertyDeclarations = {
     appSeed: {type: String, attribute: 'app-seed', reflect: true},
     seed: {type: String, reflect: true},

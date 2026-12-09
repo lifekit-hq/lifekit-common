@@ -75,7 +75,6 @@ function writeDismissed(): void {
 export class LkInstallHint extends LitElement {
   private dismissed = readDismissed();
 
-  // eslint-disable-next-line @typescript-eslint/naming-convention
   public static override styles = css`
     :host {
       display: block;

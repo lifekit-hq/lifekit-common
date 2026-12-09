@@ -64,7 +64,6 @@ const SCROLL_TOLERANCE_PX = 1;
 export class LkChipRow extends LitElement {
   private resizeObserver: ResizeObserver | undefined;
 
-  // eslint-disable-next-line @typescript-eslint/naming-convention
   public static override styles = css`
     :host {
       display: block;
@@ -190,7 +189,6 @@ export class LkChipRow extends LitElement {
     }
   `;
 
-  // eslint-disable-next-line @typescript-eslint/naming-convention
   public static override properties: PropertyDeclarations = {
     options: {attribute: false},
     selected: {attribute: false},

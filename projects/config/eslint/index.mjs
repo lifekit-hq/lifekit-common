@@ -36,8 +36,15 @@ const LIFEKIT_RULES_OFF = {
 // A lint rule sees one file, not the route table, so a routed page is recognised by where it lives:
 // `*.page.ts` (basket) or a `pages/` folder (finance-sentry, dashboard). Inline templates reach the
 // template rules as virtual `<file>.ts/<n>_inline-template-<n>.component.html` files.
-const PAGE_ROOT_TEMPLATES = ['**/*.page.html', '**/*.page.ts/*.html', '**/pages/**/*.html'];
-const PAGE_ROOT_SCRIPTS = ['**/*.page.ts', '**/pages/**/*.ts'];
+// `*-page.component.*` is the third naming (lifekit-dashboard, devclaw, backstage).
+const PAGE_ROOT_TEMPLATES = [
+  '**/*.page.html',
+  '**/*.page.ts/*.html',
+  '**/*-page.component.html',
+  '**/*-page.component.ts/*.html',
+  '**/pages/**/*.html',
+];
+const PAGE_ROOT_SCRIPTS = ['**/*.page.ts', '**/*-page.component.ts', '**/pages/**/*.ts'];
 const PAGE_ROOT_IGNORES = [
   '**/*.spec.ts',
   '**/*.spec.ts/*.html',
@@ -253,17 +260,19 @@ export function createEslintConfig({
             format: null,
           },
           {
+            // snake_case and PascalCase are API field names (`access_token`, `PushManager`).
             selector: 'objectLiteralProperty',
-            format: ['UPPER_CASE', 'camelCase'],
+            format: ['UPPER_CASE', 'camelCase', 'snake_case', 'PascalCase'],
           },
           {
             selector: 'classProperty',
             format: ['camelCase'],
           },
           {
+            // camelCase covers framework statics such as Lit's `styles` and `properties`.
             selector: 'classProperty',
             modifiers: ['static'],
-            format: ['UPPER_CASE'],
+            format: ['UPPER_CASE', 'camelCase'],
           },
           {
             selector: 'classProperty',

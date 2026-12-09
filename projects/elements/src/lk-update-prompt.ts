@@ -11,7 +11,6 @@ import {css, html, LitElement, type PropertyDeclarations, type TemplateResult} f
  * <lk-update-prompt ready></lk-update-prompt>
  */
 export class LkUpdatePrompt extends LitElement {
-  // eslint-disable-next-line @typescript-eslint/naming-convention
   public static override styles = css`
     :host {
       display: block;
@@ -47,7 +46,6 @@ export class LkUpdatePrompt extends LitElement {
     }
   `;
 
-  // eslint-disable-next-line @typescript-eslint/naming-convention
   public static override properties: PropertyDeclarations = {
     ready: {type: Boolean, reflect: true},
   };

@@ -90,7 +90,6 @@ export class LkSegmented extends LitElement {
   private overflowObserver: ResizeObserver | undefined;
   private overflowWarned = false;
 
-  // eslint-disable-next-line @typescript-eslint/naming-convention
   public static override styles = css`
     /* The host is the clip: a row that needs more than the container scrolls inside it (scrollbar
        hidden, the chosen cell kept in view) and never widens the page. */
@@ -179,7 +178,6 @@ export class LkSegmented extends LitElement {
     }
   `;
 
-  // eslint-disable-next-line @typescript-eslint/naming-convention
   public static override properties: PropertyDeclarations = {
     options: {attribute: false},
     value: {type: String, reflect: true},

@@ -11,7 +11,6 @@ const DEFAULT_MESSAGE =
  * <lk-offline-banner message="You're offline."></lk-offline-banner>
  */
 export class LkOfflineBanner extends LitElement {
-  // eslint-disable-next-line @typescript-eslint/naming-convention
   public static override styles = css`
     :host {
       display: block;
@@ -28,7 +27,6 @@ export class LkOfflineBanner extends LitElement {
     }
   `;
 
-  // eslint-disable-next-line @typescript-eslint/naming-convention
   public static override properties: PropertyDeclarations = {
     message: {type: String},
     offline: {state: true},
