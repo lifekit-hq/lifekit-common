@@ -70,6 +70,8 @@ export function createEslintConfig({
   return defineConfig(
     {
       ignores: [...DEFAULT_IGNORES, ...ignores],
+    },
+    {
       // A disable that no longer suppresses anything hides the next real finding; remove it.
       linterOptions: {reportUnusedDisableDirectives: 'error'},
     },

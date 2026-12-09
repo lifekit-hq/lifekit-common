@@ -162,6 +162,11 @@ test('the preset sets the lifekit rules to error for apps and turns them off for
       'error'
     );
   }
+  const custom = createEslintConfig({selectorPrefix: 'app', ignores: ['src/generated/**']});
+  for (const file of ['dist/a.ts', 'coverage/a.ts', 'src/generated/a.ts']) {
+    const [message] = new Linter({configType: 'flat'}).verify('export {};', custom, file);
+    assert.match(message.message, /File ignored/, file);
+  }
 });
 
 test('no-restricted-classes flags raw px and important classes in templates', () => {
