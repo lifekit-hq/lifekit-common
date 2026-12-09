@@ -28,6 +28,8 @@ jobs:
         run: npm run check-strategy
       - run: npm run smoke:tokens
       - run: npm run lint
+      - name: Stylelint (the shared preset over the token and Storybook CSS)
+        run: npm run lint:css
       - name: Design drift (zero tolerance)
         run: npm run check:drift
       - name: Icon set is current (the generated Lucide subset behind cmn-icon)

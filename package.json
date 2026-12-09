@@ -14,6 +14,7 @@
     "test:config": "node --test \"projects/config/test/*.spec.mjs\"",
     "test:tokens": "npm run build:brand && node --test \"projects/tokens/test/*.spec.mjs\"",
     "lint": "ng lint",
+    "lint:css": "stylelint --ignore-path .gitignore \"projects/**/*.{css,scss}\"",
     "format": "prettier --write \"projects/**/*.{ts,html,scss,css}\"",
     "format:check": "prettier --check \"projects/**/*.{ts,html,scss,css}\" \"docs/**/*.md\"",
     "storybook": "ng run \"@lifekit-hq/ui:storybook\"",

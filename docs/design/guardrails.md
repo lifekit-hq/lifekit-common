@@ -233,6 +233,7 @@ Enforcement labels:
 | scan            | `npm run design:scan`, the impeccable ratchet.                                        |
 | story-state     | `npm run check:story-states` (categories below).                                      |
 | consumer-lint   | The `lifekit/*` rules in `@lifekit-hq/config` (below).                                |
+| stylelint       | `npm run lint:css`, the `@lifekit-hq/config/stylelint` preset (below).                |
 
 | #   | Rule                                                                                                                             | Enforcement                                                                                                                                               |
 | --- | -------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -293,11 +294,42 @@ Enforcement labels:
 | X2  | Every component has a story for each state its category needs                                                                    | **enforced**: story-state                                                                                                                                 |
 | X3  | One primary number per screen; detail behind disclosure                                                                          | **review-only**: which number is primary is a product decision                                                                                            |
 | X4  | The NN/g heuristics pass on every new flow                                                                                       | **review-only**: they judge whole flows                                                                                                                   |
+| Z1  | No `!important`; Reduce Motion's override of animation and transition (M2) is the one disabled exception, with its reason        | **enforced**: stylelint `declaration-no-important`; a disable comment gives its reason                                                                    |
+| Z2  | No `::ng-deep`: a component is styled through its inputs and tokens, never by reaching into its view                             | **enforced**: stylelint `selector-pseudo-element-disallowed-list`                                                                                         |
+| Z3  | No `100vh`: use `100dvh` or `100svh`, so a phone's address bar cannot clip content (P3)                                          | **enforced**: stylelint `declaration-property-value-disallowed-list`                                                                                      |
 
-The count: 22 **exists**; 28 **enforced** (S3, S4, S6, S7, F1 to F5, V1 to V4, V5 forwarding,
-V8, T2 to T5, K3, Y2, Ch1, Ch2, Ch3, $1, $2, X1, X2); 1 **planned** (K2); 6 **review-only**
+The count: 22 **exists**; 31 **enforced** (S3, S4, S6, S7, F1 to F5, V1 to V4, V5 forwarding,
+V8, T2 to T5, K3, Y2, Ch1, Ch2, Ch3, $1, $2, X1, X2, Z1 to Z3); 1 **planned** (K2); 6 **review-only**
 (F6, V6, N3, C4, X3, X4), plus the wording in F4 and the reason in S7. The planned check waits
 on a feature that is its own issue: keyboard patterns.
+
+### Consumer CSS (Z1 to Z3)
+
+`@lifekit-hq/config/stylelint` is the one stylesheet preset. An app adds a `stylelint.config.mjs`
+holding `export {default} from '@lifekit-hq/config/stylelint';`, a `lint:css` script running
+`stylelint "src/**/*.{css,scss}"`, and runs it in CI. It extends `stylelint-config-standard-scss`
+with Prettier owning the layout, and adds:
+
+| Rule | Preset setting                                                                                         |
+| ---- | ------------------------------------------------------------------------------------------------------ |
+| Z1   | `declaration-no-important`                                                                             |
+| Z2   | `selector-pseudo-element-disallowed-list` and `selector-pseudo-class-disallowed-list` for `ng-deep`    |
+| Z3   | `declaration-property-value-disallowed-list` matching `100vh` in any property, bare or inside `calc()` |
+
+Each finding names its replacement. Four settings carry no rule number, because they only let the
+standard preset read lifekit's own CSS:
+
+- Tailwind v3 at-rules (`@tailwind`, `@apply`, `@layer`, `@config`, `@screen`, and the v4 ones) are
+  not unknown at-rules, and a `@tailwind` stack before an `@import` is in position.
+- Class names are kebab-case or BEM (`cmn-link__icon--row`), the form the `cmn-*` classes take.
+- Colours are six-digit hex and media queries use `min-width` and `max-width`, the forms the
+  contrast and drift checks read and Tailwind emits; the standard prefers `#fff` and `width >= 768px`.
+- Blank lines around the `@tailwind` directives are the author's choice.
+
+The library lints its own `projects/**/*.{css,scss}` in CI, through `stylelint.config.mjs` at the
+root. It excludes only the generated token files (`projects/tokens/seeds/*.css` and
+`carbon-bridge.css`): their generators own the notation, and `npm run test:tokens` rebuilds them.
+A disable comment in a stylesheet states its reason after `--`, as for the `lifekit/*` rules.
 
 ### Story-state categories (X2)
 
