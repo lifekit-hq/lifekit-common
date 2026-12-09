@@ -7,13 +7,7 @@
  */
 
 // Tailwind v3 at-rules are not CSS to stylelint.
-const TAILWIND_AT_RULES = [
-  'tailwind',
-  'apply',
-  'layer',
-  'config',
-  'screen',
-];
+const TAILWIND_AT_RULES = ['tailwind', 'apply', 'layer', 'config', 'screen'];
 
 // BEM on a kebab-case block: `cmn-link`, `cmn-link__icon`, `cmn-link--primary`. Plain kebab-case
 // (the standard) is the same pattern without the two BEM separators.
