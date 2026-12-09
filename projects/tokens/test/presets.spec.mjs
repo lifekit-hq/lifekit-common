@@ -1,14 +1,19 @@
 /**
  * Design presets (presets/<id>.css, selected by `data-preset` on <html>): the rules every preset
- * file must meet, checked by test/presets-check.mjs. Carbon is the unscoped default in theme.css,
- * so it has no file; the shipped files are checked as they land, and the rules themselves are
- * proved here against small fixtures, so a rule that stops firing fails this spec.
+ * file must meet, checked by test/presets-check.mjs. Carbon is the unscoped base in theme.css, so
+ * it has no file, and Lifekit is what an app gets with no attribute, so its file scopes to the default
+ * selector; the shipped files are checked as they land, and the rules themselves are proved here
+ * against small fixtures, so a rule that stops firing fails this spec.
  */
 import assert from 'node:assert/strict';
 import {readdirSync, readFileSync} from 'node:fs';
+import {createRequire} from 'node:module';
 import {describe, it} from 'node:test';
 
 import {checkPreset} from './presets-check.mjs';
+
+const require = createRequire(import.meta.url);
+const postcss = require('postcss');
 
 const PRESETS_DIR = new URL('../presets/', import.meta.url);
 const themeCss = readFileSync(new URL('../theme.css', import.meta.url), 'utf8');
@@ -101,6 +106,29 @@ describe('preset rules', () => {
     assert.match(
       check(`:root[data-preset='Soft'] { --radius-md: 0; }`, 'Soft').join('\n'),
       /lowercase id/
+    );
+  });
+
+  it('accept the default selector for lifekit only, light or dark, and reject it for any other id', () => {
+    const DEFAULT = `:root:is(:not([data-preset]), [data-preset='lifekit'])`;
+    const dark = `${DEFAULT}[data-theme='dark']`;
+    const css = `${DEFAULT} { --radius-md: 6px; --shadow-md: 0 1px 2px rgba(0, 0, 0, 0.1); }
+      ${dark} { --shadow-md: 0 1px 2px rgba(0, 0, 0, 0.4); }`;
+    assert.deepEqual(check(css, 'lifekit', FIXTURE_THEME + ':root { --cmn-control-h: 44px; }'), []);
+    assert.match(
+      check(`${DEFAULT} { --radius-md: 6px; }`, 'soft').join('\n'),
+      /must be :root\[data-preset='soft'\]/
+    );
+    assert.match(
+      check(`:root[data-preset='lifekit'] { --radius-md: 6px; }`, 'lifekit').join('\n'),
+      /must be :root:is\(:not\(\[data-preset\]\), \[data-preset='lifekit'\]\)/
+    );
+    assert.match(
+      check(
+        `:root:is(:not([data-preset]), [data-preset='soft']) { --radius-md: 6px; }`,
+        'lifekit'
+      ).join('\n'),
+      /must be :root:is/
     );
   });
 
@@ -217,6 +245,30 @@ describe('shipped presets', () => {
       assert.deepEqual(checkPreset({id: file.replace(/\.css$/, ''), css, themeCss}), []);
     });
   }
+});
+
+describe('the default look', () => {
+  const lifekit = readFileSync(new URL('lifekit.css', PRESETS_DIR), 'utf8');
+
+  it('is Lifekit: theme.css imports it before anything else, and every rule matches an absent attribute', () => {
+    const imports = [...themeCss.matchAll(/^@import\s+(.+?);/gm)].map(match => match[1]);
+    assert.deepEqual(imports, ["'./presets/lifekit.css'"]);
+    const rules = postcss.parse(lifekit);
+    let seen = 0;
+    rules.walkRules(rule => {
+      seen++;
+      assert.match(
+        rule.selector,
+        /^:root:is\(:not\(\[data-preset\]\), \[data-preset='lifekit'\]\)/
+      );
+    });
+    assert.ok(seen > 0);
+  });
+
+  it('leaves Carbon as the values theme.css declares: no carbon file, nothing scoped to it', () => {
+    assert.ok(!readdirSync(PRESETS_DIR).includes('carbon.css'));
+    postcss.parse(lifekit).walkRules(rule => assert.doesNotMatch(rule.selector, /carbon/));
+  });
 });
 
 describe('the package ships presets', () => {

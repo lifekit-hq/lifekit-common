@@ -1,12 +1,18 @@
-/* Preset "lifekit": the repo's own direction, restated. Nothing here comes from a third-party system.
-   Radius 3 / 6 / 8 and the M3 curves are the values theme.css held before Carbon (git 46b5acf^),
-   IBM Plex Sans stays (so no font payload), and DESIGN.md's doctrine is kept: soft-edged surfaces held by
-   a shadow OR a hairline, never both, one accent that appears only where you act. A card is
-   told from the page by a soft shadow (white on the ground), not by a border; the secondary button is
-   neutral; the field is a full outline on the card tone. The type ramp is the library's own and is
-   not a preset's to change, so Lifekit keeps it. Colour is the seed's: no --color-* here. */
+/* Preset "lifekit": the library's own look, and the one an app gets with no `data-preset` and no
+   configuration. theme.css imports this file, so the selector is the default form: it matches an
+   absent attribute and `data-preset='lifekit'` alike, at specificity 0,2,0 (`:is()` takes its most
+   specific argument), so it beats the unscoped `:root` of theme.css (0,1,0). Carbon is what
+   theme.css declares: it shows when `data-preset='carbon'` is set, because nothing here then matches.
 
-:root[data-preset='lifekit'] {
+   Nothing here comes from a third-party system. Radius 3 / 6 / 8 and the M3 curves are the values
+   theme.css held before Carbon (git 46b5acf^), IBM Plex Sans stays (so no font payload), and
+   DESIGN.md's doctrine is kept: soft-edged surfaces held by a shadow OR a hairline, never both, one
+   accent that appears only where you act. A card is told from the page by a soft shadow (white on
+   the ground), not by a border; the secondary button is neutral; the field is a full outline on the
+   card tone. The type ramp is the library's own and is not a preset's to change, so Lifekit keeps
+   it. Colour is the seed's: no --color-* here. */
+
+:root:is(:not([data-preset]), [data-preset='lifekit']) {
   /* Reference tokens */
   --radius-sm: 3px;
   --radius-md: 6px;
@@ -64,7 +70,7 @@
 
 /* theme.css sets nothing at phone width for these; the phone floor is a control at 44px. */
 @media (max-width: 767px) {
-  :root[data-preset='lifekit'] {
+  :root:is(:not([data-preset]), [data-preset='lifekit']) {
     --cmn-control-h: 44px;
   }
 }

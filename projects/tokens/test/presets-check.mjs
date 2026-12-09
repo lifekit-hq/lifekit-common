@@ -1,7 +1,9 @@
 /**
  * Test helper: the rules every design preset (`presets/<id>.css`) must meet. A preset is one CSS
- * file that overrides token names under `:root[data-preset='<id>']`; Carbon is the unscoped default
- * in theme.css, so it is never a preset file. See presets/README.md for the contract in prose.
+ * file that overrides token names under `:root[data-preset='<id>']`; Carbon is the unscoped base
+ * in theme.css, so it is never a preset file. The one preset that is also what an app gets with no
+ * attribute (`DEFAULT_PRESET`, lifekit) scopes to `DEFAULT_SELECTOR` instead, which matches an absent
+ * `data-preset` as well. See presets/README.md for the contract in prose.
  *
  * `checkPreset({id, css, themeCss})` returns the violations as sentences (an empty list is a pass),
  * so a spec can assert on the exact rule a bad preset breaks. The cascade is modelled for the two
@@ -89,6 +91,10 @@ const ID = /^[a-z][a-z0-9-]*$/;
 const FIELD_BORDER = /(field|input|select|checkbox).*border|border.*(field|input|select|checkbox)/;
 const SURFACES = ['--color-surface-card', '--color-surface-bg'];
 const SELECTOR = /^:root\[data-preset=(['"])([^'"]+)\1\](\[data-theme=(['"])(light|dark)\4\])?$/;
+/** The preset an app gets with no `data-preset`: its rules also match the absent attribute. */
+export const DEFAULT_PRESET_ID = 'lifekit';
+const DEFAULT_SELECTOR =
+  /^:root:is\(:not\(\[data-preset\]\), \[data-preset=(['"])([^'"]+)\1\]\)(\[data-theme=(['"])(light|dark)\4\])?$/;
 const DARK = /data-theme=['"]dark['"]/;
 const UNREADABLE_COLOUR = /color-mix|rgba?\(|hsla?\(|oklch|oklab|var\(/i;
 
@@ -154,7 +160,7 @@ export function checkPreset({id, css, themeCss}) {
   const fail = message => problems.push(message);
 
   if (!ID.test(id) || id === 'carbon') {
-    fail(`id "${id}" must be a lowercase id other than carbon (Carbon is the unscoped default)`);
+    fail(`id "${id}" must be a lowercase id other than carbon (Carbon is the unscoped base)`);
   }
 
   const base = declarations(postcss.parse(themeCss));
@@ -164,10 +170,13 @@ export function checkPreset({id, css, themeCss}) {
   preset.walkRules(rule => {
     if (rule.parent.type === 'atrule' && rule.parent.name === 'font-face') return;
     for (const selector of rule.selectors) {
-      const match = SELECTOR.exec(selector.trim());
+      const text = selector.trim().replace(/\s+/g, ' ');
+      const match = (id === DEFAULT_PRESET_ID ? DEFAULT_SELECTOR : SELECTOR).exec(text);
       if (!match || match[2] !== id) {
         fail(
-          `selector "${selector.trim()}" must be :root[data-preset='${id}'], optionally with [data-theme='dark']`
+          id === DEFAULT_PRESET_ID
+            ? `selector "${text}" must be :root:is(:not([data-preset]), [data-preset='${id}']), optionally with [data-theme='dark']`
+            : `selector "${text}" must be :root[data-preset='${id}'], optionally with [data-theme='dark']`
         );
       }
     }

@@ -67,6 +67,17 @@ test.describe('component stories | phone targets', () => {
       await page.goto(`/iframe.html?id=${id}&viewMode=story&globals=theme:light`);
       await page.waitForSelector(RENDERED, {state: 'attached'});
       await settleFrames(page);
+      // A sheet or dialog opens with a slide: measure it once it has arrived, not in flight. A
+      // spinner or skeleton that loops forever is not waited for.
+      await page.waitForFunction(() =>
+        document
+          .getAnimations()
+          .every(
+            animation =>
+              animation.playState !== 'running' ||
+              animation.effect?.getComputedTiming().iterations === Infinity
+          )
+      );
       const small = (await undersizedTargets(page, MIN_TARGET)).filter(
         target => !EXEMPT.some(rule => rule.story.test(id) && rule.target.test(target))
       );

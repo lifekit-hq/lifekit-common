@@ -40,6 +40,11 @@
     },
     {
       "rule": "nested-cards",
+      "stories": ["components-segmented--in-card-header", "services-preset--playground"],
+      "reason": "Both stories seat the outlined, rounded segmented frame inside a card on purpose (a view switch in a card header; the preset playground's control showcase); the frame is a control, not a second card, and Lifekit's radius makes the detector read it as one."
+    },
+    {
+      "rule": "nested-cards",
       "stories": ["components-secret-reveal--*"],
       "reason": "The secret sits in an outlined mono block (Carbon's code snippet) inside the warning alert on purpose; the block is a code field, not a card."
     },
@@ -70,12 +75,6 @@
       "stories": ["templates-overview--desktop-with-long-body"],
       "match": "cmn-page-columns",
       "reason": "The overview template's own 320px rail beside a body that runs on below the fold, shown on purpose by a three-screen body; the route scan takes the same row without an exception (docs/ROUTE-SCAN.md)."
-    },
-    {
-      "rule": "side-tab",
-      "stories": ["controls-golden--matrix", "components-alert--frame-follows-theme"],
-      "match": "border-left: 3px",
-      "reason": "Carbon's inline notification carries a 3px severity bar on its left edge (cmn-alert, square corners); it is the status signal, not decoration."
     },
     {
       "rule": "low-contrast",

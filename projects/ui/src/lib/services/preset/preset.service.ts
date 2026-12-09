@@ -18,37 +18,44 @@ export interface DesignPresetOption {
 }
 
 /**
- * Carbon: the look the unscoped values in `theme.css` give, so it is the absence of `data-preset`.
- * It is also a stored choice (`cmn-preset` = `carbon`), which is how an app whose own default is
- * another preset tells a user who picked Carbon from one who picked nothing.
+ * Lifekit: the look an app gets with no `data-preset` and no configuration, so it is the absence of
+ * the attribute (the tokens package styles an absent attribute as Lifekit). It is also a stored
+ * choice (`cmn-preset` = `lifekit`), which is how an app whose `index.html` ships another preset
+ * tells a user who picked Lifekit from one who picked nothing.
  */
-export const DEFAULT_PRESET = 'carbon';
+export const DEFAULT_PRESET = 'lifekit';
 
-const DEFAULT_OPTION: DesignPresetOption = {id: DEFAULT_PRESET, label: 'Carbon'};
+/** Carbon: the alternative every app offers, selected by `data-preset="carbon"`. */
+export const CARBON_PRESET = 'carbon';
+
+const DEFAULT_OPTION: DesignPresetOption = {id: DEFAULT_PRESET, label: 'Lifekit'};
+const CARBON_OPTION: DesignPresetOption = {id: CARBON_PRESET, label: 'Carbon'};
+const BUILT_IN_PRESETS: readonly DesignPresetOption[] = [DEFAULT_OPTION, CARBON_OPTION];
 const PRESET_STORAGE_KEY = 'cmn-preset';
 
 /**
- * The presets the app offers, Carbon first. An app that stays on Carbon provides nothing and the
- * appearance control hides the choice; `provideDesignPresets` adds the others it imports.
+ * The presets the app offers, Lifekit first, then Carbon. Both ship in `theme.css`, so every app
+ * offers them with no configuration and the appearance control shows its Design choice;
+ * `provideDesignPresets` adds the others it imports.
  */
 export const DESIGN_PRESETS = new InjectionToken<readonly DesignPresetOption[]>('DESIGN_PRESETS', {
   providedIn: 'root',
-  factory: () => [DEFAULT_OPTION],
+  factory: () => BUILT_IN_PRESETS,
 });
 
 /**
- * Offers design presets besides Carbon. Import each one's stylesheet
- * (`@lifekit-hq/tokens/presets/<id>.css`) in the app's entry stylesheet as well: this only lists
- * what a user can pick.
+ * Offers design presets besides Lifekit and Carbon, which every app already offers. Import each
+ * one's stylesheet (`@lifekit-hq/tokens/presets/<id>.css`) in the app's entry stylesheet as well:
+ * this only lists what a user can pick.
  *
  * ```ts
- * provideDesignPresets({id: 'lifekit', label: 'Lifekit'})
+ * provideDesignPresets({id: 'linear', label: 'Linear'})
  * ```
  */
 export function provideDesignPresets(...presets: DesignPresetOption[]): EnvironmentProviders {
-  const others = presets.filter(preset => preset.id !== DEFAULT_PRESET);
+  const others = presets.filter(preset => !BUILT_IN_PRESETS.some(({id}) => id === preset.id));
   return makeEnvironmentProviders([
-    {provide: DESIGN_PRESETS, useValue: [DEFAULT_OPTION, ...others]},
+    {provide: DESIGN_PRESETS, useValue: [...BUILT_IN_PRESETS, ...others]},
   ]);
 }
 
@@ -56,13 +63,13 @@ export function provideDesignPresets(...presets: DesignPresetOption[]): Environm
  * Owns `data-preset` on `<html>`: the design preset, a third axis next to `data-theme` (light or
  * dark) and the seed colour (`--color-*`), so the result is theme x seed x preset.
  *
- * Carbon is the look with no attribute. Every choice, Carbon included, is stored under `cmn-preset`,
- * which the pre-paint script in `@lifekit-hq/tokens` reads before first paint, so the page never
- * flashes the wrong preset first. An absent key is no choice, which is not the same as `carbon`: with
- * none, an offered `data-preset` already on `<html>` (an app that ships a different default in its
- * `index.html`) is kept, and a stored `carbon` removes that attribute. At start a stored choice
- * wins; anything the app does not offer falls back to Carbon. A device that stored nothing before
- * this change still reads as no choice.
+ * Lifekit is the look with no attribute. Every choice, Lifekit included, is stored under
+ * `cmn-preset`, which the pre-paint script in `@lifekit-hq/tokens` reads before first paint, so the
+ * page never flashes the wrong preset first. An absent key is no choice, which is not the same as
+ * `lifekit`: with none, an offered `data-preset` already on `<html>` (an app that ships a different
+ * default in its `index.html`) is kept, and a stored `lifekit` removes that attribute. At start a
+ * stored choice wins; anything the app does not offer falls back to Lifekit. A device that stored
+ * `carbon` before Lifekit became the default keeps Carbon: that was a choice.
  *
  * The choice is per device. It is not part of the account `appearance` (`AppearanceService`), whose
  * shape belongs to each app's preferences API.
@@ -74,9 +81,9 @@ export class PresetService {
   private readonly presets = inject(DESIGN_PRESETS);
   private readonly current = signal<string>(DEFAULT_PRESET);
 
-  /** The preset in effect: its id, `carbon` for the default. */
+  /** The preset in effect: its id, `lifekit` for the default. */
   public readonly preset: Signal<string> = this.current.asReadonly();
-  /** Every preset the app offers, Carbon first. */
+  /** Every preset the app offers, Lifekit first. */
   public readonly available: readonly DesignPresetOption[] = this.presets;
 
   constructor() {
@@ -92,8 +99,8 @@ export class PresetService {
   }
 
   /**
-   * Applies and persists a preset; `carbon` is stored like any other, so it survives a reload on an
-   * app whose default is not Carbon.
+   * Applies and persists a preset; `lifekit` is stored like any other, so it survives a reload on an
+   * app whose `index.html` ships another preset.
    *
    * @throws TypeError when the app does not offer `id`.
    */
