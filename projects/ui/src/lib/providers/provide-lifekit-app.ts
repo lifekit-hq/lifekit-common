@@ -27,7 +27,11 @@ export interface LifekitAppOptions {
   readonly userinfoUrl: string;
   /** Where Sign out goes: a URL, or a function of the page origin when it must return there. */
   readonly signOutUrl: string | ((origin: string) => string);
-  /** The app's default colour as `#rrggbb`. Defaults to the app's own entry in `APP_SEEDS`. */
+  /**
+   * The Appearance picker's starting colour (`#rrggbb`), nothing more: it does not change what the
+   * app paints, which is the stylesheet's `--app-seed`. It must equal that default, `APP_SEEDS[appId]`,
+   * which is what it defaults to.
+   */
   readonly seed?: string;
   /** The app's own preferences store (`accountPreferencesStore()`); default `AppPreferencesStore`. */
   readonly store?: Type<AppearanceStore & {load(): Promise<void>; clear(): void}>;
@@ -60,7 +64,7 @@ const hasMark = (appId: LifekitAppId): appId is BrandApp =>
  * - `provideLifekitServiceWorker(serviceWorker)`, unless `serviceWorker` is `false`;
  * - `provideWhatsNew({version, storageKey: '<appId>.whatsNew.lastSeen', ...whatsNew})`;
  * - `provideAppMark(appId, appMark)`, for an app that has a mark (not `bs`, yet);
- * - `APP_SEED`: the app's default colour, from `seed` or `APP_SEEDS[appId]`.
+ * - `APP_SEED`: the Appearance picker's starting colour, from `seed` or `APP_SEEDS[appId]`.
  *
  * Every one of them stays exported and works on its own; use them directly for what this call
  * does not cover (router, HTTP client, icons, error handler).

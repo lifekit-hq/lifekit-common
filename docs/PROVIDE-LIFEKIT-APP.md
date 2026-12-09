@@ -26,7 +26,7 @@ provideLifekitApp({
 | `serviceWorker`                        | `provideLifekitServiceWorker(options)`; `false` registers none                          | `ngsw-worker.js`, on in production builds                            |
 | `version`, `whatsNew`                  | `provideWhatsNew({storageKey, ...whatsNew, version})`                                   | `storageKey` is `<appId>.whatsNew.lastSeen`; `url` `/whats-new.json` |
 | `appMark`                              | `provideAppMark(appId, appMark)`, for an app that has a mark                            | favicon follows the user's colour                                    |
-| `seed`                                 | `APP_SEED`: the app's default colour (`#rrggbb`) the Appearance picker starts from      | `APP_SEEDS[appId].seed`                                              |
+| `seed`                                 | `APP_SEED`: the Appearance picker's starting colour (`#rrggbb`) only; it paints nothing | `APP_SEEDS[appId].seed`: match the stylesheet's default              |
 
 `bs` (backstage) has no mark yet: it gets no `provideAppMark` and keeps the default `lk` mark until
 one is drawn in `@lifekit-hq/tokens/brand/mark`.
@@ -45,22 +45,23 @@ goes, the worker options, the What's new config and the mark.
 
 ## How each app's providers map
 
-Read from each app's `app.config.ts` on `main`.
+Read from each app's `app.config.ts` on `main`. `provideLifekitApp` is for the apps behind the oauth2
+gate: lifekit-dashboard and devclaw today. finance-sentry, basket and backstage keep their individual
+providers, which stay exported and work on their own.
 
-| App                      | Hand-written today                                                                                                                                                                                                                                                                      | Becomes                                                                                                                                                                                                                              |
+| App                      | Hand-written today                                                                                                                                                                                                                                                                      | With `provideLifekitApp`                                                                                                                                                                                                             |
 | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | lifekit-dashboard (`lk`) | `provideAppearanceSync(AppPreferencesStore)`, `provideToastPreferenceErrors()`, `provideWhatsNew({version, storageKey: 'lifekit-dashboard.whatsNew.lastSeen', includeOwnerNotes})`, an initializer calling `load()`, `provideServiceWorker('sw.js', ...)`                               | `provideLifekitApp({appId: 'lk', version, store: AppPreferencesStore, whatsNew: {storageKey: 'lifekit-dashboard.whatsNew.lastSeen', includeOwnerNotes}, serviceWorker: {script: 'sw.js'}, ...})`. Its push-resync initializer stays. |
 | devclaw (`dc`)           | `provideAppearanceSync(AppPreferencesStore)`, `provideToastPreferenceErrors()`, `provideWhatsNew({version, url: 'whats-new.json', storageKey})`, a `load()` initializer, `provideServiceWorker('ngsw-worker.js', {enabled: !isDevMode() && !DEMO})`                                     | `provideLifekitApp({appId: 'dc', version, store: AppPreferencesStore, whatsNew: {url: 'whats-new.json', storageKey: 'devclaw.whatsNew.lastSeen'}, serviceWorker: {enabled: !DEMO ? undefined : false}, ...})`.                       |
-| backstage (`bs`)         | `provideAppearanceSync(AppPreferencesStore)`, `provideToastPreferenceErrors()`, `provideWhatsNew({version, storageKey: 'backstage.whatsNew.lastSeen'})`; no service worker                                                                                                              | `provideLifekitApp({appId: 'bs', version, store: AppPreferencesStore, whatsNew: {storageKey: 'backstage.whatsNew.lastSeen'}, serviceWorker: false, ...})`.                                                                           |
-| finance-sentry (`fs`)    | `provideAppPreferences()` (= `provideAppearanceSync` + `provideToastPreferenceErrors`), `provideAppServiceWorker()` (`ngsw-worker.js`, production only), no `provideWhatsNew` here                                                                                                      | `provideAppPreferences()` and `provideAppServiceWorker()` become the one call, with `appId: 'fs'`. It adds What's new (`version`) and the `provideAppMark('fs')` it does not have today.                                             |
-| basket (`bk`)            | `provideLucideIcons`, `provideAppMark('bk')`, `provideAppPreferences()` (= `provideAppearanceSync` + load and clear following the session), `provideToastPreferenceErrors()`, `provideDesignPresets({id: 'lifekit', label: 'Lifekit'})`, `provideWhatsNew`, `provideAppServiceWorker()` | `provideLifekitApp({appId: 'bk', ...})` replaces the mark, toast, presets (Lifekit is built in; the `provideDesignPresets` line goes), What's new and service worker lines.                                                          |
+| backstage (`bs`)         | `provideAppearanceSync(AppPreferencesStore)`, `provideToastPreferenceErrors()`, `provideWhatsNew({version, storageKey: 'backstage.whatsNew.lastSeen'})`; no service worker                                                                                                              | Keeps its individual providers: it signs in with its own session, not the gate.                                                                                                                                                      |
+| finance-sentry (`fs`)    | `provideAppPreferences()` (= `provideAppearanceSync` + `provideToastPreferenceErrors`), `provideAppServiceWorker()` (`ngsw-worker.js`, production only), no `provideWhatsNew` here                                                                                                      | Keeps its individual providers: it signs in with its own session, not the gate.                                                                                                                                                      |
+| basket (`bk`)            | `provideLucideIcons`, `provideAppMark('bk')`, `provideAppPreferences()` (= `provideAppearanceSync` + load and clear following the session), `provideToastPreferenceErrors()`, `provideDesignPresets({id: 'lifekit', label: 'Lifekit'})`, `provideWhatsNew`, `provideAppServiceWorker()` | Keeps its individual providers: it signs in with its own session, not the gate.                                                                                                                                                      |
 
-Two things differ for apps that sign in with their own session rather than the oauth2 gate
-(finance-sentry, basket, backstage). `provideAccountAppearance` loads the store at start, and
-`provideGatewayAccount` reads `userinfoUrl`. An app whose account follows its own session (basket
-loads on sign-in and clears on sign-out) keeps `provideAppearanceSync` and its session effect and
-uses the individual providers until it moves to the gate. `provideLifekitApp` is built for the apps
-behind the gate: lifekit-dashboard and devclaw today.
+`provideAccountAppearance` loads the store at start and `provideGatewayAccount` reads `userinfoUrl`,
+which only fit an app behind the gate. An app whose account follows its own session (basket loads on
+sign-in and clears on sign-out) keeps `provideAppearanceSync` and its session effect, and uses the
+other individual providers (`provideDesignPresets`, `provideWhatsNew`, `provideAppMark`, ...) as it
+does today.
 
-Adopting it is each app's own follow-up: its `app.config.ts` changes in its own repo, after the
+Adopting it is each gated app's own follow-up: its `app.config.ts` changes in its own repo, after the
 release that carries `provideLifekitApp` is installed.
