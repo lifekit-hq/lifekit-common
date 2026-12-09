@@ -397,7 +397,90 @@ const pageRoot = {
   },
 };
 
-const LIFEKIT_RULE = /lifekit\/[a-z-]+/;
+// Tailwind: `!` makes a utility important (`!p-2`, `md:!p-2`, and v4's trailing `p-2!`), and an
+// arbitrary value with a px unit (`w-[12px]`, `grid-cols-[1fr_200px]`) is a raw size the scale
+// does not know. Both step around the tokens.
+// Angular's BindingType.Class: the `[class.name]` form.
+const CLASS_BINDING = 2;
+const IMPORTANT_CLASS = /(?:^|:)!|!$/;
+const RAW_PX_CLASS = /-\[[^\]]*\d(?:\.\d+)?px\b[^\]]*\]/;
+
+function classProblem(token) {
+  if (IMPORTANT_CLASS.test(token)) {
+    return 'important';
+  }
+  return RAW_PX_CLASS.test(token) ? 'rawPx' : undefined;
+}
+
+/** Collects the string literals and quoted map keys in a bound class expression. */
+function literalStrings(node, found = [], seen = new Set()) {
+  if (!node || typeof node !== 'object' || seen.has(node)) {
+    return found;
+  }
+  seen.add(node);
+  if (node.type === 'LiteralPrimitive' && typeof node.value === 'string') {
+    found.push(node.value);
+  }
+  if (node.type === 'LiteralMap') {
+    node.keys.forEach(entry => found.push(String(entry.key)));
+  }
+  if (node.type === 'Interpolation') {
+    found.push(...node.strings);
+  }
+  for (const [key, child] of Object.entries(node)) {
+    if (key !== 'loc' && key !== 'parent' && child && typeof child === 'object') {
+      (Array.isArray(child) ? child : [child]).forEach(item => literalStrings(item, found, seen));
+    }
+  }
+  return found;
+}
+
+const noRestrictedClasses = {
+  meta: {
+    type: 'problem',
+    docs: {
+      description:
+        'No raw px utility (`w-[12px]`) and no important utility (`!p-2`, `p-2!`) in a template class: use a token step and fix the cascade instead.',
+    },
+    schema: [],
+    messages: {
+      rawPx:
+        'Raw px class "{{token}}": use a token step (`p-cmn-4`, `text-cmn-sm`, a `--cmn-*` variable) instead of a pixel value.',
+      important:
+        'Important class "{{token}}": drop the `!` and fix the cascade (order, specificity or a variant) instead.',
+    },
+  },
+  create(context) {
+    const check = (text, loc) => {
+      for (const token of text.split(/\s+/).filter(Boolean)) {
+        const problem = classProblem(token);
+        if (problem) {
+          context.report({loc, messageId: problem, data: {token}});
+        }
+      }
+    };
+    return {
+      Element(element) {
+        for (const attribute of element.attributes) {
+          if (attribute.name === 'class') {
+            check(attribute.value, templateLoc(context, attribute));
+          }
+        }
+        for (const input of element.inputs) {
+          const loc = templateLoc(context, input);
+          // `[class.!p-2]="on"` names the class (binding type 2); `[class]="'p-[3px] flex'"` and
+          // `[ngClass]` carry it in a string literal. A class chosen at run time is not read.
+          if (input.__originalType === CLASS_BINDING) {
+            check(input.name, loc);
+          } else if (input.name === 'class' || input.name === 'ngClass') {
+            literalStrings(input.value).forEach(text => check(text, loc));
+          }
+        }
+      },
+    };
+  },
+};
+
 const DISABLE_DIRECTIVE = /eslint-disable(?:-next-line|-line)?\b([^\n]*?)(?:-->|\*\/|$)/gm;
 
 const requireDisableReason = {
@@ -405,12 +488,11 @@ const requireDisableReason = {
     type: 'suggestion',
     docs: {
       description:
-        'A comment that disables a lifekit rule says why after "--", so the exception can be reviewed.',
+        'A comment that disables a rule says why after "--", so the exception can be reviewed.',
     },
     schema: [],
     messages: {
-      missing:
-        'Give a reason when disabling a lifekit rule: "eslint-disable-next-line {{rule}} -- <why>".',
+      missing: 'Give a reason when disabling a rule: "eslint-disable-next-line {{rule}} -- <why>".',
     },
   },
   create(context) {
@@ -418,13 +500,13 @@ const requireDisableReason = {
       'Program:exit'() {
         const {text} = context.sourceCode;
         for (const match of text.matchAll(DISABLE_DIRECTIVE)) {
-          const rule = LIFEKIT_RULE.exec(match[1]);
-          if (!rule || /\s--\s*\S/.test(match[1])) {
+          if (/\s--\s*\S/.test(match[1])) {
             continue;
           }
+          const rule = match[1].split('--')[0].trim() || 'all rules';
           const start = context.sourceCode.getLocFromIndex(match.index);
           const end = context.sourceCode.getLocFromIndex(match.index + match[0].length);
-          context.report({loc: {start, end}, messageId: 'missing', data: {rule: rule[0]}});
+          context.report({loc: {start, end}, messageId: 'missing', data: {rule}});
         }
       },
     };
@@ -438,5 +520,6 @@ export default {
     'no-local-currency-format': noLocalCurrencyFormat,
     'require-disable-reason': requireDisableReason,
     'page-root': pageRoot,
+    'no-restricted-classes': noRestrictedClasses,
   },
 };

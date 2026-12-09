@@ -30,6 +30,8 @@ const LIFEKIT_RULES_OFF = {
     'lifekit/no-local-currency-format': 'off',
     'lifekit/require-disable-reason': 'off',
     'lifekit/page-root': 'off',
+    'lifekit/no-restricted-classes': 'off',
+    '@angular-eslint/template/no-inline-styles': 'off',
   },
 };
 
@@ -70,6 +72,10 @@ export function createEslintConfig({
       ignores: [...DEFAULT_IGNORES, ...ignores],
     },
     {
+      // A disable that no longer suppresses anything hides the next real finding; remove it.
+      linterOptions: {reportUnusedDisableDirectives: 'error'},
+    },
+    {
       files: ['**/*.ts'],
       languageOptions: {
         parserOptions: {
@@ -97,10 +103,9 @@ export function createEslintConfig({
         lifekit,
       },
       rules: {
-        // Guardrails $1: money goes through @lifekit-hq/core/format. A warning for one release,
-        // then an error.
-        'lifekit/no-local-currency-format': 'warn',
-        'lifekit/require-disable-reason': 'warn',
+        // Guardrails $1: money goes through @lifekit-hq/core/format. Every disable says why.
+        'lifekit/no-local-currency-format': 'error',
+        'lifekit/require-disable-reason': 'error',
 
         'import/no-cycle': [
           'error',
@@ -492,10 +497,17 @@ export function createEslintConfig({
         '@angular-eslint/template/prefer-ngsrc': ['error'],
         '@angular-eslint/template/click-events-have-key-events': 'error',
         '@angular-eslint/template/interactive-supports-focus': 'error',
-        // Guardrails X1 and $1: a warning for one release, then an error.
-        'lifekit/no-raw-controls': 'warn',
-        'lifekit/no-local-currency-format': 'warn',
-        'lifekit/require-disable-reason': 'warn',
+        // Guardrails X1, $1: errors since 6.0 (warnings through 5.x).
+        'lifekit/no-raw-controls': 'error',
+        'lifekit/no-local-currency-format': 'error',
+        'lifekit/require-disable-reason': 'error',
+        // A constant style (`style="..."`, `[style.color]="'red'"`) is a class; a value that is
+        // only known at run time (`[style.width.px]="column.width"`) stays allowed.
+        '@angular-eslint/template/no-inline-styles': [
+          'error',
+          {allowNgStyle: 'dynamic', allowBindToStyle: 'dynamic'},
+        ],
+        'lifekit/no-restricted-classes': 'error',
         '@angular-eslint/template/attributes-order': [
           'error',
           {

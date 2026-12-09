@@ -118,16 +118,28 @@ test('require-disable-reason asks for a reason when a lifekit rule is disabled',
     ),
     ['lifekit/require-disable-reason']
   );
-  assert.deepEqual(lint('<!-- eslint-disable-next-line no-console -->\n<p></p>', 'a.html'), []);
+  // Every disable needs a reason, not only a lifekit rule's.
+  assert.deepEqual(lint('<!-- eslint-disable-next-line no-console -->\n<p></p>', 'a.html'), [
+    'lifekit/require-disable-reason',
+  ]);
+  assert.deepEqual(
+    lint('<!-- eslint-disable-next-line no-console -- logs a debug line -->\n<p></p>', 'a.html'),
+    []
+  );
+  assert.deepEqual(lint('// eslint-disable-next-line no-debugger\ndebugger;', 'a.ts'), [
+    'lifekit/require-disable-reason',
+  ]);
 });
 
-test('the preset sets the lifekit rules for apps (page-root an error since 5.0) and turns them off for the library', async () => {
+test('the preset sets the lifekit rules to error for apps and turns them off for the library', async () => {
   const {createEslintConfig} = await import('../eslint/index.mjs');
   const severity = (configs, rule) =>
     configs.reduce((level, config) => config.rules?.[rule] ?? level, undefined);
   const rules = {
-    'lifekit/no-raw-controls': 'warn',
-    'lifekit/no-local-currency-format': 'warn',
+    'lifekit/no-raw-controls': 'error',
+    'lifekit/no-local-currency-format': 'error',
+    'lifekit/require-disable-reason': 'error',
+    'lifekit/no-restricted-classes': 'error',
     'lifekit/page-root': 'error',
   };
 
@@ -137,6 +149,167 @@ test('the preset sets the lifekit rules for apps (page-root an error since 5.0) 
   for (const [rule, level] of Object.entries(rules)) {
     assert.equal(severity(app, rule), level, rule);
     assert.equal(severity(library, rule), 'off', rule);
+  }
+  assert.equal(severity(library, '@angular-eslint/template/no-inline-styles'), 'off');
+  const options = app.find(config => config.rules?.['@angular-eslint/template/no-inline-styles']);
+  assert.deepEqual(options.rules['@angular-eslint/template/no-inline-styles'], [
+    'error',
+    {allowNgStyle: 'dynamic', allowBindToStyle: 'dynamic'},
+  ]);
+  for (const config of [app, library]) {
+    assert.equal(
+      config.find(c => c.linterOptions)?.linterOptions.reportUnusedDisableDirectives,
+      'error'
+    );
+  }
+  const custom = createEslintConfig({selectorPrefix: 'app', ignores: ['src/generated/**']});
+  const {ESLint} = await import('eslint');
+  const eslint = new ESLint({overrideConfigFile: true, overrideConfig: custom});
+  for (const file of ['dist/a.ts', 'coverage/a.ts', '.angular/a.ts', 'src/generated/a.ts']) {
+    assert.equal(await eslint.isPathIgnored(file), true, file);
+  }
+  for (const file of ['src/app/a.ts', 'src/app/a.html']) {
+    assert.equal(await eslint.isPathIgnored(file), false, file);
+  }
+});
+
+test('no-restricted-classes flags raw px and important classes in templates', () => {
+  template.run('no-restricted-classes', lifekit.rules['no-restricted-classes'], {
+    valid: [
+      {code: '<div class="flex p-cmn-4 text-cmn-sm md:gap-cmn-2"></div>', filename: 'a.html'},
+      {code: '<div class="w-[calc(100%-var(--cmn-gap))] top-px"></div>', filename: 'a.html'},
+      {code: '<div class="w-[20rem] grid-cols-[1fr_auto]"></div>', filename: 'a.html'},
+      {
+        code: '<div [class.flex]="on" [class]="open ? \'block\' : \'hidden\'"></div>',
+        filename: 'a.html',
+      },
+      {code: '<div [ngClass]="{\'p-cmn-2\': dense}"></div>', filename: 'a.html'},
+      {
+        code: '<div [class]="computed()" [style.width.px]="column.width"></div>',
+        filename: 'a.html',
+      },
+      {code: '<p>w-[12px] !p-2 as text</p>', filename: 'a.html'},
+      {code: '<div class="flex {{ extra }} p-cmn-4"></div>', filename: 'a.html'},
+    ],
+    invalid: [
+      {
+        code: '<div class="flex w-[12px]"></div>',
+        filename: 'a.html',
+        errors: [{messageId: 'rawPx'}],
+      },
+      {
+        code: '<div class="text-[13.5px]"></div>',
+        filename: 'a.html',
+        errors: [{messageId: 'rawPx'}],
+      },
+      {
+        code: '<div class="md:grid-cols-[1fr_200px]"></div>',
+        filename: 'a.html',
+        errors: [{messageId: 'rawPx'}],
+      },
+      {code: '<div class="!p-2"></div>', filename: 'a.html', errors: [{messageId: 'important'}]},
+      {
+        code: '<div class="flex !p-2 {{ extra }}"></div>',
+        filename: 'a.html',
+        errors: [{messageId: 'important'}],
+      },
+      {
+        code: '<div class="{{ extra }} w-[12px]"></div>',
+        filename: 'a.html',
+        errors: [{messageId: 'rawPx'}],
+      },
+      {code: '<div class="md:!p-2"></div>', filename: 'a.html', errors: [{messageId: 'important'}]},
+      {code: '<div class="p-2!"></div>', filename: 'a.html', errors: [{messageId: 'important'}]},
+      {
+        code: '<div class="!p-2 w-[3px]"></div>',
+        filename: 'a.html',
+        errors: [{messageId: 'important'}, {messageId: 'rawPx'}],
+      },
+      {
+        code: '<div [class.!p-2]="on"></div>',
+        filename: 'a.html',
+        errors: [{messageId: 'important'}],
+      },
+      {
+        code: '<div [class.w-[3px]]="on"></div>',
+        filename: 'a.html',
+        errors: [{messageId: 'rawPx'}],
+      },
+      {
+        code: "<div [class]=\"open ? 'h-[40px]' : 'hidden'\"></div>",
+        filename: 'a.html',
+        errors: [{messageId: 'rawPx'}],
+      },
+      {
+        code: '<div [ngClass]="{\'!m-0\': flat}"></div>',
+        filename: 'a.html',
+        errors: [{messageId: 'important'}],
+      },
+      {
+        code: '@if (open) { <span class="p-[3px]"></span> }',
+        filename: 'a.html',
+        errors: [{messageId: 'rawPx'}],
+      },
+      {
+        code: '<div *ngIf="open" class="!p-2"></div>',
+        filename: 'a.html',
+        errors: [{messageId: 'important'}],
+      },
+    ],
+  });
+});
+
+test('the preset fails a reasonless disable, a raw px class and an inline style', async () => {
+  const {ESLint} = await import('eslint');
+  const {createEslintConfig} = await import('../eslint/index.mjs');
+  const dir = mkdtempSync(join(tmpdir(), 'strict-preset-'));
+  try {
+    writeFileSync(
+      join(dir, 'tsconfig.json'),
+      '{"compilerOptions":{"experimentalDecorators":true}}'
+    );
+    const component = template =>
+      `@Component({selector: 'app-x', template: \`${template}\`})\nexport class X {}\n`;
+    const files = {
+      'clean.component.ts': component('<span class="p-cmn-2" [style.width.px]="width"></span>'),
+      'disable.component.ts': `// eslint-disable-next-line no-console\nconsole.log(1);\n`,
+      'unused.component.ts': `// eslint-disable-next-line no-console -- not needed here\nexport const a = 1;\n`,
+      'px.component.ts': component('<span class="w-[12px]"></span>'),
+      'inline.component.ts': component('<span style="color: red"></span>'),
+      'html.component.html': '<span style="color: red" class="!p-2"></span>\n',
+    };
+    for (const [name, text] of Object.entries(files)) writeFileSync(join(dir, name), text);
+    const eslint = new ESLint({
+      cwd: dir,
+      overrideConfigFile: true,
+      overrideConfig: createEslintConfig({selectorPrefix: 'app', tsconfigRootDir: dir}),
+    });
+    const results = await eslint.lintFiles(Object.keys(files));
+    const found = Object.fromEntries(
+      results.map(result => [
+        result.filePath.slice(dir.length + 1),
+        result.messages
+          .filter(
+            m =>
+              /^(lifekit\/|@angular-eslint\/template\/no-inline-styles$)/.test(m.ruleId ?? '') ||
+              /unused eslint-disable/i.test(m.message)
+          )
+          .map(m => `${m.ruleId ?? 'unused-disable'}:${m.severity}`),
+      ])
+    );
+    assert.deepEqual(found, {
+      'clean.component.ts': [],
+      'disable.component.ts': ['lifekit/require-disable-reason:2'],
+      'unused.component.ts': ['unused-disable:2'],
+      'px.component.ts': ['lifekit/no-restricted-classes:2'],
+      'inline.component.ts': ['@angular-eslint/template/no-inline-styles:2'],
+      'html.component.html': [
+        '@angular-eslint/template/no-inline-styles:2',
+        'lifekit/no-restricted-classes:2',
+      ],
+    });
+  } finally {
+    rmSync(dir, {recursive: true, force: true});
   }
 });
 
