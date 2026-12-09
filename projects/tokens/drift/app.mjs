@@ -40,7 +40,7 @@ const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 const THEME_SERVICE_IMPORT =
   /\bimport\s+(?:type\s+)?\{[^}]*\bThemeService\b[^}]*\}\s*from\s*['"]@lifekit-hq\/[^'"]+['"]/g;
-const ACCOUNT_SERVICE_CLASS = /\bclass\s+(\w*Account\w*Service)\b/g;
+const ACCOUNT_SERVICE_CLASS = /\bclass\s+(AccountService)\b/g;
 const GATEWAY_ACCOUNT_PROVIDER = /\bprovide\s*:\s*GATEWAY_ACCOUNT\b/g;
 const DESIGN_PRESETS_PROVIDER = /\bprovide\s*:\s*DESIGN_PRESETS\b/g;
 const HTML_TAG = /<html\b[^>]*>/gi;
@@ -169,7 +169,7 @@ function scanTypeScript(file, text) {
     add(
       'account-service',
       match.index,
-      `defines its own account service ${match[1]}; provideGatewayAccount gives every app the same account (inject GATEWAY_ACCOUNT)`
+      `defines its own ${match[1]}; provideGatewayAccount gives every app the same account (inject GATEWAY_ACCOUNT)`
     );
   }
   for (const match of matches(masked, GATEWAY_ACCOUNT_PROVIDER)) {

@@ -238,15 +238,13 @@ describe('theme-service', () => {
 
 describe('account-service', () => {
   it('fails an app that defines its own account service', () => {
-    for (const name of ['AccountService', 'UserAccountService', 'AccountSessionService']) {
-      const result = check(
-        appTree({
-          'src/app/account.ts': `@Injectable({providedIn: 'root'})\nexport class ${name} {}\n`,
-        })
-      );
-      assert.deepEqual(summary(result), ['src/app/account.ts:2:account-service'], name);
-      assert.match(result.findings[0].message, new RegExp(`own account service ${name}`));
-    }
+    const result = check(
+      appTree({
+        'src/app/account.ts': "@Injectable({providedIn: 'root'})\nexport class AccountService {}\n",
+      })
+    );
+    assert.deepEqual(summary(result), ['src/app/account.ts:2:account-service']);
+    assert.match(result.findings[0].message, /own AccountService/);
   });
 
   it('fails an app that provides GATEWAY_ACCOUNT by hand', () => {
@@ -262,7 +260,7 @@ describe('account-service', () => {
     const result = check(
       appTree({
         'src/app/other.ts':
-          'export class AccountMenu {}\nexport class PreferencesService {}\nexport class AccountPreferencesStore {}\n',
+          'export class AccountMenu {}\nexport class PreferencesService {}\nexport class AccountPreferencesStore {}\nexport class BankAccountService {}\nexport class AccountsService {}\n',
       })
     );
     assert.deepEqual(result.findings, []);
