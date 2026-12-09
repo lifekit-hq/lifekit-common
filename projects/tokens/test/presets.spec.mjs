@@ -19,8 +19,15 @@ const PRESETS_DIR = new URL('../presets/', import.meta.url);
 const themeCss = readFileSync(new URL('../theme.css', import.meta.url), 'utf8');
 
 /** The preset files `theme.css` imports, in order (`./presets/<file>`): the entry stylesheet an app gets. */
-const themeImports = () =>
-  [...themeCss.matchAll(/^@import\s+'\.\/presets\/([^']+)';/gm)].map(match => match[1]);
+const themeImports = () => {
+  const files = [];
+  postcss.parse(themeCss).walkAtRules('import', rule => {
+    const path = /^(?:url\(\s*)?(['"]?)(.+?)\1\s*\)?(?:\s|$)/.exec(rule.params.trim())?.[2];
+    const file = path?.match(/^\.\/presets\/([^/]+)$/)?.[1];
+    if (file) files.push(file);
+  });
+  return files;
+};
 
 /** A theme.css in miniature: one hook of each kind a preset can break. */
 const FIXTURE_THEME = `
