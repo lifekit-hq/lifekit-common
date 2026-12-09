@@ -8,7 +8,7 @@
  *   version-lag      a `@lifekit-hq/*` package resolves to more than one minor behind the latest
  *                    release (or a major behind)
  *   theme-service    `ThemeService` is imported: appearance goes through `AppearanceService`
- *   account-service  the app defines its own account service, or provides `GATEWAY_ACCOUNT` by hand
+ *   account-service  a class named exactly `AccountService`, or `GATEWAY_ACCOUNT` provided by hand
  *                    instead of `provideGatewayAccount`
  *
  * A justified exception goes in `lifekit-waivers.json` (see `WAIVER_FILE`): each waiver names a
