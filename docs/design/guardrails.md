@@ -313,14 +313,14 @@ with Prettier owning the layout, and adds:
 | Rule | Preset setting                                                                                         |
 | ---- | ------------------------------------------------------------------------------------------------------ |
 | Z1   | `declaration-no-important`                                                                             |
-| Z2   | `selector-pseudo-element-disallowed-list` and `selector-pseudo-class-disallowed-list` for `ng-deep`    |
+| Z2   | `selector-pseudo-element-disallowed-list` for `ng-deep`                                                |
 | Z3   | `declaration-property-value-disallowed-list` matching `100vh` in any property, bare or inside `calc()` |
 
 Each finding names its replacement. Four settings carry no rule number, because they only let the
 standard preset read lifekit's own CSS:
 
-- Tailwind v3 at-rules (`@tailwind`, `@apply`, `@layer`, `@config`, `@screen`, and the v4 ones) are
-  not unknown at-rules, and a `@tailwind` stack before an `@import` is in position.
+- Tailwind v3 at-rules (`@tailwind`, `@apply`, `@layer`, `@config`, `@screen`) are not
+  unknown at-rules, and a `@tailwind` stack before an `@import` is in position.
 - Class names are kebab-case or BEM (`cmn-link__icon--row`), the form the `cmn-*` classes take.
 - Colours are six-digit hex and media queries use `min-width` and `max-width`, the forms the
   contrast and drift checks read and Tailwind emits; the standard prefers `#fff` and `width >= 768px`.

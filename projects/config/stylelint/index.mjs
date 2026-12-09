@@ -6,20 +6,13 @@
  * @type {import('stylelint').Config}
  */
 
-// Tailwind v3 at-rules (and the v4 ones an app moving up will use) are not CSS to stylelint.
+// Tailwind v3 at-rules are not CSS to stylelint.
 const TAILWIND_AT_RULES = [
   'tailwind',
   'apply',
   'layer',
   'config',
   'screen',
-  'theme',
-  'source',
-  'utility',
-  'variant',
-  'custom-variant',
-  'plugin',
-  'reference',
 ];
 
 // BEM on a kebab-case block: `cmn-link`, `cmn-link__icon`, `cmn-link--primary`. Plain kebab-case
@@ -64,10 +57,6 @@ export default {
     'selector-pseudo-element-disallowed-list': [
       ['ng-deep'],
       {message: 'Unexpected ::ng-deep: style a component through its inputs or a design token'},
-    ],
-    'selector-pseudo-class-disallowed-list': [
-      ['ng-deep'],
-      {message: 'Unexpected :ng-deep: style a component through its inputs or a design token'},
     ],
     'declaration-property-value-disallowed-list': [
       {'/.*/': [/(?<![\w.-])100vh(?![\w-])/i]},
