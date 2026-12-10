@@ -55,9 +55,27 @@ describe('SelectComponent', () => {
     expect(nativeSelect()).not.toBeNull();
   });
 
-  it('gives the md field at least the shared control height', () => {
+  it('gives the md native select exactly the control height, with no touch floor to replace it', () => {
     fixture.detectChanges();
-    expect(nativeSelect()?.className).toContain('min-h-cmn-control-h');
+    const classes = nativeSelect()?.classList;
+    expect(classes).toContain('h-cmn-control-h');
+    expect(classes).not.toContain('min-h-cmn-control-h');
+    expect(classes).not.toContain('max-md:min-h-cmn-touch');
+  });
+
+  it('gives the md combobox field at least the control height, so chips can wrap', () => {
+    fixture.componentRef.setInput('showSearch', true);
+    fixture.detectChanges();
+    const field = fixture.nativeElement.querySelector('[cdkoverlayorigin]') as HTMLElement;
+    expect(field.classList).toContain('min-h-cmn-control-h');
+    expect(field.classList).not.toContain('max-md:min-h-cmn-touch');
+  });
+
+  it('keeps the phone touch floor on the sm and lg fields', () => {
+    fixture.componentRef.setInput('size', 'sm');
+    fixture.detectChanges();
+    expect(nativeSelect()?.classList).toContain('max-md:min-h-cmn-touch');
+    expect(nativeSelect()?.classList).not.toContain('h-cmn-control-h');
   });
 
   it('applies size classes', () => {

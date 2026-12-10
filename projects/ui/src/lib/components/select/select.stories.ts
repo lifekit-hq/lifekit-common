@@ -2,6 +2,8 @@ import {FormsModule} from '@angular/forms';
 import type {Meta, StoryObj} from '@storybook/angular';
 import {moduleMetadata} from '@storybook/angular';
 
+import {FormFieldComponent} from '../form-field/form-field.component';
+import {InputComponent} from '../input/input.component';
 import type {SelectMode, SelectOption, SelectSize} from './select.component';
 import {SelectComponent} from './select.component';
 
@@ -229,6 +231,50 @@ export const MultipleSearch: Story = {
           placeholder="All categories"
           aria-label="Categories"
         />
+      </div>
+    `,
+  }),
+};
+
+/**
+ * A form row: an md `cmn-input` beside each md select field (native, search, and multiple with one
+ * chip), every one in a `cmn-form-field`. They share one height, the control height, under every
+ * preset and at every width; e2e/screens/control-row-height.spec.ts measures it.
+ */
+export const BesideInput: Story = {
+  decorators: [moduleMetadata({imports: [FormFieldComponent, InputComponent]})],
+  render: () => ({
+    props: {
+      accounts: accountOptions,
+      categories: categoryOptions,
+      account: 'main-current',
+      category: 'rent',
+      tags: ['groceries'],
+    },
+    template: `
+      <div class="flex flex-wrap items-end gap-cmn-4" data-control-row>
+        <cmn-form-field class="w-44" label="Amount">
+          <cmn-input placeholder="0.00" />
+        </cmn-form-field>
+        <cmn-form-field class="w-44" label="Account">
+          <cmn-select [options]="accounts" [(ngModel)]="account" aria-label="Account" />
+        </cmn-form-field>
+        <cmn-form-field class="w-44" label="Category">
+          <cmn-select
+            [options]="categories"
+            [(ngModel)]="category"
+            [showSearch]="true"
+            aria-label="Category"
+          />
+        </cmn-form-field>
+        <cmn-form-field class="w-44" label="Labels">
+          <cmn-select
+            [options]="categories"
+            [(ngModel)]="tags"
+            mode="multiple"
+            aria-label="Labels"
+          />
+        </cmn-form-field>
       </div>
     `,
   }),

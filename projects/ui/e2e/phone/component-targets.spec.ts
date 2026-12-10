@@ -36,7 +36,7 @@ const EXEMPT: readonly Exemption[] = [
     why: 'a link inside a sentence of chat prose is exempt from the target size (WCAG 2.5.8)',
   },
   {
-    story: /^components-select--(multiple-)?search/,
+    story: /^components-select--((multiple-)?search|beside-input)/,
     target: /^input\[/,
     why: 'the select field around the search input is the target: a tap anywhere on it focuses the input',
   },
