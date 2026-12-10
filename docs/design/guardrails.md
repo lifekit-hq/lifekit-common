@@ -373,8 +373,10 @@ entry whose story lands fails the check until it is removed.
   The preset also reports a disable that no longer suppresses anything
   (`linterOptions.reportUnusedDisableDirectives: 'error'`).
 - `@angular-eslint/template/no-inline-styles` is on with `allowNgStyle` and `allowBindToStyle` set
-  to `'dynamic'`: a `style` attribute and a constant `[style.x]` or `[ngStyle]` fail, a value only
-  known at run time (`[style.width.px]="column.width"`) passes.
+  to `'dynamic'` where angular-eslint accepts it (22.4 and later): a `style` attribute and a
+  constant `[style.x]` or `[ngStyle]` fail, a value only known at run time
+  (`[style.width.px]="column.width"`) passes. On older angular-eslint (every 21.x) every binding
+  passes and only the `style` attribute fails; see `docs/MIGRATING-TO-6.md`.
 - `lifekit/no-restricted-classes` flags a raw px class (`w-[12px]`, `grid-cols-[1fr_200px]`) and an
   important class (`!p-2`, `md:!p-2`, `p-2!`) in a template: the static `class` attribute,
   `[class.x]`, and string literals in `[class]` and `[ngClass]`. A class chosen at run time is not

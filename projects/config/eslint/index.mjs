@@ -21,6 +21,17 @@ const noUnsanitized = require('eslint-plugin-no-unsanitized');
 
 const DEFAULT_IGNORES = ['.angular/**', 'coverage/**', 'dist/**', 'codegen.ts'];
 
+// `no-inline-styles` accepts `'dynamic'` (allow a style bound to a run-time value, report a constant
+// one) from angular-eslint 22.4. An older angular-eslint rejects the value and `ng lint` does not
+// start, so there the preset allows every binding and reports only the `style="..."` attribute.
+const inlineStyleSchema =
+  angular.templatePlugin.rules['no-inline-styles'].meta.schema[0].properties.allowNgStyle;
+const INLINE_STYLE_BINDINGS = inlineStyleSchema.oneOf?.some(option =>
+  option.enum?.includes('dynamic')
+)
+  ? 'dynamic'
+  : true;
+
 // The guardrail rules point apps at the library; the library is where the raw controls and the
 // money formatter live, so it lints itself with `consumerGuardrails: false`.
 const LIFEKIT_RULES_OFF = {
@@ -502,10 +513,11 @@ export function createEslintConfig({
         'lifekit/no-local-currency-format': 'error',
         'lifekit/require-disable-reason': 'error',
         // A constant style (`style="..."`, `[style.color]="'red'"`) is a class; a value that is
-        // only known at run time (`[style.width.px]="column.width"`) stays allowed.
+        // only known at run time (`[style.width.px]="column.width"`) stays allowed. Below
+        // angular-eslint 22.4 only `style="..."` is reported (see INLINE_STYLE_BINDINGS).
         '@angular-eslint/template/no-inline-styles': [
           'error',
-          {allowNgStyle: 'dynamic', allowBindToStyle: 'dynamic'},
+          {allowNgStyle: INLINE_STYLE_BINDINGS, allowBindToStyle: INLINE_STYLE_BINDINGS},
         ],
         'lifekit/no-restricted-classes': 'error',
         '@angular-eslint/template/attributes-order': [

@@ -5,20 +5,32 @@
 needs nothing beyond the upgrade. All six `@lifekit-hq/*` packages move together; bump them in one
 commit.
 
+## Supported versions
+
+6.x supports Angular 21.2 and later 21.x, and Angular 22. The ESLint preset needs angular-eslint
+21.3.1 or later on Angular 21, or any 22.x on Angular 22 (peer range `^21.3.1 || ^22.0.0`); CI
+loads the preset against 21.3.1, the oldest version in that range.
+
+The inline-style rule depends on the angular-eslint version. From angular-eslint 22.4 it reports a
+constant `[style.x]` or `[ngStyle]` and allows one bound to a run-time value. Older versions,
+including every 21.x, cannot tell the two apart, so there the preset allows every `[style.x]` and
+`[ngStyle]` binding and reports only the `style="..."` attribute. An app can drop the override it added to
+load the 6.0.0 preset on Angular 21 (`allowNgStyle: false, allowBindToStyle: false`).
+
 ## ESLint preset (`@lifekit-hq/config/eslint`)
 
 Three rules that shipped as warnings "for one release" are errors, every disable needs a reason, and
 two new rules are on. An app that runs `ng lint --max-warnings 0` already treats the warnings as
 errors, so the first three rows below are what that run already shows.
 
-| Change                                                           | What fails in an app                                                                                 |
-| ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `lifekit/no-raw-controls` is an **error**                        | A raw `<button>`, `<input>`, `<select>`, `<textarea>` or `<table>` where a `cmn-*` exists            |
-| `lifekit/no-local-currency-format` is an **error**               | `Intl.NumberFormat` or `toLocaleString` with `style: 'currency'`, or the `currency` pipe             |
-| `lifekit/require-disable-reason` is an **error**, for every rule | `// eslint-disable...` with no `-- reason`, for any rule (it was `lifekit/*` rules only)             |
-| `reportUnusedDisableDirectives` is **error**                     | A disable comment that no longer suppresses anything                                                 |
-| `@angular-eslint/template/no-inline-styles` is an **error**      | `style="..."`, a constant `[style.x]` or `[ngStyle]`; `[style.width.px]="column.width"` still passes |
-| `lifekit/no-restricted-classes` is an **error** (new)            | A raw px class (`w-[12px]`) or an important class (`!p-2`, `p-2!`) in a template                     |
+| Change                                                           | What fails in an app                                                                                                              |
+| ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `lifekit/no-raw-controls` is an **error**                        | A raw `<button>`, `<input>`, `<select>`, `<textarea>` or `<table>` where a `cmn-*` exists                                         |
+| `lifekit/no-local-currency-format` is an **error**               | `Intl.NumberFormat` or `toLocaleString` with `style: 'currency'`, or the `currency` pipe                                          |
+| `lifekit/require-disable-reason` is an **error**, for every rule | `// eslint-disable...` with no `-- reason`, for any rule (it was `lifekit/*` rules only)                                          |
+| `reportUnusedDisableDirectives` is **error**                     | A disable comment that no longer suppresses anything                                                                              |
+| `@angular-eslint/template/no-inline-styles` is an **error**      | `style="..."`, and from angular-eslint 22.4 a constant `[style.x]` or `[ngStyle]`; `[style.width.px]="column.width"` still passes |
+| `lifekit/no-restricted-classes` is an **error** (new)            | A raw px class (`w-[12px]`) or an important class (`!p-2`, `p-2!`) in a template                                                  |
 
 ## Steps
 
