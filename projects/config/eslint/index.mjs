@@ -513,7 +513,8 @@ export function createEslintConfig({
         'lifekit/no-local-currency-format': 'error',
         'lifekit/require-disable-reason': 'error',
         // A constant style (`style="..."`, `[style.color]="'red'"`) is a class; a value that is
-        // only known at run time (`[style.width.px]="column.width"`) stays allowed.
+        // only known at run time (`[style.width.px]="column.width"`) stays allowed. Below
+        // angular-eslint 22.4 only `style="..."` is reported (see INLINE_STYLE_BINDINGS).
         '@angular-eslint/template/no-inline-styles': [
           'error',
           {allowNgStyle: INLINE_STYLE_BINDINGS, allowBindToStyle: INLINE_STYLE_BINDINGS},
