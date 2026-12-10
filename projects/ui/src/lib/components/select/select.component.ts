@@ -40,13 +40,20 @@ export interface SelectOption {
 type ActivePosition = 'selected' | 'first' | 'last';
 
 // Below md every size keeps 16px text (iOS zooms the page into a focused field set smaller) and
-// presses as at least --size-touch tall. md is at least the control height (`--cmn-control-h`) a
-// button beside it shares: Carbon's 48px at every width.
+// presses as at least --size-touch tall. md is the control height (`--cmn-control-h`) that a
+// `cmn-input` or button beside it shares, which already clears the touch target on a phone, so md
+// takes no touch floor of its own: that floor would replace the control height whenever it is the
+// taller one. md's box is per field (MD_BOX).
 const SIZE_CLASSES: Record<SelectSize, string> = {
-  sm: 'py-cmn-1 text-cmn-md md:text-cmn-xs',
-  md: 'min-h-cmn-control-h py-cmn-2 text-cmn-md md:text-cmn-sm',
-  lg: 'py-cmn-2 text-cmn-md',
+  sm: 'max-md:min-h-cmn-touch py-cmn-1 text-cmn-md md:text-cmn-xs',
+  md: 'text-cmn-md md:text-cmn-sm',
+  lg: 'max-md:min-h-cmn-touch py-cmn-2 text-cmn-md',
 };
+
+// The native select is exactly the control height, as `cmn-input` is, so neither its content nor an
+// app's own padding or type can make it taller. The combobox field is at least that height, so
+// `mode="multiple"` can wrap its chips onto more lines; its padding leaves room for one row of chips.
+const MD_BOX = {native: 'h-cmn-control-h', combobox: 'min-h-cmn-control-h py-cmn-1'} as const;
 
 const ICON_SIZE: Record<SelectSize, 'sm' | 'md' | 'lg'> = {
   sm: 'sm',
@@ -56,14 +63,14 @@ const ICON_SIZE: Record<SelectSize, 'sm' | 'md' | 'lg'> = {
 
 const FIELD_BASE =
   'w-full rounded-cmn-role-field border-cmn-select-frame bg-cmn-select text-text-primary outline-none transition-colors ' +
-  'max-md:min-h-cmn-touch focus:border-accent-default focus-visible:ring-2 ' +
+  'focus:border-accent-default focus-visible:ring-2 ' +
   'focus-visible:ring-border-focus disabled:cursor-not-allowed disabled:opacity-60';
 
 // The combobox field is a wrapper around the focusable element, so it takes the focus styles from
 // whatever inside it holds focus, and the ring from the combobox's keyboard focus alone.
 const COMBOBOX_FIELD_BASE =
   'flex w-full items-center gap-cmn-2 rounded-cmn-role-field border-cmn-select-frame bg-cmn-select px-cmn-2 text-text-primary ' +
-  'transition-colors max-md:min-h-cmn-touch focus-within:border-accent-default ' +
+  'transition-colors focus-within:border-accent-default ' +
   'has-[[role=combobox]:focus-visible]:ring-2 has-[[role=combobox]:focus-visible]:ring-border-focus';
 
 const CLEAR_BUTTON_CLASSES =
@@ -336,6 +343,7 @@ export class SelectComponent implements ControlValueAccessor {
       FIELD_BASE,
       this.hasError() ? 'border-status-error' : 'border-cmn-field-border',
       SIZE_CLASSES[this.size()],
+      this.size() === 'md' ? MD_BOX.native : '',
     ].join(' ')
   );
   public readonly fieldClasses = computed(() =>
@@ -344,6 +352,7 @@ export class SelectComponent implements ControlValueAccessor {
       this.hasError() ? 'border-status-error' : 'border-cmn-field-border',
       this.disabled() ? 'cursor-not-allowed opacity-60' : 'cursor-pointer',
       SIZE_CLASSES[this.size()],
+      this.size() === 'md' ? MD_BOX.combobox : '',
     ].join(' ')
   );
 
