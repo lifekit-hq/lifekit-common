@@ -71,6 +71,10 @@ test(`the ESLint preset loads and lints on the oldest supported angular-eslint`,
     );
     writeFileSync(join(app, 'a.component.html'), '<p style="color: red">A</p>\n');
     writeFileSync(
+      join(app, 'c.component.html'),
+      '<p [style.width.px]="width" [ngStyle]="styles">C</p>\n'
+    );
+    writeFileSync(
       join(app, 'b.component.ts'),
       [
         "import {ChangeDetectionStrategy, Component} from '@angular/core';",
@@ -94,7 +98,11 @@ test(`the ESLint preset loads and lints on the oldest supported angular-eslint`,
     const {ESLint} = await import('eslint');
     const eslint = new ESLint({cwd: dir, overrideConfigFile: true, overrideConfig: config});
     // An option the floor version rejects throws here ("Configuration for rule ... is invalid").
-    const results = await eslint.lintFiles(['src/app/a.component.html', 'src/app/b.component.ts']);
+    const results = await eslint.lintFiles([
+      'src/app/a.component.html',
+      'src/app/b.component.ts',
+      'src/app/c.component.html',
+    ]);
     const messages = results.flatMap(result => result.messages);
     assert.deepEqual(
       messages.filter(message => message.fatal),
@@ -104,6 +112,14 @@ test(`the ESLint preset loads and lints on the oldest supported angular-eslint`,
     assert.ok(
       messages.some(message => message.ruleId === '@angular-eslint/template/no-inline-styles'),
       'no-inline-styles still reports a style attribute'
+    );
+    const bindings = results.find(result => result.filePath.endsWith('c.component.html'));
+    assert.deepEqual(
+      bindings.messages.filter(
+        message => message.ruleId === '@angular-eslint/template/no-inline-styles'
+      ),
+      [],
+      'no-inline-styles allows [style.x] and [ngStyle] bindings'
     );
   } finally {
     rmSync(dir, {recursive: true, force: true});
