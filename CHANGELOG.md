@@ -1,5 +1,13 @@
 # Changelog
 
+## [6.0.1](https://github.com/lifekit-hq/lifekit-common/compare/v6.0.0...v6.0.1) (2026-12-10)
+
+
+### Bug Fixes
+
+* **config:** load the ESLint preset on angular-eslint 21 ([#443](https://github.com/lifekit-hq/lifekit-common/issues/443)) ([1686810](https://github.com/lifekit-hq/lifekit-common/commit/16868107705b5a2e6de8c6a33a99b4fd2be0d18a))
+* **ui:** give cmn-select md exactly the control height cmn-input has ([#441](https://github.com/lifekit-hq/lifekit-common/issues/441)) ([85c7680](https://github.com/lifekit-hq/lifekit-common/commit/85c7680fe4871b68f3f6466c93bf097c89a36ce0))
+
 ## [6.0.0](https://github.com/lifekit-hq/lifekit-common/compare/v5.9.1...v6.0.0) (2026-12-09)
 
 
