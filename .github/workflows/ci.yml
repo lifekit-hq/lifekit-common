@@ -14,9 +14,14 @@ concurrency:
 env:
   IBM_TELEMETRY_DISABLED: 'true'
 
+# Every job runs on a pinned image, not `ubuntu-latest`: most of them run Chromium through
+# Playwright, whose `--with-deps` install names apt packages of one Ubuntu release, and the
+# `screens` job compares against baselines whose fonts and anti-aliasing come from that image. Move
+# to a newer image on purpose, together with the `runs-on` default of screen-baselines.yml
+# (docs/SCREEN-BASELINES.md), and re-render the baselines in the same pull request.
 jobs:
   ci:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -46,7 +51,7 @@ jobs:
   # Gate: the design detector over source and every story (light + dark). Any finding not justified
   # in docs/design-baseline.json fails the build; the summary lands in the job summary.
   design-scan:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -71,7 +76,7 @@ jobs:
   # violation fails the build, except the advisory checks (touch-sized controls in the tablet and
   # landscape chrome), which are only summarised in the job summary.
   phone-conformance:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -90,7 +95,7 @@ jobs:
   # critical violation fails the build unless projects/ui/e2e/a11y/a11y-exceptions.json lists it.
   # Sharded so the sweep of the whole catalog stays a few minutes of wall time.
   a11y:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
@@ -111,7 +116,7 @@ jobs:
   # light and dark, against the Linux baselines in the repository. A screen that drifts, or has no
   # baseline yet, fails the build; the actual, expected and diff images are uploaded with the report.
   screens:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -137,7 +142,7 @@ jobs:
   # the page templates, at 390 and 1280, light and dark, with no exceptions. The pinned impeccable
   # engine is downloaded once and cached.
   routes:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -159,7 +164,7 @@ jobs:
   # differ. Same-repository branches only: a fork's token cannot comment.
   baseline-report:
     if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
       pull-requests: write

@@ -34,11 +34,14 @@ on:
         default: .
       runs-on:
         description: >-
-          The runner to render on: one label (`ubuntu-latest`) or a JSON array of labels
+          The runner to render on: one label (`ubuntu-24.04`) or a JSON array of labels
           (`["self-hosted","linux","arm64"]`), for a private repository on a self-hosted runner. Baselines
-          are `*-linux.png`, so the runner has to be the one every later comparison runs on.
+          are `*-linux.png`, so the runner has to be the one every later comparison runs on. The default
+          is a pinned image, not `ubuntu-latest`: a new image changes the fonts the screens render with
+          and the apt packages `playwright install --with-deps` asks for. This default is the one place
+          to change when the ecosystem moves to a newer image on purpose.
         type: string
-        default: ubuntu-latest
+        default: ubuntu-24.04
       node-version:
         type: string
         default: '22'

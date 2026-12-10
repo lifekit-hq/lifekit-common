@@ -241,13 +241,13 @@ jobs:
 | `build-command`        | none                                          | Builds what the Playwright command serves                                                                                                                                      |
 | `playwright-install`   | `npx playwright install --with-deps chromium` | Installs the browser                                                                                                                                                           |
 | `ci-workflow`          | `ci.yml`                                      | The workflow started on the branch afterwards (it needs a `workflow_dispatch`)                                                                                                 |
-| `runs-on`              | `ubuntu-latest`                               | The runner: one label, or a JSON array of labels such as `["self-hosted","linux","arm64"]`                                                                                     |
+| `runs-on`              | `ubuntu-24.04`                                | The runner: one label, or a JSON array of labels such as `["self-hosted","linux","arm64"]`                                                                                     |
 | `node-version`         | `22`                                          | Node on the runner                                                                                                                                                             |
 | `commit-message`       | `test: update screen baselines`               | The commit the images land in                                                                                                                                                  |
 | `lifekit-common-ref`   | `main`                                        | The lifekit-common tag to take the report action from                                                                                                                          |
 | secret `token`         | the workflow token                            | A token whose push starts the pull request's own CI run, instead of `ci-workflow`                                                                                              |
 
-The job renders on `runs-on` (`ubuntu-latest` unless a caller sets it, for example a private repository on a self-hosted runner), commits the changed images to the branch, starts CI on it and
+The job renders on `runs-on` (`ubuntu-24.04` unless a caller sets it, for example a private repository on a self-hosted runner), commits the changed images to the branch, starts CI on it and
 posts (or edits) the before and after comment on the branch's pull request. It does nothing on
 `main` or on a fork's branch. The calling job grants the four permissions above; the workflow cannot
 raise them, and `packages: read` is the one that lets the install step read the app's private
@@ -256,6 +256,15 @@ npm as `NODE_AUTH_TOKEN`, which is what the app's `.npmrc` reads
 (`//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}`), so the caller needs no secret and its
 `install-command` stays plain `npm ci`. A repository can call the workflow without further setup
 because lifekit-common is public.
+
+The runner image is pinned to `ubuntu-24.04`, here and on every job of this repository's
+`ci.yml`, never `ubuntu-latest`. A new image changes the system fonts and the anti-aliasing a
+screen renders with, so baselines drawn on it differ from the ones committed, and
+`playwright install --with-deps` asks apt for packages by name, which a newer release may no longer
+carry (on `ubuntu-26.04` seven of its font packages are gone and the install fails). An app runs
+the job that compares its screens on the same label. Moving to a newer image is a deliberate
+change: the `runs-on` default in `screen-baselines.yml` and the jobs in `ci.yml` move together, and
+the baselines are re-rendered in the same pull request.
 
 ### Landing the first baselines
 
