@@ -54,7 +54,7 @@ for (const [size, viewport] of Object.entries(SCREEN_VIEWPORTS)) {
           const heights = await fieldHeights(page);
           const input = heights['Amount'];
           expect(input, 'the row has drawn its input').toBeGreaterThan(0);
-          expect(heights).toEqual({Amount: input, Account: input, Category: input, Tags: input});
+          expect(heights).toEqual({Amount: input, Account: input, Category: input, Labels: input});
         });
       }
     }

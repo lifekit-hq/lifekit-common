@@ -267,12 +267,12 @@ export const BesideInput: Story = {
             aria-label="Category"
           />
         </cmn-form-field>
-        <cmn-form-field class="w-44" label="Tags">
+        <cmn-form-field class="w-44" label="Labels">
           <cmn-select
             [options]="categories"
             [(ngModel)]="tags"
             mode="multiple"
-            aria-label="Tags"
+            aria-label="Labels"
           />
         </cmn-form-field>
       </div>
