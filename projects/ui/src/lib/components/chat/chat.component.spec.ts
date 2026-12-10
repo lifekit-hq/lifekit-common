@@ -93,3 +93,26 @@ describe('ChatComponent — streaming adapter', () => {
     expect(signals.onResponse).toHaveBeenCalledWith({text: 'first'});
   });
 });
+
+const GOOGLE_FONTS_LINK = 'link[href^="https://fonts.googleapis.com"]';
+
+describe('ChatComponent — font', () => {
+  it('draws Deep Chat in the page font and never appends the Google Fonts stylesheet', async () => {
+    document.head.querySelectorAll(GOOGLE_FONTS_LINK).forEach(link => link.remove());
+    const fixture = TestBed.createComponent(ChatComponent);
+    fixture.componentRef.setInput('stream', () => EMPTY);
+
+    // The element mounts once its lazy chunk has loaded, and Deep Chat renders on a later tick.
+    const element = await vi.waitFor(() => {
+      fixture.detectChanges();
+      const rendered = (fixture.nativeElement as HTMLElement).querySelector<
+        HTMLElement & {_hasBeenRendered?: boolean}
+      >('deep-chat');
+      expect(rendered?._hasBeenRendered).toBe(true);
+      return rendered as HTMLElement;
+    });
+
+    expect(element.style.fontFamily).toBe('inherit');
+    expect(document.head.querySelector(GOOGLE_FONTS_LINK)).toBeNull();
+  });
+});

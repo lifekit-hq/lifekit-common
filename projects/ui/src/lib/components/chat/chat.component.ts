@@ -60,6 +60,11 @@ const UNAVAILABLE_ERROR = 'The agent is unavailable right now. Try again in a mo
  * would be silently dropped and it would boot with its default (unthemed, no-connect) demo state. The
  * self-contained bundle also sidesteps Deep Chat's package `.d.ts`, whose transitive `speech-to-element`
  * subpath type won't resolve here.
+ *
+ * The element draws in the page's font (`font-family: inherit` on the host). Left without a font,
+ * Deep Chat appends a Google Fonts `<link>` (Inter 400 and 600) to the document head and draws in
+ * that: a network fetch the app never asked for, in a face the app's preset does not use, whose
+ * bold text came out a few anti-aliasing levels different from one render to the next.
  */
 @Component({
   selector: 'cmn-chat',
@@ -75,6 +80,7 @@ const UNAVAILABLE_ERROR = 'The agent is unavailable right now. Try again in a mo
         [style.border]="'none'"
         [style.borderRadius]="'0'"
         [style.backgroundColor]="'transparent'"
+        [style.fontFamily]="'inherit'"
         [connect]="connect"
         [history]="history()"
         [introMessage]="introMessageObj()"

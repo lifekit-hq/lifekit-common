@@ -95,7 +95,9 @@ is an exception and needs a one-line reason next to it, like a screen-check exce
 No screen is loosened today. If a screen is flaky with no source change, find what differs between
 two renders (the actual and expected images of a failed run, diffed pixel by pixel) before reaching
 for a ratio: the raster is already pinned (below), so what is left is something on the page that
-moves, a clock, an animation or a late image, and that is fixed in the page or masked.
+moves, a clock, an animation, a late image or a font fetched from the network (Deep Chat's Google
+Fonts link flaked the chat screens' bold text until `cmn-chat` gave it the page's font), and that is
+fixed in the page or masked.
 
 ### Why the raster is pinned
 
