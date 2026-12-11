@@ -1,5 +1,13 @@
 # Changelog
 
+## [6.0.2](https://github.com/lifekit-hq/lifekit-common/compare/v6.0.1...v6.0.2) (2026-12-11)
+
+
+### Bug Fixes
+
+* pin the CI and screen-baseline runner to ubuntu-24.04 ([#447](https://github.com/lifekit-hq/lifekit-common/issues/447)) ([54e1df4](https://github.com/lifekit-hq/lifekit-common/commit/54e1df4e46173a3884761a5688218df07dbbb8af))
+* **ui:** draw cmn-chat in the page font so Deep Chat fetches no Google Fonts ([#444](https://github.com/lifekit-hq/lifekit-common/issues/444)) ([a852121](https://github.com/lifekit-hq/lifekit-common/commit/a852121257716df54ece5ab7f64ba6a92c13d727))
+
 ## [6.0.1](https://github.com/lifekit-hq/lifekit-common/compare/v6.0.0...v6.0.1) (2026-12-10)
 
 
