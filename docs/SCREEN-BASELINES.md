@@ -260,11 +260,11 @@ because lifekit-common is public.
 The runner image is pinned to `ubuntu-24.04`, here and on every job of this repository's
 `ci.yml`, never `ubuntu-latest`. A new image changes the system fonts and the anti-aliasing a
 screen renders with, so baselines drawn on it differ from the ones committed, and
-`playwright install --with-deps` asks apt for packages by name, which a newer release may no longer
-carry (on `ubuntu-26.04` seven of its font packages are gone and the install fails). An app runs
-the job that compares its screens on the same label. Moving to a newer image is a deliberate
-change: the `runs-on` default in `screen-baselines.yml` and the jobs in `ci.yml` move together, and
-the baselines are re-rendered in the same pull request.
+`playwright install --with-deps` asks apt for packages by name, which a newer image may not resolve
+(on the GitHub `ubuntu-26.04` runner image apt cannot find seven of its font packages and the
+install fails). An app runs the job that compares its screens on the same label. Moving to a newer
+image is a deliberate change: the `runs-on` default in `screen-baselines.yml` and the jobs in
+`ci.yml` move together, and the baselines are re-rendered in the same pull request.
 
 ### Landing the first baselines
 
