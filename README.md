@@ -11,7 +11,7 @@ Shared lifekit design system and Angular component library.
 
 Extracted from [finance-sentry](https://github.com/lifekit-hq/finance-sentry) (`frontend/projects/dsdevq-common`) per lifekit-common#1.
 
-The UI/UX policy every component and app follows, with the published source behind each rule and
+The UI/UX policy every component and app follows, with the principle each rule sits under and
 the check that enforces it, is [docs/design/guardrails.md](docs/design/guardrails.md).
 
 Licensed under the [MIT License](LICENSE).
