@@ -73,7 +73,7 @@ The accent colour (`#rrggbb`) an app derives its palette from; each app has its 
 The library's creative north star and visual direction: IBM Plex Sans, a petrol accent and cool graphite, on IBM Carbon's geometry, type scale and motion (`DESIGN.md`).
 
 **Guardrails**:
-`docs/design/guardrails.md`: the numbered UI/UX rules, each adopting a published source and naming the check that enforces it.
+`docs/design/guardrails.md`: the numbered UI/UX rules, gathered under eight principles, each naming the check that enforces it.
 
 **Drift check**:
 `npm run check:drift`, the static scan for font, colour, size, radius and transition literals outside the tokens; CI fails on any finding.

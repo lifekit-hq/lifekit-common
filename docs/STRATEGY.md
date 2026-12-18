@@ -309,8 +309,8 @@ This audit confirms that verdict stands (see §select verdict above).
 ## UX continuity policy
 
 The full UI/UX policy, of which this section is the loading and refresh chapter, is
-[design/guardrails.md](design/guardrails.md): the adopted sources, lifekit's deviations, and every
-rule with the check that enforces it.
+[design/guardrails.md](design/guardrails.md): the eight principles, the plain rules with their
+reasons, and every rule with the check that enforces it.
 
 Every lifekit product applies one policy for how a screen behaves while data loads, refreshes or
 is absent. The policy lives here; the primitives (`cmn-skeleton`, `cmn-async-state`,

@@ -4,8 +4,8 @@ How lifekit apps use the design system: which token or component a situation cal
 the line sits. The tokens themselves live in `@lifekit-hq/tokens` (`projects/tokens/theme.css`); the
 components in Storybook; the look and the page templates in [DESIGN.md](../../DESIGN.md).
 
-The rules every pattern obeys (states, feedback, forms, tables, keyboard, motion, type, colour and
-charts), with the published source each one adopts and the check that holds it, are
+The eight principles every pattern obeys (one kit, one thing first, state, forms, phone, access,
+motion and numbers), with the rules under each and the check that holds each rule, are
 [guardrails.md](guardrails.md). A pattern here applies them; it never overrides one.
 
 This page holds what is true for every lifekit app. A pattern that belongs to one domain lives in

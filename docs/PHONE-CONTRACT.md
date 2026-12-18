@@ -5,8 +5,8 @@ guarantees the chrome and the behaviour around it; a page only declares what is 
 the mobile chapter of the [UX continuity policy](STRATEGY.md#ux-continuity-policy): where the policy
 already rules (loading, empty, error, page frame), the policy wins and this page adapts it. The
 browser-level chrome (tab title, icons, `theme-color`, manifest) is the
-[browser chrome standard](BROWSER-CHROME.md). The UI/UX policy as a whole, with the source each
-rule comes from and the check that enforces it, is [design/guardrails.md](design/guardrails.md).
+[browser chrome standard](BROWSER-CHROME.md). The UI/UX policy as a whole, with the principle each
+rule sits under and the check that enforces it, is [design/guardrails.md](design/guardrails.md).
 
 ## Decisions behind it
 
