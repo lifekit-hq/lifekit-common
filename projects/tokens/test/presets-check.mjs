@@ -1,9 +1,7 @@
 /**
  * Test helper: the rules every design preset (`presets/<id>.css`) must meet. A preset is one CSS
- * file that overrides token names under `:root[data-preset='<id>']`; Carbon is the unscoped base
- * in theme.css, so it is never a preset file. The one preset that is also what an app gets with no
- * attribute (`DEFAULT_PRESET`, lifekit) scopes to `DEFAULT_SELECTOR` instead, which matches an absent
- * `data-preset` as well. See presets/README.md for the contract in prose.
+ * file that overrides token names under `:root[data-preset='<id>']`; Warm is the unscoped base in
+ * theme.css, so it is never a preset file. See presets/README.md for the contract in prose.
  *
  * `checkPreset({id, css, themeCss})` returns the violations as sentences (an empty list is a pass),
  * so a spec can assert on the exact rule a bad preset breaks. The cascade is modelled for the two
@@ -37,15 +35,16 @@ const PHONE_WIDTH = 390;
  *  - `toggle`: the toggle's four lengths, checked as geometry (the thumb fits the track).
  *  - `edge`: a hairline between surfaces; decorative, so free of a ratio.
  */
+/** The colour roles a look owns: neutral surfaces, text and borders. */
+const LOOK_COLOUR =
+  /^--color-(surface-(bg|side|card|raised|hover)|text-(primary|secondary|disabled|placeholder)|border-(default|strong))$/;
+
 export const HOOK_RULES = {
   '--cmn-radius-control': 'shape',
   '--cmn-radius-field': 'shape',
   '--cmn-radius-surface': 'shape',
   '--cmn-radius-inset': 'shape',
-  '--cmn-field-border-width': 'shape',
   '--cmn-field-border-color': 'field-border',
-  '--cmn-select-bg': 'text-on',
-  '--cmn-select-border-width': 'shape',
   '--cmn-card-border-color': 'edge',
   '--cmn-card-shadow': 'shape',
   '--cmn-shell-border-color': 'edge',
@@ -55,7 +54,6 @@ export const HOOK_RULES = {
   '--cmn-nav-item-h': 'shape',
   '--cmn-nav-item-radius': 'shape',
   '--cmn-nav-active-bg': 'text-on',
-  '--cmn-nav-active-shadow': 'shape',
   '--cmn-btn-weight': 'shape',
   '--cmn-btn-shadow': 'shape',
   '--cmn-btn-secondary-bg': 'pair',
@@ -91,10 +89,6 @@ const ID = /^[a-z][a-z0-9-]*$/;
 const FIELD_BORDER = /(field|input|select|checkbox).*border|border.*(field|input|select|checkbox)/;
 const SURFACES = ['--color-surface-card', '--color-surface-bg'];
 const SELECTOR = /^:root\[data-preset=(['"])([^'"]+)\1\](\[data-theme=(['"])(light|dark)\4\])?$/;
-/** The preset an app gets with no `data-preset`: its rules also match the absent attribute. */
-export const DEFAULT_PRESET_ID = 'lifekit';
-const DEFAULT_SELECTOR =
-  /^:root:is\(:not\(\[data-preset\]\), \[data-preset=(['"])([^'"]+)\1\]\)(\[data-theme=(['"])(light|dark)\4\])?$/;
 const DARK = /data-theme=['"]dark['"]/;
 const UNREADABLE_COLOUR = /color-mix|rgba?\(|hsla?\(|oklch|oklab|var\(/i;
 
@@ -159,8 +153,8 @@ export function checkPreset({id, css, themeCss}) {
   const problems = [];
   const fail = message => problems.push(message);
 
-  if (!ID.test(id) || id === 'carbon') {
-    fail(`id "${id}" must be a lowercase id other than carbon (Carbon is the unscoped base)`);
+  if (!ID.test(id) || id === 'warm') {
+    fail(`id "${id}" must be a lowercase id other than warm (Warm is the unscoped base)`);
   }
 
   const base = declarations(postcss.parse(themeCss));
@@ -171,12 +165,10 @@ export function checkPreset({id, css, themeCss}) {
     if (rule.parent.type === 'atrule' && rule.parent.name === 'font-face') return;
     for (const selector of rule.selectors) {
       const text = selector.trim().replace(/\s+/g, ' ');
-      const match = (id === DEFAULT_PRESET_ID ? DEFAULT_SELECTOR : SELECTOR).exec(text);
+      const match = SELECTOR.exec(text);
       if (!match || match[2] !== id) {
         fail(
-          id === DEFAULT_PRESET_ID
-            ? `selector "${text}" must be :root:is(:not([data-preset]), [data-preset='${id}']), optionally with [data-theme='dark']`
-            : `selector "${text}" must be :root[data-preset='${id}'], optionally with [data-theme='dark']`
+          `selector "${text}" must be :root[data-preset='${id}'], optionally with [data-theme='dark']`
         );
       }
     }
@@ -196,14 +188,12 @@ export function checkPreset({id, css, themeCss}) {
   for (const d of own) {
     if (!d.prop.startsWith('--')) {
       fail(`${d.prop} is not a custom property; a preset only sets tokens`);
-    } else if (d.prop.startsWith('--color-')) {
+    } else if (d.prop.startsWith('--color-') && !LOOK_COLOUR.test(d.prop)) {
       fail(
-        `${d.prop} overrides a colour; colour stays on the seed axis, a preset never sets --color-*`
+        `${d.prop} overrides a colour; a look owns neutral surfaces, text and borders only, and the accent, status, chart and fixed colours stay on the seed axis`
       );
     } else if (!themeProps.has(d.prop)) {
-      fail(
-        `${d.prop} is not declared in theme.css; add the hook there with its Carbon value first`
-      );
+      fail(`${d.prop} is not declared in theme.css; add the hook there with its Warm value first`);
     }
   }
 

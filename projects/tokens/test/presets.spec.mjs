@@ -1,6 +1,6 @@
 /**
  * Design presets (presets/<id>.css, selected by `data-preset` on <html>): the rules every preset
- * file must meet, checked by test/presets-check.mjs. Carbon is the unscoped base in theme.css, so
+ * file must meet, checked by test/presets-check.mjs. Warm is the unscoped base in theme.css, so
  * it has no file, and Lifekit is what an app gets with no attribute, so its file scopes to the default
  * selector; the shipped files are checked as they land, and the rules themselves are proved here
  * against small fixtures, so a rule that stops firing fails this spec.
@@ -86,7 +86,7 @@ describe('preset rules', () => {
     assert.deepEqual(check(GOOD), []);
   });
 
-  it('reject a --color-* override: colour stays on the seed axis', () => {
+  it('reject an accent colour override: accent stays on the seed axis', () => {
     const problems = check(`:root[data-preset='soft'] { --color-accent-default: #ff0000; }`);
     assert.match(problems.join('\n'), /--color-accent-default overrides a colour/);
   });
@@ -109,37 +109,14 @@ describe('preset rules', () => {
     assert.match(check(`html[data-preset='soft'] { --radius-md: 4px; }`).join('\n'), /must be/);
   });
 
-  it('reject carbon and a malformed id as a preset file', () => {
+  it('reject warm and a malformed id as a preset file', () => {
     assert.match(
-      check(`:root[data-preset='carbon'] { --radius-md: 0; }`, 'carbon').join('\n'),
-      /other than carbon/
+      check(`:root[data-preset='warm'] { --radius-md: 0; }`, 'warm').join('\n'),
+      /other than warm/
     );
     assert.match(
       check(`:root[data-preset='Soft'] { --radius-md: 0; }`, 'Soft').join('\n'),
       /lowercase id/
-    );
-  });
-
-  it('accept the default selector for lifekit only, light or dark, and reject it for any other id', () => {
-    const DEFAULT = `:root:is(:not([data-preset]), [data-preset='lifekit'])`;
-    const dark = `${DEFAULT}[data-theme='dark']`;
-    const css = `${DEFAULT} { --radius-md: 6px; --shadow-md: 0 1px 2px rgba(0, 0, 0, 0.1); }
-      ${dark} { --shadow-md: 0 1px 2px rgba(0, 0, 0, 0.4); }`;
-    assert.deepEqual(check(css, 'lifekit', FIXTURE_THEME + ':root { --cmn-control-h: 44px; }'), []);
-    assert.match(
-      check(`${DEFAULT} { --radius-md: 6px; }`, 'soft').join('\n'),
-      /must be :root\[data-preset='soft'\]/
-    );
-    assert.match(
-      check(`:root[data-preset='lifekit'] { --radius-md: 6px; }`, 'lifekit').join('\n'),
-      /must be :root:is\(:not\(\[data-preset\]\), \[data-preset='lifekit'\]\)/
-    );
-    assert.match(
-      check(
-        `:root:is(:not([data-preset]), [data-preset='soft']) { --radius-md: 6px; }`,
-        'lifekit'
-      ).join('\n'),
-      /must be :root:is/
     );
   });
 
@@ -262,26 +239,11 @@ describe('shipped presets', () => {
   }
 });
 
-describe('the default look', () => {
-  const lifekit = readFileSync(new URL('lifekit.css', PRESETS_DIR), 'utf8');
-
-  it('is Lifekit: theme.css imports it before every other preset, and every rule matches an absent attribute', () => {
-    assert.equal(themeImports()[0], 'lifekit.css');
-    const rules = postcss.parse(lifekit);
-    let seen = 0;
-    rules.walkRules(rule => {
-      seen++;
-      assert.match(
-        rule.selector,
-        /^:root:is\(:not\(\[data-preset\]\), \[data-preset='lifekit'\]\)/
-      );
-    });
-    assert.ok(seen > 0);
-  });
-
-  it('leaves Carbon as the values theme.css declares: no carbon file, nothing scoped to it', () => {
-    assert.ok(!readdirSync(PRESETS_DIR).includes('carbon.css'));
-    postcss.parse(lifekit).walkRules(rule => assert.doesNotMatch(rule.selector, /carbon/));
+describe('the base look', () => {
+  it('is Warm: theme.css imports no default-look file, and no preset file is named warm, lifekit or carbon', () => {
+    const files = readdirSync(PRESETS_DIR);
+    for (const name of ['warm.css', 'lifekit.css', 'carbon.css']) assert.ok(!files.includes(name));
+    assert.deepEqual(themeImports(), ['calm.css']);
   });
 });
 
@@ -347,10 +309,10 @@ describe('hook rules (the real theme.css)', () => {
   });
 
   it('check the select fill text sits on, and reject a fill the test cannot read', () => {
-    const dark = real('--cmn-select-bg: #111111;');
+    const dark = real('--cmn-nav-active-bg: #111111;');
     assert.match(
       dark.join('\n'),
-      /--color-text-primary on --cmn-select-bg is 1\.\d\d:1 in the light theme/
+      /--color-text-primary on --cmn-nav-active-bg is 1\.\d\d:1 in the light theme/
     );
     const mixed = real('--cmn-nav-active-bg: color-mix(in srgb, red 10%, white);');
     assert.match(mixed.join('\n'), /--cmn-nav-active-bg does not resolve to a #hex colour/);
@@ -363,8 +325,8 @@ describe('hook rules (the real theme.css)', () => {
   });
 
   it('reject a toggle whose thumb does not fit its track, and accept one that does', () => {
-    const problems = real('--cmn-toggle-thumb: 24px;');
-    assert.match(problems.join('\n'), /thumb \(24px\) plus its padding \(4px each side\)/);
+    const problems = real('--cmn-toggle-thumb: 28px;');
+    assert.match(problems.join('\n'), /thumb \(28px\) plus its padding \(3px each side\)/);
     assert.deepEqual(
       real(
         '--cmn-toggle-w: 36px; --cmn-toggle-h: 20px; --cmn-toggle-thumb: 14px; --cmn-toggle-pad: 3px;'

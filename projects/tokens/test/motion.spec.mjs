@@ -1,6 +1,6 @@
 /**
  * Motion discipline (epic: motion in the library, issue #270): every transition and animation in
- * theme.css takes its length from a `--cmn-duration-*` token, Carbon's values, and its curve from
+ * theme.css takes its length from a `--cmn-duration-*` token, the shared values, and its curve from
  * a `--cmn-ease-*` token, never a literal, so nothing can be longer than the tokens allow and one
  * edit retimes the library. The Reduce Motion block is the one place a literal is correct
  * (0.01ms, "finished before it is seen"). The one loop this library keeps is the skeleton sheen.
@@ -97,7 +97,7 @@ describe('motion in theme.css', () => {
     );
   });
 
-  it('defines the duration tokens as Carbon productive/expressive lengths', () => {
+  it('defines the duration tokens as the shared lengths', () => {
     assert.deepEqual(
       ['short', 'medium', 'long'].map(name => toMs(tokens.get(`--cmn-duration-${name}`))),
       [150, 240, 400]

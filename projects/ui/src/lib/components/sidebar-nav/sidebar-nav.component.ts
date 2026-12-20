@@ -170,7 +170,7 @@ export class SidebarNavComponent {
    */
   public navItemClass(item: NavItem): string {
     const isActive = this.activeRoute() === item.route;
-    const active = 'bg-cmn-nav-active font-semibold text-text-primary shadow-cmn-nav-active';
+    const active = 'bg-cmn-nav-active font-semibold text-text-primary';
     const inactive = 'text-text-secondary hover:bg-surface-hover hover:text-text-primary';
     return `${NAV_LINK_CLASSES} ${isActive ? active : inactive}`;
   }

@@ -60,17 +60,15 @@ describe('derive', () => {
     assert.deepEqual(derive({seed: '#fff'}).tokens, derive({seed: 'ffffff'}).tokens);
   });
 
-  it('emits every colour token theme.css themes but the fixed ones, so a seed replaces the whole palette', () => {
-    const themed = new Set(
-      [...THEME_CSS.matchAll(/--color-([\w-]+):\s*#/g)]
-        .map(([, name]) => name)
-        .filter(name => !FIXED_COLOUR_NAMES.includes(name))
-    );
-    const derived = new Set(Object.keys(derive({seed: '#175a6d'}).tokens));
+  it('emits only accent and chart roles: the look owns surfaces, text, borders and status', () => {
+    const names = Object.keys(derive({seed: '#175a6d'}).tokens);
+    const ROLE =
+      /^(accent-(\d+|default|hover|active|subtle|scale-light|scale-dark)|text-inverse|border-focus|chart-series-[1-8])$/;
     assert.deepEqual(
-      [...themed].filter(name => !derived.has(name)),
+      names.filter(name => !ROLE.test(name)),
       []
     );
+    assert.ok(names.includes('accent-default') && names.includes('chart-series-8'));
   });
 
   it('emits the same token names in every mode and contrast level', () => {
@@ -89,11 +87,10 @@ describe('derive', () => {
     assert.deepEqual(derive({seed: '#4f46e5', intensity: Number.NaN}).tokens, quiet);
   });
 
-  it('tints the surfaces more as intensity rises', () => {
+  it('tints the selected-row fill more as intensity rises', () => {
     const chroma = intensity =>
-      hexToOklch(derive({seed: '#4f46e5', intensity}).tokens['surface-bg']).C;
-    assert.ok(chroma(0) < chroma(DEFAULT_INTENSITY));
-    assert.ok(chroma(DEFAULT_INTENSITY) < chroma(1));
+      hexToOklch(derive({seed: '#4f46e5', intensity}).tokens['accent-subtle']).C;
+    assert.ok(chroma(0) < chroma(1));
   });
 
   it('keeps the fs seed on the petrol accent theme.css ships', () => {
@@ -123,13 +120,6 @@ describe('derive', () => {
         assert.ok(hueDistance(H, STATUS_HUES.success) > 12, `${seed} series ${i} reads as green`);
       }
     }
-  });
-
-  it('folds info into a blue seed so it never reads as a second accent', () => {
-    const blue = derive({seed: '#1f5fbf'});
-    assert.ok(hueDistance(hexToOklch(blue.tokens['status-info']).H, blue.seed.H) < 10);
-    const plum = derive({seed: '#8e3b8a'});
-    assert.ok(hueDistance(hexToOklch(plum.tokens['status-info']).H, STATUS_HUES.info) < 10);
   });
 
   it('warns when a seed sits next to a status hue, and not for a grey', () => {

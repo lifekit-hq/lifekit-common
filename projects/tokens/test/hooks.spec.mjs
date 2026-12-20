@@ -1,7 +1,7 @@
 /**
  * Preset hooks (theme.css, the PRESET HOOKS block): the semantic radius and component hooks a
  * preset overrides to change anatomy a token value cannot. This spec holds the promises the hook
- * sweep makes: every hook has a Carbon default in theme.css, every `--cmn-*` the Tailwind preset
+ * sweep makes: every hook has a Warm default in theme.css, every `--cmn-*` the Tailwind preset
  * reads is declared there, and every hook has a rule in the per-preset test (presets-check.mjs
  * HOOK_RULES), so adding a hook means deciding how a preset is held to it.
  */
@@ -42,16 +42,16 @@ sheet.walkRules(rule => {
 
 describe('preset hooks', () => {
   it('finds the hook block', () => {
-    assert.ok(hooks.length >= 40, `expected the whole hook block, found ${hooks.length} hooks`);
+    assert.ok(hooks.length >= 35, `expected the whole hook block, found ${hooks.length} hooks`);
     assert.ok(hooks.every(h => h.name.startsWith('--cmn-')));
   });
 
-  it('gives every hook one Carbon default in theme.css, none of them dark- or width-specific', () => {
+  it('gives every hook one Warm default in theme.css, none of them dark- or width-specific', () => {
     for (const {name} of hooks) {
       assert.equal(
         declared.get(name)?.length,
         1,
-        `${name} must be declared once, with its Carbon value`
+        `${name} must be declared once, with its Warm value`
       );
     }
   });
@@ -68,7 +68,7 @@ describe('preset hooks', () => {
     }
   });
 
-  it('accepts a preset that restates every hook at its Carbon value', () => {
+  it('accepts a preset that restates every hook at its Warm value', () => {
     const body = hooks.map(({name, value}) => `  ${name}: ${value};`).join('\n');
     const css = `:root[data-preset='restated'] {\n${body}\n}`;
     assert.deepEqual(checkPreset({id: 'restated', css, themeCss}), []);

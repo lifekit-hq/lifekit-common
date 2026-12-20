@@ -21,7 +21,7 @@ export type EnterKeyHint = 'enter' | 'done' | 'go' | 'next' | 'previous' | 'sear
 // A disabled field keeps its fill and greys text and border (no dimming); a read-only one drops the
 // fill, so it reads as text rather than as an input.
 const BASE_CLASSES =
-  'block w-full rounded-cmn-role-field border-solid border-cmn-field-frame border-cmn-field-border font-base bg-cmn-field text-text-primary ' +
+  'block w-full rounded-cmn-role-field border-solid border border-cmn-field-border font-base bg-cmn-field text-text-primary ' +
   'placeholder:text-text-placeholder [&:read-write]:hover:bg-surface-hover ' +
   'focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-border-focus ' +
   'disabled:cursor-not-allowed disabled:border-border-default disabled:text-text-disabled ' +

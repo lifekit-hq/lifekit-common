@@ -1,5 +1,5 @@
 /**
- * The Linear preset's accent restraint (lifekit-common#347): the accent means one thing, active, and
+ * The Calm preset's accent restraint (lifekit-common#347): the accent means one thing, active, and
  * green and red are money's. The preset sets values, so the rule is checked on the values it names:
  * only the roles below may appear, and the accent reaches only the on toggle and the nav fill.
  */
@@ -9,7 +9,7 @@ import {describe, it} from 'node:test';
 
 import postcss from 'postcss';
 
-const css = readFileSync(new URL('../presets/linear.css', import.meta.url), 'utf8');
+const css = readFileSync(new URL('../presets/calm.css', import.meta.url), 'utf8');
 
 /** Every `--color-*` role the preset reads, by the hook that reads it. */
 const roles = new Map();
@@ -19,7 +19,7 @@ postcss.parse(css).walkDecls(decl => {
   }
 });
 
-describe('the Linear preset keeps the accent restrained', () => {
+describe('the Calm preset keeps the accent restrained', () => {
   it('reads neutral, accent or hairline roles only; never a status colour', () => {
     for (const [prop, list] of roles) {
       for (const role of list) {
@@ -62,7 +62,7 @@ describe('the Linear preset keeps the accent restrained', () => {
     );
   });
 
-  it('leaves the phone to Carbon: density applies from 768px only', () => {
+  it('leaves the phone to the Warm base: density applies from 768px only', () => {
     const sized = [];
     postcss.parse(css).walkDecls(/^--cmn-(size-\w+|control-h|nav-item-h)$/, decl => {
       sized.push(decl);

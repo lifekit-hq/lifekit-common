@@ -9,7 +9,7 @@
 import assert from 'node:assert/strict';
 import {describe, it} from 'node:test';
 
-import {APP_SEEDS, derive, oklchToHex, PRESETS} from '../engine/index.mjs';
+import {APP_SEEDS, derive, LOOK_SURFACES, oklchToHex, PRESETS} from '../engine/index.mjs';
 
 const FULL = process.env.SEED_AA_FULL === '1';
 
@@ -23,39 +23,35 @@ const ratio = (a, b) => {
   return (hi + 0.05) / (lo + 0.05);
 };
 
-/** `[fg, bg, standard floor, more floor, why]`. */
+/** `[fg, bg, standard floor, more floor, why]`; a `surface:N` bg is the Nth look surface of the mode. */
 const PAIRS = [];
 const on = (fg, bgs, standard, more, why) =>
   bgs.forEach(bg => PAIRS.push({fg, bg, standard, more, why}));
-const S4 = ['surface-bg', 'surface-card', 'surface-raised', 'surface-hover'];
-const S3 = S4.slice(0, 3);
-on('text-primary', S4, 7, 10, 'body text (Apple 7:1)');
-on('text-primary', ['accent-subtle'], 4.5, 7, 'label on a selected row');
-on('text-secondary', S4, 4.5, 7, 'secondary text');
-on('text-disabled', S3, 4.5, 7, 'tertiary text');
-on('text-placeholder', S3, 4.5, 7, 'placeholder');
+const SURFACE_COUNT = {light: LOOK_SURFACES.light.length, dark: LOOK_SURFACES.dark.length};
+const surfaces = mode => Array.from({length: SURFACE_COUNT[mode]}, (_, i) => `surface:${i}`);
+// The look owns neutral surfaces, text and borders; the engine only owes the accent and chart roles
+// a floor on every surface of both looks (LOOK_SURFACES).
 on('text-inverse', ['accent-default', 'accent-hover', 'accent-active'], 4.5, 7, 'label on a fill');
 on('text-inverse', ['accent-900', 'accent-800'], 4.5, 7, 'label on the secondary / chosen fill');
-on('accent-900', S3, 3, 4.5, 'segmented outline (1.4.11)');
-on('accent-default', [...S3, 'accent-subtle'], 4.5, 7, 'link / accent text');
-on('accent-hover', S3, 4.5, 7, 'hovered link');
-on('border-strong', S3, 3, 4.5, 'input boundary (1.4.11)');
-on('border-focus', S3, 3, 3, 'focus ring (1.4.11)');
-for (const status of ['info', 'success', 'warning', 'error']) {
-  on(`status-${status}`, S3, 4.5, 7, `${status} text`);
-  on(`status-${status}`, [`status-${status}-subtle`], 4.5, 7, `${status} text on its tint`);
-}
-for (let i = 1; i <= 8; i++) {
-  on(`chart-series-${i}`, ['surface-card', 'surface-bg'], 3, 3, 'chart mark (1.4.11)');
-}
+on('accent-default', ['accent-subtle'], 4.5, 7, 'accent text on a selected row');
+on('accent-900', ['SURFACES'], 3, 4.5, 'segmented outline (1.4.11)');
+on('accent-default', ['SURFACES'], 4.5, 7, 'link / accent text');
+on('accent-hover', ['SURFACES'], 4.5, 7, 'hovered link');
+on('border-focus', ['SURFACES'], 3, 3, 'focus ring (1.4.11)');
+for (let i = 1; i <= 8; i++) on(`chart-series-${i}`, ['SURFACES'], 3, 3, 'chart mark (1.4.11)');
 
 function failures(options) {
   const {tokens} = derive(options);
   const more = options.contrast === 'more';
+  const mode = options.mode ?? 'light';
+  const resolve = bg =>
+    bg.startsWith('surface:') ? LOOK_SURFACES[mode][Number(bg.slice(8))] : tokens[bg];
   return PAIRS.flatMap(({fg, bg, standard, more: moreFloor}) => {
     const min = more ? moreFloor : standard;
-    const r = ratio(tokens[fg], tokens[bg]);
-    return r + 1e-9 < min ? [`${fg} on ${bg} ${r.toFixed(2)} < ${min}`] : [];
+    return (bg === 'SURFACES' ? surfaces(mode) : [bg]).flatMap(against => {
+      const r = ratio(tokens[fg], resolve(against));
+      return r + 1e-9 < min ? [`${fg} on ${against} ${r.toFixed(2)} < ${min}`] : [];
+    });
   });
 }
 

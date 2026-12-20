@@ -1,43 +1,47 @@
-/* Preset "linear": dark, dense, quiet (owner pick 2026-11-10, lifekit-common#347). A look, not a
-   palette: it sets geometry, density, type and the anatomy hooks, and no --color-* (colour stays on
-   the seed axis, so Linear's violet is an app's seed choice and light and dark both pass the same
-   checks). Dark-first is the app's call: an app that wants it opts in with data-preset="linear" and
-   boots with data-theme="dark"; the library default is Lifekit.
+/* Preset "calm": dark-friendly, dense, quiet (owner pick 2026-11-10, lifekit-common#347), the one
+   second look next to the Warm base. It owns neutral surfaces, text and borders (the card's Calm
+   table), geometry, density, type and the anatomy hooks; it sets no accent role, so an app's seed
+   (seeds/<app>.css) keeps its own accent under it. Dark-first is the app's call: an app that wants
+   it opts in with data-preset="calm" and boots with data-theme="dark".
    - Type: Inter, the variable file with its optical-size axis, so a heading is drawn in the Display
-     cut and body text in the text cut (font-optical-sizing is auto). Geist was rendered beside it
-     and set wider, which costs the density this look is for. Inter alone was "the problem" before;
-     here it sits inside a system (one UI sans, tabular figures from the `tabular-nums` the figures
-     already carry, a hairline-and-tone hierarchy), not as a default stack.
-   - Density: a desktop row and a compact control are 32-36px. Below 768px nothing here applies, so a
-     phone keeps Carbon's 48px rows and the 44px touch floor.
+     cut and body text in the text cut (font-optical-sizing is auto). Tabular figures come from the
+     `tabular-nums` the figures already carry.
+   - Density: a desktop row and a compact control are 32px. Below 768px nothing here applies, so a
+     phone keeps Warm's 44px touch floor.
    - Surfaces: a 1px low-contrast hairline holds a card, never a shadow; a fill marks a selected row.
-   - Accent restraint: the accent shows only for what is active (the on toggle, the selected nav
-     item) and the primary action; the secondary button and the chosen segment are neutral; green
-     and red stay money's. test/linear.spec.mjs holds this. */
+   - Accent restraint: the accent shows only for what is active and the primary action; the
+     secondary button and the chosen segment are neutral; green and red stay money's.
+     test/calm.spec.mjs holds this. */
 @import '@fontsource-variable/inter/opsz.css';
 
-:root[data-preset='linear'] {
+:root[data-preset='calm'] {
   /* Reference tokens */
   --font-sans: 'Inter Variable', 'Inter', system-ui, sans-serif;
+  --font-display: 'Inter Variable', 'Inter', system-ui, sans-serif;
   --radius-sm: 4px;
   --radius-md: 6px;
   --radius-lg: 8px;
+  --color-surface-bg: #fcfcfc;
+  --color-surface-side: #f5f5f6;
+  --color-surface-card: #ffffff;
+  --color-surface-raised: #eeeef0;
+  --color-surface-hover: #e3e3e6;
+  --color-text-primary: #1d1d20;
+  --color-text-secondary: #5f626a;
+  --color-text-disabled: #6b6e76;
+  --color-text-placeholder: #6b6e76;
+  --color-border-default: #e5e5e8;
+  --color-border-strong: #8a8c93;
   --cmn-nav-rail-width: 48px;
   --cmn-duration-short: 100ms;
   --cmn-duration-medium: 160ms;
   --cmn-duration-long: 240ms;
   --cmn-field-bg: var(--color-surface-card);
 
-  /* Field: a full outline on the card tone */
-  --cmn-field-border-width: 1px;
-  --cmn-select-border-width: 1px;
-  --cmn-select-bg: var(--color-surface-card);
-
   /* Side nav: a 32px row, 6px radius, inset 8px, selected by a quiet fill (no leading bar) */
   --cmn-nav-inset: 8px;
   --cmn-nav-gap: 2px;
   --cmn-nav-item-radius: var(--radius-md);
-  --cmn-nav-active-shadow: none;
 
   /* Button: medium weight, a neutral secondary held by a hairline */
   --cmn-btn-weight: 500;
@@ -65,9 +69,23 @@
   --cmn-table-head-bg: transparent;
 }
 
+:root[data-preset='calm'][data-theme='dark'] {
+  --color-surface-bg: #0f1011;
+  --color-surface-side: #0b0c0d;
+  --color-surface-card: #151618;
+  --color-surface-raised: #202226;
+  --color-surface-hover: #2a2c31;
+  --color-text-primary: #f7f8f8;
+  --color-text-secondary: #8a8f98;
+  --color-text-disabled: #8a8f98;
+  --color-text-placeholder: #8a8f98;
+  --color-border-default: #26282c;
+  --color-border-strong: #6f737b;
+}
+
 /* Desktop density. Phone width keeps Carbon's sizes, which clear the 44px floor. */
 @media (min-width: 768px) {
-  :root[data-preset='linear'] {
+  :root[data-preset='calm'] {
     --cmn-size-xs: 20px;
     --cmn-size-sm: 28px;
     --cmn-size-md: 32px;

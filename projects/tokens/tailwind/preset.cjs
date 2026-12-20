@@ -60,7 +60,7 @@ module.exports = {
     // take the `cmn-*` steps below (plus 0 and 1px) and nothing else, so the space around and between
     // things is a step of the scale or a page-rhythm token and never a call-site number. Tailwind's own
     // 0.5, 1, 2 ... 96 steps are gone from this preset; `p-4` is `p-cmn-4`, the step with the same value.
-    // 2px (`cmn-0.5`) is Carbon's spacing-01, the one half step the scale keeps.
+    // 2px (`cmn-0.5`) is the one half step the scale keeps.
     spacing: {
       0: '0px',
       px: '1px',
@@ -76,12 +76,12 @@ module.exports = {
       'cmn-10': '40px',
       'cmn-touch': 'var(--size-touch)',
       'cmn-12': '48px',
-      // Carbon layout sizes (theme.css): 24 / 32 / 40 / 48, the control heights.
+      // Layout sizes (theme.css): 24 / 32 / 40 / 44, the control heights.
       'cmn-size-xs': 'var(--cmn-size-xs)',
       'cmn-size-sm': 'var(--cmn-size-sm)',
       'cmn-size-md': 'var(--cmn-size-md)',
       'cmn-size-lg': 'var(--cmn-size-lg)',
-      // Desktop shell (theme.css): the side nav's two widths, Carbon's 256 and 48.
+      // Desktop shell (theme.css): the side nav's two widths, 256 and 64.
       'cmn-nav': 'var(--cmn-nav-width)',
       'cmn-nav-rail': 'var(--cmn-nav-rail-width)',
       'cmn-nav-inset': 'var(--cmn-nav-inset)',
@@ -103,12 +103,11 @@ module.exports = {
       'cmn-control-h': 'var(--cmn-control-h)',
     },
 
-    // The type ramp is Carbon's productive scale (@carbon/type), kept to the sizes Carbon has and the
-    // 12px floor. xs label-01, sm the compact body (14px, held at our 1.5 line, so 21px), md body-02,
-    // lg heading-03, 2xl heading-04, 3xl heading-05, 4xl heading-06. Carbon sets heading-04 and -05
-    // under 1.3 leading; they take 1.3, the floor the design judge holds multi-line text to.
+    // The type ramp: xs is the 12px label floor, sm the 14px compact body (held at a 1.5 line, so
+    // 21px), md 16px, lg 20px, then 2xl to 4xl for headline and display, under 1.3 leading (the
+    // floor the design judge holds multi-line text to).
     // Replaced, not extended: Tailwind's text-xs ... text-9xl are gone, so a size is a step of this ramp.
-    // There is no xl (a second 20px step beside lg, which Carbon does not have).
+    // There is no xl (a second 20px step beside lg).
     fontSize: {
       'cmn-xs': ['0.75rem', {lineHeight: '1.33333'}],
       'cmn-sm': ['0.875rem', {lineHeight: '1.5'}],
@@ -127,6 +126,7 @@ module.exports = {
         'surface-card': 'var(--color-surface-card)',
         'surface-raised': 'var(--color-surface-raised)',
         'surface-hover': 'var(--color-surface-hover)',
+        'surface-side': 'var(--color-surface-side)',
         skeleton: 'var(--color-skeleton)',
         'skeleton-sheen': 'var(--color-skeleton-sheen)',
 
@@ -182,11 +182,9 @@ module.exports = {
         'border-strong': 'var(--color-border-strong)',
         'border-focus': 'var(--color-border-focus)',
 
-        // Carbon's filled field (theme.css --cmn-field-*): the fill; the bottom border and the focus
-        // ring are the --cmn-field-border-bottom and --cmn-field-focus values.
+        // The field fill (theme.css --cmn-field-bg); its outline is a 1px border in cmn-field-border.
         'cmn-field': 'var(--cmn-field-bg)',
         'cmn-field-border': 'var(--cmn-field-border-color)',
-        'cmn-select': 'var(--cmn-select-bg)',
         'cmn-card-border': 'var(--cmn-card-border-color)',
         'cmn-shell': 'var(--cmn-shell-border-color)',
         'cmn-float': 'var(--cmn-float-border-color)',
@@ -211,7 +209,8 @@ module.exports = {
       fontFamily: {
         sans: ['var(--font-sans)'],
         base: ['var(--font-sans)'],
-        headline: ['var(--font-sans)'],
+        display: ['var(--font-display)'],
+        headline: ['var(--font-display)'],
         label: ['var(--font-sans)'],
         mono: ['var(--font-mono)'],
       },
@@ -230,7 +229,7 @@ module.exports = {
         // The semantic radius, by role (theme.css --cmn-radius-*). Named `role-*` on purpose: Tailwind
         // writes same-property utilities in alphabetical order, and a caller's `rounded-cmn-full` has
         // always lost to a component's `rounded-cmn-md` (m after f). Names that sort before `full`
-        // would flip that, so every consumer's override would change shape under Carbon.
+        // would flip that, so every consumer's override would change shape.
         'cmn-role-control': 'var(--cmn-radius-control)',
         'cmn-role-field': 'var(--cmn-radius-field)',
         'cmn-role-surface': 'var(--cmn-radius-surface)',
@@ -246,21 +245,16 @@ module.exports = {
         'cmn-sm': 'var(--shadow-sm)',
         'cmn-md': 'var(--shadow-md)',
         'cmn-lg': 'var(--shadow-lg)',
-        // Carbon's inset focus ring (a button, a tile): the border takes the focus colour, this adds
+        // The inset focus ring (a button, a tile): the border takes the focus colour, this adds
         // the 1px inside it and a 1px ground-coloured line inside that.
         'cmn-focus-inset':
           'inset 0 0 0 1px var(--color-border-focus), inset 0 0 0 2px var(--color-surface-card)',
-        // Carbon's selected side-nav link: a 3px bar on the leading edge, drawn inside the box so the
-        // label does not move when a link is chosen.
-        'cmn-nav-active': 'var(--cmn-nav-active-shadow)',
         'cmn-card': 'var(--cmn-card-shadow)',
         'cmn-btn': 'var(--cmn-btn-shadow)',
       },
-      // Carbon's notification stripe (3px), the one border width off Tailwind's 0/1/2/4/8 steps.
+      // The 3px bar and the alert stripe width are off Tailwind's 0/1/2/4/8 steps.
       borderWidth: {
         'cmn-bar': '3px',
-        'cmn-field-frame': 'var(--cmn-field-border-width)',
-        'cmn-select-frame': 'var(--cmn-select-border-width)',
         'cmn-tab': 'var(--cmn-tab-indicator)',
         'cmn-stripe': 'var(--cmn-alert-stripe)',
       },

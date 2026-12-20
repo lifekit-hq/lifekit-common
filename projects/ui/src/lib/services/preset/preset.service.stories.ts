@@ -26,8 +26,6 @@ const DEMO_PRESET_CSS = `
   --radius-lg: 16px;
   --cmn-control-h: 44px;
 
-  --cmn-field-border-width: 1px;
-  --cmn-select-border-width: 1px;
   --cmn-card-border-color: transparent;
   --cmn-card-shadow: 0 1px 3px rgb(0 0 0 / 0.14);
   --cmn-float-border-color: transparent;

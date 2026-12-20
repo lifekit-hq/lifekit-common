@@ -35,9 +35,9 @@ describe('docs/BROWSER-CHROME.md colours', () => {
     assert.deepEqual(stale, [], 'colours in the doc that no brand token produces');
   });
 
-  it('names the mark tile colour as --color-accent-700', () => {
-    const tile = DOC.match(/`--color-accent-700` `(#[0-9a-f]{6})`/i);
-    assert.ok(tile, 'the mark section pairs --color-accent-700 with its value');
+  it('names the mark tile colour as the lifekit petrol', () => {
+    const tile = DOC.match(/lifekit petrol `(#[0-9a-f]{6})`/i);
+    assert.ok(tile, 'the mark section names the lifekit petrol with its value');
     assert.equal(tile[1].toLowerCase(), colors.tile);
   });
 
