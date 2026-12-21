@@ -58,7 +58,7 @@ on:
       ci-workflow:
         description: >-
           The workflow file to start on the branch after the commit (it needs a `workflow_dispatch`
-          trigger), since a push made with the workflow token does not start the pull request run.
+          trigger), since a commit made with the workflow token does not start the pull request run.
           Blank to start nothing, for an app that passes `secrets.token`.
         type: string
         default: ci.yml
@@ -74,7 +74,7 @@ on:
     secrets:
       token:
         description: >-
-          A token whose push starts the pull request's own CI run (a personal access token or a GitHub
+          A token whose commits start the pull request's own CI run (a personal access token or a GitHub
           App token). Optional: without it the workflow token pushes and `ci-workflow` is dispatched.
         required: false
 

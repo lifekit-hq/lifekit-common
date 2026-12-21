@@ -1,0 +1,33 @@
+name: Standard
+
+# The machine-held items of the organization's repository standard, checked on every pull request
+# (lifekit-hq/.github, standard.yml). Waivers print on every run; each names its item and reason.
+on:
+  pull_request:
+
+concurrency:
+  group: standard-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions: {}
+
+jobs:
+  standard:
+    permissions:
+      contents: read
+      pull-requests: read
+    uses: lifekit-hq/.github/.github/workflows/standard.yml@v2
+    with:
+      waivers: |
+        F1: PRODUCT.md and DESIGN.md stay at the root, where the impeccable design engine reads them
+        F4: VISION.md is waived until the design-vision decision is made
+      # The vendored design engine under .claude/skills is listed at its current length: the shared
+      # check cannot exclude a folder, so it may not grow. The rest are this repository's own files
+      # over the 1,000-line cap, each listed at its current length.
+      k3-exceptions: |
+        .claude/skills/impeccable/scripts/live-browser.js=13532
+        projects/ui/e2e/phone/phone-conformance.spec.ts=1021
+        projects/ui/src/lib/components/app-layout/app-layout.component.spec.ts=1142
+        projects/ui/src/lib/components/app-layout/app-layout.component.ts=1090
+        projects/ui/src/lib/components/app-layout/app-layout.stories.ts=1023
+        projects/ui/src/lib/components/async-state/async-state.component.spec.ts=1037
