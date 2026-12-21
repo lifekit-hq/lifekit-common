@@ -117,7 +117,7 @@ export const CustomStartsAtAppColour: Story = {
   args: {appSeed: APP_SEEDS.dc.seed, seed: '', intensity: DEFAULT_INTENSITY},
 };
 
-/** The Discord-strength tint: surfaces carry the colour too. */
+/** The strongest tint: the accent's soft fill and scale ends carry the most colour. */
 export const Immersive: Story = {
   args: {appSeed: APP_SEEDS.dc.seed, seed: APP_SEEDS.dc.seed, intensity: INTENSITY_STOPS.immersive},
 };

@@ -5,8 +5,8 @@ export type TagVariant = 'success' | 'error' | 'warning' | 'info' | 'neutral';
 /** Tag sizes: 24px (default) and 32px tall. */
 export type TagSize = 'md' | 'lg';
 
-// A read-only tag: a tinted fill with text in the hue, both from the status roles so a seed
-// re-tints it and light/dark follow. Colour is never the only signal; the label says the status.
+// A read-only tag: a tinted fill with text in the hue, both from the status roles so the look and
+// light/dark set them, never a seed. Colour is never the only signal; the label says the status.
 const VARIANT_CLASSES: Record<TagVariant, string> = {
   success: 'bg-status-success-subtle text-status-success',
   error: 'bg-status-error-subtle text-status-error',

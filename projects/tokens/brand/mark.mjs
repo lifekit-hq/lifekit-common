@@ -93,7 +93,7 @@ export function fullBleedSvg({app, tile, ink}) {
  * follows the theme and a user's chosen colour by itself.
  *
  * @param {string} seed `#rgb` / `#rrggbb`
- * @param {number} [intensity] how far the seed tints surfaces; the accent does not depend on it
+ * @param {number} [intensity] how strong the seed's accent tint is; the accent does not depend on it
  * @returns {{tile: string, ink: string}}
  */
 export function seedMarkColors(seed, intensity = DEFAULT_INTENSITY) {

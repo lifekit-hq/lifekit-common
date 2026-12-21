@@ -175,7 +175,7 @@ describe('seed runtime', () => {
     assert.equal(readStoredSeed(storage), null);
   });
 
-  // Intent: a user's colour survives the 7.0 upgrade without its old neutrals (SCR-135).
+  // Intent: a user's colour survives the 7.0 upgrade without its old neutrals.
   it('reads the choice out of a version 1 cache, which also held neutrals', () => {
     const storage = new MemoryStorage();
     storage.setItem(

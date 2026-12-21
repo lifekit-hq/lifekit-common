@@ -101,7 +101,7 @@ describe('theme script design preset', () => {
     assert.equal(runPage({preset: 'warm'}).preset, undefined);
   });
 
-  // Intent: a user who picked Linear before 7.0 sees Calm, with no Warm flash first (SCR-135).
+  // Intent: a user who picked Linear before 7.0 sees Calm, with no Warm flash first.
   it('reads a stored linear as calm', () => {
     assert.equal(runPage({preset: 'linear'}).preset, 'calm');
   });

@@ -344,7 +344,7 @@ colour is allowed to touch: [`docs/design/patterns.md`](../../docs/design/patter
 | ----------- | ----------- | -------- | ------- | ---------------------------------------------- |
 | `appSeed`   | `app-seed`  | `string` | `''`    | The app's own colour, offered as "App default" |
 | `seed`      | `seed`      | `string` | `''`    | The user's colour; empty for the app's own     |
-| `intensity` | `intensity` | `number` | `0.12`  | How far the colour tints the surfaces, 0-1     |
+| `intensity` | `intensity` | `number` | `0.12`  | How strong the accent tint is, 0-1             |
 
 The element is controlled. Events:
 

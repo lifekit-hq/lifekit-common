@@ -71,8 +71,8 @@ const CHART_SEGMENTS = [
         <p class="mb-cmn-3 font-headline text-cmn-lg text-text-primary">Where the colour shows</p>
         <p class="mb-cmn-4 text-cmn-sm text-text-secondary">
           Every token below is read from <code>&#64;lifekit-hq/tokens</code>; a seed re-derives the
-          whole palette, but the colour itself shows only on the primary action, links, selection,
-          focus and chart series 1. Deltas stay green and red whatever the seed.
+          accent and chart roles, and the colour itself shows only on the primary action, links,
+          selection, focus and chart series 1. Deltas stay green and red whatever the seed.
         </p>
         <div class="mb-cmn-4 flex flex-wrap items-center gap-cmn-2">
           <cmn-button>primary</cmn-button>

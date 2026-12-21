@@ -59,7 +59,7 @@ colors:
   calm-dark-surface-raised: '#202226'
   calm-dark-surface-hover: '#2a2c31'
   calm-dark-text-primary: '#f7f8f8'
-  calm-dark-text-secondary: '#8a8f98'
+  calm-dark-text-secondary: '#90959e'
 typography:
   display:
     fontFamily: "'Source Serif 4 Variable', 'Source Serif 4', Georgia, serif"
@@ -168,7 +168,7 @@ A preset is one CSS file, `@lifekit-hq/tokens/presets/<id>.css`, that overrides 
 `@lifekit-hq/tokens/presets/calm.css`, `data-preset="calm"`: dark-friendly, denser and cooler, picked from three rendered options on 2026-11-10 (as Linear, renamed in 7.0). It is a look and not a palette: it sets only neutral surfaces, text and borders, so the app keeps its own accent.
 
 - **Type.** Inter, the variable file with its optical-size axis (Display cut at heading sizes) for both display and sans, self-hosted through `@fontsource-variable/inter` and imported by the preset itself, so an app on Warm never fetches it. The type ramp stays the library's.
-- **Surfaces.** Ground `#fcfcfc` / `#0f1011`, side `#f5f5f6` / `#0b0c0d`, card `#ffffff` / `#151618`, raised `#eeeef0` / `#202226`, hairline `#e5e5e8` / `#26282c`, field outline `#8a8c93` (3:1), text `#1d1d20` / `#f7f8f8`, second text `#5f626a` / `#8a8f98`.
+- **Surfaces.** Ground `#fcfcfc` / `#0f1011`, side `#f5f5f6` / `#0b0c0d`, card `#ffffff` / `#151618`, raised `#eeeef0` / `#202226`, hairline `#e5e5e8` / `#26282c`, field outline `#86888f` (3:1), text `#1d1d20` / `#f7f8f8`, second text `#5f626a` / `#90959e`.
 - **Density.** From 768px: rows 36px (`--cmn-size-lg`), controls and nav items 32px. Below 768px the preset sets nothing, so a phone keeps Warm's 44px rows and dialogs stay bottom sheets (Apple HIG: 44px floor).
 - **Shape.** Radius 4 / 6 / 8px: a control and a field 6px, a card, menu and sheet 8px, a checkbox 4px. A resting card keeps the hairline and no shadow; the table header has no fill.
 - **Navigation.** A 32px row, 6px radius, inset 8px, selected by a neutral hover fill rather than the accent. The segmented control is a rounded outline with a neutral chosen cell; the toggle is 36 x 20px.

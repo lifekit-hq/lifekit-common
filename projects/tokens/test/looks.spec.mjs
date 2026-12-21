@@ -1,5 +1,5 @@
 /**
- * Intent: a seed is solved against the surfaces the looks really draw (SCR-135: the look owns the
+ * Intent: a seed is solved against the surfaces the looks really draw (the look owns the
  * neutrals, the seed the accent), so the engine's copy of them may not drift from the stylesheets.
  */
 import assert from 'node:assert/strict';

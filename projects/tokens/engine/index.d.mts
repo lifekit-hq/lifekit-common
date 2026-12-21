@@ -11,7 +11,7 @@ export interface Oklch {
   H: number;
 }
 
-/** A theme: one colour and how far it tints the surfaces (0-1). */
+/** A theme: one colour and how strong its accent tint is (0-1). */
 export interface SeedChoice {
   seed: string;
   intensity: number;

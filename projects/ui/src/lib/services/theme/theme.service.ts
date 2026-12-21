@@ -19,7 +19,7 @@ export type Theme = 'light' | 'dark';
 /** What the user chose: an explicit theme, or `system` to follow the OS live. */
 export type ThemePreference = Theme | 'system';
 
-/** A user's own colour: the seed the palette derives from, and how far it tints surfaces (0-1). */
+/** A user's own colour: the seed the palette derives from, and how strong its accent tint is (0-1). */
 export interface ThemeSeed {
   seed: string;
   intensity: number;
@@ -221,7 +221,7 @@ export class ThemeService {
   // ── Seed colour ───────────────────────────────────────────────────────────
 
   /**
-   * Re-derives the whole palette from `seed` (any `#rgb` / `#rrggbb`) at `intensity` (0 quiet,
+   * Re-derives the accent and chart roles from `seed` (any `#rgb` / `#rrggbb`) at `intensity` (0 quiet,
    * 1 immersive) and applies it for the active theme and contrast level. Every derived pair
    * meets its WCAG floor, so any colour is safe. Persisted on this device only.
    *
@@ -278,8 +278,8 @@ export class ThemeService {
 
   /**
    * Sets the user's colour from one hex, keeping the current intensity. Since the seed engine
-   * this is `setSeed`: the whole palette follows the colour, not just an `--cmn-accent-*` ramp,
-   * and contrast is solved per role rather than forcing every stop to 4.5:1.
+   * this is `setSeed`: every accent and chart role follows the colour, not just an
+   * `--cmn-accent-*` ramp, and contrast is solved per role rather than forcing every stop to 4.5:1.
    *
    * @deprecated Use `setSeed`.
    */

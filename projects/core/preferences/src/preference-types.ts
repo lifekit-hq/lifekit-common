@@ -9,7 +9,7 @@ export interface AppearancePreference {
   theme: ThemeMode;
   /** Brand seed colour as `#rrggbb`. Absent means the app's own default seed (`APP_SEEDS`). */
   seed?: string;
-  /** How far the seed tints surfaces, 0-1. Absent means the engine default. */
+  /** How strong the seed's accent tint is, 0-1. Absent means the engine default. */
   intensity?: number;
 }
 
