@@ -33,8 +33,11 @@ what they declare is not. All six `@lifekit-hq/*` packages move together; bump t
 
 - **More contrast** (`prefers-contrast: more`): each look now raises its own text, borders and
   status colours. A seed changes only its accent and chart roles at that level.
-- **Intensity** no longer tints surfaces. It only changes how strongly the seed colours
-  `accent-subtle` and the ends of the accent ramp, so the three steps look much alike.
+- **Intensity is gone.** The slider, `INTENSITY_STOPS`, `DEFAULT_INTENSITY`, the `intensity`
+  argument of `derive`, `setSeed` and `seedMarkColors`, the `intensity` field of `SeedChoice`,
+  `ThemeSeed`, `AppearancePreference`, `APP_SEEDS` and the picker's change event, and the picker's
+  `nearestIntensityStop` and `LkIntensityStop` are removed. Drop the argument where you pass it. An
+  intensity your server or a device still holds is ignored; the column may be dropped.
 - A custom colour saved under 6.x is re-read and re-saved in the new cache format (version 2), so
   it brings no old surfaces with it.
 - The hooks `--cmn-field-border-bottom` and `--cmn-field-focus` are gone with the underline field.
@@ -45,6 +48,8 @@ what they declare is not. All six `@lifekit-hq/*` packages move together; bump t
 
 - `--color-surface-side` (and `bg-surface-side`) for the side nav and bars, a step off the ground.
 - `--font-display` (and `font-display`; `font-headline` now takes it) for the serif.
+- `@lifekit-hq/tokens/material-bridge.css` themes Angular Material controls with the looks and the
+  app's accent. New controls come from Angular Material: the library takes no new generic control.
 
 ## Colours adjusted for contrast
 

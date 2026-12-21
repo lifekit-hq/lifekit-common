@@ -46,8 +46,14 @@ Design tokens for the lifekit ecosystem, framework-agnostic.
   (`brand/vite`), the browser-safe mark geometry (`brand/mark`: `markSvg`, `seedMarkColors`; per-app
   glyphs `lk`, `fs`, `dc`, `bk`), the `lifekit-chrome-check` drift check and the `lifekit-theme-sync` bin. See
   [`docs/BROWSER-CHROME.md`](../../docs/BROWSER-CHROME.md).
+- `material-bridge.css`: the Angular Material system and component tokens mapped onto the theme,
+  so Material controls take Warm or Calm, light and dark, increased contrast and the app's accent.
+  New controls come from Angular Material rather than this library. An app imports the bridge after
+  `theme.css` and its seed, and calls no `mat.theme()`, which would override it. Ripples are off and
+  the control height is the look's (`--cmn-control-h`); use `appearance="outline"` form fields. It is
+  generated from `scripts/material-bridge-map.mjs`; see the `Foundations/Angular Material` story.
 - `engine`: the seed engine, plain zero-dependency ES modules with types
-  (`@lifekit-hq/tokens/engine`). `derive({seed, intensity, mode, contrast})` turns one colour into
+  (`@lifekit-hq/tokens/engine`). `derive({seed, mode, contrast})` turns one colour into
   the whole `--color-*` palette, every pair solved to its WCAG floor. It also exports the app
   seeds, the picker presets (used by `<lk-theme-picker>`) and the per-device storage helpers that
   `ThemeService.setSeed()` and the pre-paint script share. What each role is for and where the accent

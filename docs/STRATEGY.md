@@ -21,6 +21,16 @@ two questions that were in scope of this audit:
 This document covers only the **remaining decisions** for the Angular components in
 `projects/ui/src/lib/components/`.
 
+## The library has stopped growing
+
+Ruled 2026-12-21: keep the components the library has and add no new generic control. An app takes
+a new control from Angular Material, themed by
+[`material-bridge.css`](../projects/tokens/README.md). A piece only one app uses lives in that app.
+A control that needs real rework is rebuilt over Angular Material or Angular Aria. This overrides
+rules 2 and 3 below wherever they would add a component. `scripts/check-component-roster.mjs`
+enforces it against [`component-roster.json`](component-roster.json): what the library declared when
+growth stopped, plus an `added` entry, naming two apps, for a shared pattern or a rebuild.
+
 ## Layered substrate rule
 
 Components are split by whether they carry framework behaviour. This replaces the earlier

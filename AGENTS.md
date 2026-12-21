@@ -4,14 +4,14 @@
 
 Shared design system and Angular component library for the lifekit-hq ecosystem: six lockstep-versioned packages published to GitHub Packages (`@lifekit-hq/tokens`, `charts-core`, `elements`, `ui`, `core`, `config`). Vision is waived until the design-vision decision is made, so scope is the package table below.
 
-| Package                   | What                                                                       | Consumers                                                     |
-| ------------------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| Package                   | What                                                                                                                                                                                                 | Consumers                                                     |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
 | `@lifekit-hq/tokens`      | Design tokens: `theme.css` (light/dark), Tailwind preset, self-hosted Instrument Sans, Source Serif 4 and Inter, brand mark, browser-chrome standard (`docs/BROWSER-CHROME.md`). Framework-agnostic. | All lifekit frontends (Angular)                               |
-| `@lifekit-hq/charts-core` | Framework-free Chart.js config builders (zero `@angular/*`)                | `ui`, `elements`; finance-sentry, lifekit-dashboard (direct)  |
-| `@lifekit-hq/elements`    | Framework-free Lit custom elements (`lk-*`), incl. PWA install/update/offline | finance-sentry, lifekit-dashboard, devclaw, backstage         |
-| `@lifekit-hq/ui`          | Angular component library (`cmn-*` selectors), Storybook-first             | finance-sentry, lifekit-dashboard, devclaw, backstage, basket |
-| `@lifekit-hq/core`        | Angular signal-store features and helpers                                  | finance-sentry, lifekit-dashboard, devclaw, backstage         |
-| `@lifekit-hq/config`      | ESLint / Prettier / Stylelint / tsconfig presets                           | lifekit repos (build-time)                                    |
+| `@lifekit-hq/charts-core` | Framework-free Chart.js config builders (zero `@angular/*`)                                                                                                                                          | `ui`, `elements`; finance-sentry, lifekit-dashboard (direct)  |
+| `@lifekit-hq/elements`    | Framework-free Lit custom elements (`lk-*`), incl. PWA install/update/offline                                                                                                                        | finance-sentry, lifekit-dashboard, devclaw, backstage         |
+| `@lifekit-hq/ui`          | Angular component library (`cmn-*` selectors), Storybook-first                                                                                                                                       | finance-sentry, lifekit-dashboard, devclaw, backstage, basket |
+| `@lifekit-hq/core`        | Angular signal-store features and helpers                                                                                                                                                            | finance-sentry, lifekit-dashboard, devclaw, backstage         |
+| `@lifekit-hq/config`      | ESLint / Prettier / Stylelint / tsconfig presets                                                                                                                                                     | lifekit repos (build-time)                                    |
 
 Sole developer: Denys. Extracted from finance-sentry (`dsdevq-common`) on 2026-08-25.
 
@@ -24,6 +24,7 @@ npm run test             # Vitest via @angular/build:unit-test (CI config) + nod
 npm run lint             # ESLint (angular-eslint) across all projects
 npm run build            # build:brand, then ng-packagr: charts-core, elements, core, ui (order matters)
 npm run build-storybook  # static Storybook catalog (deployed to Pages on merge)
+npm run check:roster     # fails a new component, directive or element (docs/component-roster.json)
 npm run check:drift      # design-drift scan of source; CI fails on any finding, no baseline (rules in docs/BROWSER-CHROME.md)
 npm run design:scan      # impeccable detector over source (+ `-- --storybook <url>`); findings must be justified in docs/design-baseline.json
 ```
@@ -49,6 +50,7 @@ node_modules/.bin/ng run "@lifekit-hq/ui:build-storybook"
 - Mandatory gates: after modifying any `.ts` file run `npx eslint <file>` from the repo root and fix every error before moving on. Use `inject()`, `ChangeDetectionStrategy.OnPush`, no `standalone: true` boilerplate, explicit access modifiers, no magic numbers, and the `cmn-` selector prefix. Every component ships a `*.spec.ts` (Vitest, meaningful branches covered) and a `*.stories.ts`. Prettier uses `prettier.config.mjs`, which re-exports `@lifekit-hq/config/prettier`; never add a local override.
 - Storybook-first: new components and component changes are developed and reviewed in Storybook. If a change cannot be shown in a story, add the story that shows it. The hosted catalog is the reference other lifekit projects design against.
 - Components: every exported component ships a `*.stories.ts` covering its real states and a `*.spec.ts` for what a story cannot assert. Infrastructure that exists only behind a service (dialog and drawer containers, the command palette) gets one launcher story per service.
+- The library has stopped growing: a new generic control comes from Angular Material in the app that needs it (themed by `@lifekit-hq/tokens/material-bridge.css`), a piece only one app uses lives in that app, and a control needing real rework is rebuilt over Angular Material or Angular Aria. `npm run check:roster` fails anything else ([`docs/STRATEGY.md`](docs/STRATEGY.md)).
 - Consumers: check what each consumer uses before adding surface area. `docs/CONSUMER-GAP-AUDIT.md` predates backstage and basket adopting the library.
 - Root Markdown: `README.md`, `AGENTS.md`, `CLAUDE.md`, `CONTEXT.md`, `CHANGELOG.md` (release-please-owned), plus the impeccable design context `PRODUCT.md` and `DESIGN.md`, which the engine reads from the root. Durable docs go in `docs/`.
 - Releases: release-please keeps the release pull request (lockstep version bump across all packages, `CHANGELOG.md`) through the shared workflow; the weekly release merges it on Mondays. Merging the release tags it and publishes all six packages to GitHub Packages.

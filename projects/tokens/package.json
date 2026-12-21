@@ -15,6 +15,7 @@
     "./theme.css": "./theme.css",
     "./fonts.css": "./fonts.css",
     "./base.css": "./base.css",
+    "./material-bridge.css": "./material-bridge.css",
     "./tailwind": "./tailwind/preset.cjs",
     "./engine": {
       "types": "./engine/index.d.mts",
@@ -49,6 +50,7 @@
     "theme.css",
     "fonts.css",
     "base.css",
+    "material-bridge.css",
     "tailwind/",
     "engine/",
     "presets/",

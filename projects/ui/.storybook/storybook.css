@@ -7,3 +7,5 @@
 @import '../../tokens/theme.css';
 @import '../../tokens/fonts.css';
 @import '../../tokens/base.css';
+/* Angular Material controls in the catalog take the looks through the same bridge apps import. */
+@import '../../tokens/material-bridge.css';

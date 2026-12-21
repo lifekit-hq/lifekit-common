@@ -7,6 +7,7 @@
     "ng": "ng",
     "build:brand": "node projects/tokens/scripts/build-brand.mjs",
     "build:seeds": "node projects/tokens/scripts/build-seeds.mjs",
+    "build:material-bridge": "node projects/tokens/scripts/build-material-bridge.mjs",
     "build": "npm run build:brand && ng build @lifekit-hq/charts-core && ng build @lifekit-hq/elements && ng build @lifekit-hq/core && ng build @lifekit-hq/ui",
     "pretest": "playwright install chromium",
     "test": "ng test @lifekit-hq/charts-core --configuration ci && ng test @lifekit-hq/elements --configuration ci && ng test @lifekit-hq/ui --configuration ci && ng test @lifekit-hq/core --configuration ci && npm run test:tokens && npm run test:config",
@@ -32,7 +33,8 @@
     "check:drift": "node projects/tokens/bin/lifekit-chrome-check.mjs drift projects",
     "check:story-states": "node scripts/check-story-states.mjs",
     "generate:icons": "node scripts/generate-icon-set.mjs",
-    "check:icons": "node scripts/generate-icon-set.mjs --check"
+    "check:icons": "node scripts/generate-icon-set.mjs --check",
+    "check:roster": "node scripts/check-component-roster.mjs"
   },
   "workspaces": [
     "projects/*"
@@ -64,6 +66,7 @@
     "@angular/cli": "^22.2.1",
     "@angular/compiler-cli": "^22.2.1",
     "@angular/language-service": "^22.2.1",
+    "@angular/material": "^22.2.1",
     "@angular/service-worker": "^22.2.1",
     "@axe-core/playwright": "^4.11.0",
     "@playwright/test": "^1.62.1",
