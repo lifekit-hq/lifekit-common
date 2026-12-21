@@ -9,12 +9,9 @@ import {expect, type Page, test} from '@playwright/test';
 
 const STORY = '/iframe.html?id=components-select--beside-input&viewMode=story';
 
-// No preset global is Lifekit, the default an app gets with no `data-preset`. Linear is left out: its
+// No preset global is Warm, the default an app gets with no `data-preset`. Calm is left out: its
 // 32px desktop control height is shorter than a row of 29px chips, so its multiple field grows.
-const PRESETS = [
-  {name: 'lifekit', globals: 'theme:light'},
-  {name: 'carbon', globals: 'theme:light;preset:carbon'},
-] as const;
+const PRESETS = [{name: 'warm', globals: 'theme:light'}] as const;
 
 // An app's own padding and type on the native select (backstage styled `.cmn-select > select` so):
 // the md select is fixed at the control height, as `cmn-input` is, so its content cannot grow it.

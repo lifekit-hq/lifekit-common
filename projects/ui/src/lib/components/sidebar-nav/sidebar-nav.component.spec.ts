@@ -91,20 +91,18 @@ describe('SidebarNavComponent', () => {
     expect(el.querySelector('aside > div')?.innerHTML).not.toContain('rounded-');
   });
 
-  it("should mark the active link with Carbon's selected state and the others with a hover fill", () => {
+  it('should mark the active link with the selected fill and the others with a hover fill', () => {
     fixture.componentRef.setInput('activeRoute', ITEMS[0].route);
     fixture.detectChanges();
     const links = [...(fixture.nativeElement as HTMLElement).querySelectorAll('nav button')];
     const active = links.find(link => link.getAttribute('aria-current') === 'page');
     expect(active).toBeDefined();
-    expect(active?.classList).toContain('');
     expect(active?.classList).toContain('bg-cmn-nav-active');
     expect(active?.classList).toContain('rounded-cmn-nav');
     expect(active?.classList).toContain('font-semibold');
     const others = links.filter(link => link !== active);
     expect(others.length).toBeGreaterThan(0);
     for (const other of others) {
-      expect(other.classList).not.toContain('');
       expect(other.getAttribute('aria-current')).toBeNull();
       expect(other.classList).toContain('hover:bg-surface-hover');
     }

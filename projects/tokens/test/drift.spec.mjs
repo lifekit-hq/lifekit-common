@@ -80,10 +80,10 @@ describe('color', () => {
   it('flags hex and colour functions that match no token', () => {
     assert.deepEqual(scan('a.css', 'a {\n  color: #123456;\n}'), ['color:2']);
     assert.deepEqual(scan('a.css', 'a { background: rgb(0 0 0 / 0.5); }'), ['color:1']);
-    assert.deepEqual(scan('a.css', 'a { color: var(--color-text-primary, #123456); }'), [
+    assert.deepEqual(scan('a.css', 'a { color: var(--color-text-primary, #5e5d59); }'), [
       'color:1',
     ]);
-    assert.deepEqual(scan('a.css', 'a { color: var(--color-nope, #175a6d); }'), ['color:1']);
+    assert.deepEqual(scan('a.css', 'a { color: var(--color-nope, #a64c2b); }'), ['color:1']);
     assert.deepEqual(
       scan('a.css', 'a { background: linear-gradient(#abcdef, hsl(10 20% 30%)); }'),
       ['color:1', 'color:1']
@@ -98,18 +98,18 @@ describe('color', () => {
   });
 
   it('flags a token value used bare, and a fallback that mirrors another token', () => {
-    assert.deepEqual(scan('a.css', 'a { color: #175a6d; background: #FFF; }'), [
+    assert.deepEqual(scan('a.css', 'a { color: #a64c2b; background: #FFF; }'), [
       'color:1',
       'color:1',
     ]);
-    assert.deepEqual(scan('a.css', 'a { color: var(--color-text-primary, #175a6d); }'), [
+    assert.deepEqual(scan('a.css', 'a { color: var(--color-text-primary, #5e5d59); }'), [
       'color:1',
     ]);
-    assert.deepEqual(scan('a.ts', "const o = {color: '#175a6d'};"), ['color:1']);
-    assert.deepEqual(scan('a.ts', "const c = cssVar('--color-text-primary', '#175a6d');"), [
+    assert.deepEqual(scan('a.ts', "const o = {color: '#a64c2b'};"), ['color:1']);
+    assert.deepEqual(scan('a.ts', "const c = cssVar('--color-text-primary', '#a64c2b');"), [
       'color:1',
     ]);
-    assert.deepEqual(scan('a.ts', "const c = [cssVar('--color-accent-default'), '#175a6d'];"), [
+    assert.deepEqual(scan('a.ts', "const c = [cssVar('--color-accent-default'), '#a64c2b'];"), [
       'color:1',
     ]);
   });
@@ -117,12 +117,12 @@ describe('color', () => {
   it('accepts a fallback that mirrors its own token, tokens, definitions and non-colours', () => {
     clean(
       'a.css',
-      'a { color: var(--color-accent-default, #b4532f); border-color: var(--color-border-default); }'
+      'a { color: var(--color-accent-default, #a64c2b); border-color: var(--color-border-default); }'
     );
     clean('a.css', 'a { background: var(--color-surface-card, #FFFFFF); }');
-    clean('a.css', 'a { color: var(--color-accent-default, #e07d5d); }');
+    clean('a.css', 'a { color: var(--color-accent-default, #a64c2b); }');
     clean('a.css', 'a { border: 1px solid var( --color-border-default , #e8e6dc ); }');
-    clean('a.ts', 'const s = css`a { color: var(--color-accent-default, #b4532f); }`;');
+    clean('a.ts', 'const s = css`a { color: var(--color-accent-default, #a64c2b); }`;');
     clean('a.ts', "const c = cssVar('--color-chart-series-2', '#0095bb');");
     clean('a.ts', 'const c = this.readToken(\n  "--color-surface-bg",\n  "#faf9f5"\n);');
     clean(

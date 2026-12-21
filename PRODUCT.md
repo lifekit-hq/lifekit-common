@@ -8,7 +8,7 @@ web
 
 ## Users
 
-- **Primary: the lifekit product apps and the agents that build them.** This repo is a design system, not an end-user product. The people who touch it are the sole developer (Denys) and the coding agents working on finance-sentry, lifekit-dashboard, xui and devclaw. Their job is to put a correct, on-brand screen together quickly from shared parts, without re-deciding colour, type or spacing. [inferred: CLAUDE.md, docs/CONSUMER-GAP-AUDIT.md]
+- **Primary: the lifekit product apps and the agents that build them.** This repo is a design system, not an end-user product. The people who touch it are the sole developer (Denys) and the coding agents working on finance-sentry, lifekit-dashboard, devclaw, backstage and basket. Their job is to put a correct, on-brand screen together quickly from shared parts, without re-deciding colour, type or spacing. [inferred: CLAUDE.md, docs/CONSUMER-GAP-AUDIT.md]
 - **End users reached through the apps:** one household. The owner plus invited family members use finance-sentry daily on desktop and phone, in light and dark, to check balances, transactions, budgets, subscriptions and net worth across EU banks (TrueLayer, Monobank) and investment venues (Binance, IBKR). [inferred: finance-sentry `settings/people` route, owner/invite permissions, vault projects/finance-sentry/plan.md]
 
 ## Product Purpose
@@ -24,21 +24,21 @@ The source of truth for lifekit's look: `@lifekit-hq/tokens` is the theming cont
 - Storybook-first: components are built and reviewed in Storybook. The hosted catalog (https://lifekit-hq.github.io/lifekit-common/) is what other lifekit projects design against.
 - Six packages release in lockstep every week through release-please. Consumers bump versions on their own schedule, and finance-sentry lags (^0.6.1 against library 0.8.0 on 2026-10-05).
 - Mandatory gates on every change: ESLint, Vitest in headless Chromium, and a Storybook build. Every component ships with a spec and a story.
-[inferred: CLAUDE.md, README.md]
+  [inferred: CLAUDE.md, README.md]
 
 ## Capabilities and Constraints
 
 - Packages: tokens (CSS custom properties, light and dark, a Tailwind preset, self-hosted font, brand mark and the browser-chrome standard), charts-core (Chart.js configuration), elements (Lit `lk-*`), ui (Angular `cmn-*`), core (signal-store helpers), config (lint and format presets).
 - `projects/tokens/theme.css` stays framework-agnostic: pure custom properties and keyframes.
-- All five consumers are Angular apps, but `tokens` (plain custom properties) and `elements` (Lit) are the framework-free seams, so anything that has to cross frameworks lives there.
+- All five consumers (finance-sentry, lifekit-dashboard, devclaw, backstage and basket) are Angular apps, but `tokens` (plain custom properties) and `elements` (Lit) are the framework-free seams, so anything that has to cross frameworks lives there.
 - Brand assets (icons, theme colour, manifest) are generated from the tokens and verified by `lifekit-chrome-check`.
 - Open: how far the strangler conversion of Angular components to Lit elements goes. Each component's row is decided in docs/STRATEGY.md.
-[inferred: CLAUDE.md, docs/STRATEGY.md, projects/tokens/brand/]
+  [inferred: CLAUDE.md, docs/STRATEGY.md, projects/tokens/brand/]
 
 ## Brand Commitments
 
 - The name "lifekit". App names are "Finance Sentry" and "lifekit dashboard". The brand mark is a two-letter monogram on a rounded tile whose colours are read from the tokens. Page titles take the form `{Page} · {App}`. [inferred: docs/BROWSER-CHROME.md]
-- Binding owner direction (2026-10-05): the current typeface choice is explicitly rejected as the problem ("we have inter now - this is the problem"). The system must get a better, more distinctive design language. [owner words, relayed by firstmate brief]
+- The look is Warm (a paper-toned ground, Source Serif 4 for display and big figures, Instrument Sans for the rest), with Calm as the second look; each app keeps its own accent and its own brand mark. Chosen by the owner from rendered options in 7.0; it replaces IBM Carbon as the base and answers the 2026-10-05 direction that the previous typeface was the problem. [owner choice, relayed by firstmate brief]
 
 ## Evidence on Hand
 

@@ -12,26 +12,22 @@ Design tokens for the lifekit ecosystem, framework-agnostic.
   the `html` background and text colour, so the canvas follows the active theme. A
   `prefers-reduced-motion` block suppresses transitions and decorative animation. Looping loading
   spinners (`animate-spin`, `animate-cmn-spin`) are exempt; pulses settle. It also owns the motion
-  tokens (`--cmn-duration-short|medium|long`, Carbon's 150/240/400ms; `--cmn-ease-standard|decelerate|accelerate`
-  are Carbon's productive curves and `--cmn-ease-expressive-standard|decelerate|accelerate` its expressive
-  ones; the old `--cmn-ease-emphasized-*` names are deprecated aliases), the Carbon layout sizes
-  (`--cmn-size-xs|sm|md|lg`, 24/32/40/48px), the filled-field geometry (`--cmn-field-bg`,
-  `--cmn-field-border-bottom`, `--cmn-field-focus`) and the skeleton
+  tokens (`--cmn-duration-short|medium|long`, 150/240/400ms; `--cmn-ease-standard|decelerate|accelerate`
+  are the everyday curves and `--cmn-ease-expressive-standard|decelerate|accelerate` the expressive
+  ones; the old `--cmn-ease-emphasized-*` names are deprecated aliases), the layout sizes
+  (`--cmn-size-xs|sm|md|lg`, 24/32/40/44px), the field geometry (`--cmn-field-bg`,
+  `--cmn-field-focus`) and the skeleton
   colours (`--color-skeleton`, `--color-skeleton-sheen`, derived from the surface tokens so a seed
   carries through) with the `.cmn-skeleton-sweep` block `cmn-skeleton` draws. The page rhythm
   tokens (`--cmn-page-gutter`, `--cmn-title-gap`, `--cmn-section-gap`, `--cmn-group-gap`,
-  `--cmn-control-h`) set the composed page: 16/16/24/8/48px on a phone, the gutter 32px and the
-  title gap 24px from 768px; the control height is Carbon's 48px at every width. `cmn-page` reads them; values and
+  `--cmn-control-h`) set the composed page: 16/16/24/8/44px on a phone, the gutter 32px and the
+  title gap 24px from 768px; the control height is 40px from 768px. `cmn-page` reads them; values and
   rules: the Layout section of [`DESIGN.md`](../../DESIGN.md#layout).
 - `presets/<id>.css`: design presets, a look the whole library can wear, chosen by `data-preset` on
-  `<html>` next to `data-theme`. No attribute means Lifekit: `theme.css` imports `presets/lifekit.css`,
-  whose rules match an absent attribute, so an app gets it with no configuration. Carbon is the
-  alternative every app offers, `data-preset="carbon"`: the values `theme.css` declares. Any other
-  preset overrides token names under `:root[data-preset='<id>']`, never `--color-*`, and loads its own
-  font. `theme.css` imports every preset, so an app imports no preset stylesheet. The contract and the per-preset
+  `<html>` next to `data-theme`. No attribute means Warm, the unscoped base of `theme.css`. Calm is the second look every app offers, `data-preset="calm"`. A look sets the neutral surfaces, text and borders; the app's seed sets accent and chart colour. A preset overrides token names under `:root[data-preset='<id>']` and loads its own font. `theme.css` imports every preset, so an app imports no preset stylesheet. The contract and the per-preset
   test are in [`presets/README.md`](presets/README.md); `DESIGN.md` has the Presets section. The
   Lit elements' spacing (`--space-1..4`, 4/8/12/16px) is defined in `theme.css` so a preset can
-  reset it. The pre-paint script sets `data-preset` from `cmn-preset`; a stored `lifekit` removes the attribute, so it beats an app's own default.
+  reset it. The pre-paint script sets `data-preset` from `cmn-preset`; a stored `warm` removes the attribute, so it beats an app's own default.
 - `tailwind`: a Tailwind preset mapping the tokens onto the `cmn-*` scale (`duration-cmn-short|medium|long`,
   `ease-cmn-standard|decelerate|accelerate`, `bg-skeleton`). Its fonts, radii,
   shadows and `cmn-touch` size read the `theme.css` custom properties, so a value change lands in `theme.css` only.
@@ -44,7 +40,7 @@ Design tokens for the lifekit ecosystem, framework-agnostic.
   no modifier stays the plain custom property. Chosen over replacing the component classes with
   dedicated border tokens because it fixes the class for every consumer, not only the places the
   library used it.
-- `fonts.css`: self-hosted IBM Plex Sans (variable), the `--font-sans` font, and IBM Plex Mono for code (`--font-mono`). No font CDN.
+- `fonts.css`: self-hosted Instrument Sans (`--font-sans`) and Source Serif 4 (`--font-display`, for display, headline and big figures), both variable, and IBM Plex Mono for code (`--font-mono`). No font CDN.
 - `brand`: the lifekit mark and the browser-chrome standard. That covers per-app icon sets under
   `brand/<app>/`, `brand/head.html`, `brand/manifest.fragment.json`, the pre-paint theme script
   (`brand/theme-init.js`) with its CSP hash, Node helpers, a Vite plugin
@@ -69,15 +65,6 @@ Design tokens for the lifekit ecosystem, framework-agnostic.
   (`npm run build:seeds`). It also sets `--app-seed` on `:root` to the seed, which
   `cmn-appearance-settings` reads as its default `appSeed`. Import it after `theme.css`; with none, the app
   gets the default (finance-sentry's petrol) palette.
-- `carbon-bridge.css`: IBM Carbon's colour names (`--cds-*`) mapped onto the `--color-*` roles, so a
-  Carbon-specced value follows the app's seed and light/dark with no JS. Generated by
-  `scripts/build-carbon-bridge.mjs` (`npm run build:carbon-bridge`) from `scripts/carbon-bridge-map.mjs`,
-  which fails on any role `theme.css` lacks; `test/carbon-bridge.spec.mjs` checks every name against
-  Carbon's own g10 token set. Import it after `theme.css` and the app seed. Nothing imports it yet and
-  nothing here depends on Carbon at runtime: `@carbon/styles` (with `sass`) is a devDependency of this
-  package only, used by that test. It runs IBM's telemetry postinstall; set `IBM_TELEMETRY_DISABLED=true`
-  wherever you `npm install` (CI does). Tags keep Carbon's colours for the cyan, teal, purple, cool-gray
-  and warm-gray families, which have no lifekit role.
 - `drift`: `lifekit-chrome-check drift <path>…`, a static scan of an app's source for what
   bypasses these tokens (font, colour, text size, radius, root font size, layout transitions,
   spacing) and error copy that says "please" or "invalid". In an app it also fails one that

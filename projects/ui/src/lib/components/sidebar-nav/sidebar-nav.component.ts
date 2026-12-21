@@ -32,7 +32,7 @@ const NAV_LINK_CLASSES =
   template: `
     <aside
       [ngClass]="[
-        'flex flex-col h-full border-r border-cmn-shell bg-surface-card',
+        'flex flex-col h-full border-r border-cmn-shell bg-surface-side',
         isCollapsed() ? 'w-cmn-nav-rail' : 'w-cmn-nav',
       ]"
     >

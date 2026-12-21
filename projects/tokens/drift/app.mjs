@@ -32,7 +32,7 @@ export const RELEASE_PACKAGE = '@lifekit-hq/tokens';
 export const MAX_MINORS_BEHIND = 1;
 
 const SCOPE = '@lifekit-hq/';
-const DEFAULT_PRESET = 'lifekit';
+const DEFAULT_PRESET = 'warm';
 const DAY_MS = 86_400_000;
 const REGISTRY_TIMEOUT_MS = 30_000;
 const VERSION = /(\d+)\.(\d+)\.(\d+)/;
@@ -183,7 +183,7 @@ function scanTypeScript(file, text) {
     add(
       'design-presets',
       match.index,
-      'provides DESIGN_PRESETS itself, which can drop Lifekit and Carbon; add presets with provideDesignPresets'
+      'provides DESIGN_PRESETS itself, which can drop Warm and Calm; add presets with provideDesignPresets'
     );
   }
   return found;
@@ -199,7 +199,7 @@ function scanHtml(file, text) {
       file,
       line: lineAt(text, tag.index + attr.index),
       rule: 'design-presets',
-      message: `sets data-preset="${preset}" on <html>, overriding the ${DEFAULT_PRESET} default; remove it, a user picks Carbon in Settings`,
+      message: `sets data-preset="${preset}" on <html>, overriding the ${DEFAULT_PRESET} default; remove it, a user picks Calm in Settings`,
     });
   }
   return found;

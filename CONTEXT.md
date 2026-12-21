@@ -70,7 +70,7 @@ Admin-only configuration that affects everyone in an app or instance (backstage 
 The accent colour (`#rrggbb`) an app derives its palette from; each app has its own default in `APP_SEEDS`, stored alongside an intensity (0-1), never the derived CSS.
 
 **Instrument**:
-The library's creative north star and visual direction: IBM Plex Sans, a petrol accent and cool graphite, on IBM Carbon's geometry, type scale and motion (`DESIGN.md`).
+The library's creative north star and visual direction: Warm, a paper-toned ground, Source Serif 4 for display and big figures, Instrument Sans for the rest, and each app's own accent (`DESIGN.md`).
 
 **Guardrails**:
 `docs/design/guardrails.md`: the numbered UI/UX rules, gathered under eight principles, each naming the check that enforces it.

@@ -142,19 +142,19 @@ export class LkChipRow extends LitElement {
       min-height: 2rem;
       padding-inline: var(--space-3, 0.75rem);
       border-radius: var(--radius-full, 9999px);
-      background: var(--color-surface-raised, #e8edef);
-      color: var(--color-text-secondary, #46565e);
+      background: var(--color-surface-raised, #f0eee6);
+      color: var(--color-text-secondary, #5e5d59);
       font-weight: 500;
       white-space: nowrap;
     }
 
     .chip:hover:not(:disabled) .pill {
-      background: var(--color-surface-hover, #dce3e6);
-      color: var(--color-text-primary, #0f1a1f);
+      background: var(--color-surface-hover, #e8e5da);
+      color: var(--color-text-primary, #141413);
     }
 
     .chip[aria-pressed='true'] .pill {
-      background: var(--color-accent-default, #175a6d);
+      background: var(--color-accent-default, #a64c2b);
       color: var(--color-text-inverse, #ffffff);
     }
 
@@ -163,7 +163,7 @@ export class LkChipRow extends LitElement {
     }
 
     .chip:disabled .pill {
-      color: var(--color-text-disabled, #66757c);
+      color: var(--color-text-disabled, #6b6a63);
     }
 
     .chip:focus-visible {
@@ -171,7 +171,7 @@ export class LkChipRow extends LitElement {
     }
 
     .chip:focus-visible .pill {
-      outline: 2px solid var(--color-border-focus, #1d6f85);
+      outline: 2px solid var(--color-border-focus, #c15f3b);
       outline-offset: 2px;
     }
 
@@ -180,7 +180,7 @@ export class LkChipRow extends LitElement {
       padding-inline: var(--space-1, 0.25rem);
       border-radius: var(--radius-full, 9999px);
       background: var(--color-surface-card, #ffffff);
-      color: var(--color-text-primary, #0f1a1f);
+      color: var(--color-text-primary, #141413);
       font-size: 0.75rem;
       font-weight: 600;
       line-height: 1.25rem;

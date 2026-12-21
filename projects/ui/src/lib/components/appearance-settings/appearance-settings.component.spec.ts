@@ -250,13 +250,9 @@ describe('AppearanceSettingsComponent', () => {
 
     const BRAND: DesignPresetOption = {id: 'brand', label: 'Brand'};
 
-    it('shows the Design control with no configuration: Lifekit chosen, Carbon and Linear selectable', () => {
+    it('shows the Design control with no configuration: Warm chosen, Calm selectable', () => {
       const fixture = setup(false);
-      expect(designRadios(fixture).map(r => r.textContent?.trim())).toEqual([
-        'Lifekit',
-        'Carbon',
-        'Linear',
-      ]);
+      expect(designRadios(fixture).map(r => r.textContent?.trim())).toEqual(['Warm', 'Calm']);
       expect(designRadios(fixture)[0].getAttribute('aria-checked')).toBe('true');
       expect(designRadios(fixture)[1].getAttribute('aria-checked')).toBe('false');
     });
@@ -264,32 +260,31 @@ describe('AppearanceSettingsComponent', () => {
     it('lists a preset the app adds after the ones every app has', () => {
       const fixture = setup(false, [BRAND]);
       expect(designRadios(fixture).map(r => r.textContent?.trim())).toEqual([
-        'Lifekit',
-        'Carbon',
-        'Linear',
+        'Warm',
+        'Calm',
         'Brand',
       ]);
     });
 
-    it('applies Carbon to the page and keeps it on this device, even with an account store', () => {
+    it('applies Calm to the page and keeps it on this device, even with an account store', () => {
       const fixture = setup(true);
       designRadios(fixture)[1].click();
       fixture.detectChanges();
 
-      expect(TestBed.inject(PresetService).getPreset()).toBe('carbon');
-      expect(document.documentElement.getAttribute('data-preset')).toBe('carbon');
+      expect(TestBed.inject(PresetService).getPreset()).toBe('calm');
+      expect(document.documentElement.getAttribute('data-preset')).toBe('calm');
       expect(TestBed.inject(FakeStore).patched).toEqual([]);
       expect(designRadios(fixture)[1].getAttribute('aria-checked')).toBe('true');
     });
 
-    it('goes back to Lifekit, which is no attribute', () => {
+    it('goes back to Warm, which is no attribute', () => {
       const fixture = setup(false);
       designRadios(fixture)[1].click();
       designRadios(fixture)[0].click();
       fixture.detectChanges();
 
       expect(document.documentElement.hasAttribute('data-preset')).toBe(false);
-      expect(TestBed.inject(PresetService).getPreset()).toBe('lifekit');
+      expect(TestBed.inject(PresetService).getPreset()).toBe('warm');
     });
   });
 

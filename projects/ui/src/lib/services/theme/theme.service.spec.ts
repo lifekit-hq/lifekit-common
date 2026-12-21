@@ -3,6 +3,7 @@ import {
   contrastRatio,
   DEFAULT_INTENSITY,
   derive,
+  LOOK_SURFACES,
   SEED_STORAGE_KEY,
   seedTokenNames,
 } from '@lifekit-hq/tokens/engine';
@@ -291,11 +292,10 @@ describe('ThemeService', () => {
       expect(metas.map(m => m.content)).toEqual(['#000000', '#000000']);
     });
 
-    it('follows a seed, whose surface replaces the app palette', () => {
+    it('leaves the metas on the look surface when a seed is set: a seed sets no surface', () => {
       const {service} = build();
       service.setSeed(INDIGO);
-      const surface = derived('surface-bg', 'light');
-      expect(metas.map(m => m.content)).toEqual([surface, surface]);
+      expect(metas.map(m => m.content)).toEqual(['#f7f8fa', '#f7f8fa']);
 
       service.resetSeed();
       expect(metas.map(m => m.content)).toEqual(['#f7f8fa', '#f7f8fa']);
@@ -335,7 +335,7 @@ describe('ThemeService', () => {
       service.setSeed(INDIGO);
       service.setTheme('dark');
       expect(inline('accent-default')).toBe(derived('accent-default', 'dark'));
-      expect(inline('surface-bg')).toBe(derived('surface-bg', 'dark'));
+      expect(inline('border-focus')).toBe(derived('border-focus', 'dark'));
       service.setTheme('light');
       expect(inline('accent-default')).toBe(derived('accent-default', 'light'));
     });
@@ -343,9 +343,9 @@ describe('ThemeService', () => {
     it('follows the OS contrast preference live', () => {
       const {service, contrast} = build({}, false, true);
       service.setSeed(INDIGO);
-      expect(inline('text-secondary')).toBe(derived('text-secondary', 'light', 'more'));
+      expect(inline('accent-hover')).toBe(derived('accent-hover', 'light', 'more'));
       contrast.setMatches(false);
-      expect(inline('text-secondary')).toBe(derived('text-secondary', 'light'));
+      expect(inline('accent-hover')).toBe(derived('accent-hover', 'light'));
     });
 
     it('keeps text and accent fills readable for any colour, solved per role', () => {
@@ -354,13 +354,12 @@ describe('ThemeService', () => {
           const {service} = build({'cmn-theme': theme});
           service.setSeed(seed);
           const pairs: [string, string][] = [
-            ['text-primary', 'surface-card'],
-            ['accent-default', 'surface-card'],
+            ...LOOK_SURFACES[theme].map((surface): [string, string] => ['accent-default', surface]),
             ['text-inverse', 'accent-default'],
           ];
           for (const [fg, bg] of pairs) {
             expect(
-              contrastRatio(inline(fg), inline(bg)),
+              contrastRatio(inline(fg), bg.startsWith('#') ? bg : inline(bg)),
               `${seed} ${theme} ${fg}/${bg}`
             ).toBeGreaterThanOrEqual(MIN_TEXT_CONTRAST);
           }
@@ -376,8 +375,8 @@ describe('ThemeService', () => {
         'cmn-theme': 'dark',
       });
       expect(service.getSeed()).toEqual({seed: INDIGO, intensity: 0.85});
-      expect(inline('surface-bg')).toBe(
-        derive({seed: INDIGO, intensity: 0.85, mode: 'dark'}).tokens['surface-bg']
+      expect(inline('accent-default')).toBe(
+        derive({seed: INDIGO, intensity: 0.85, mode: 'dark'}).tokens['accent-default']
       );
     });
 

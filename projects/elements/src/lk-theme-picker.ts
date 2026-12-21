@@ -63,7 +63,7 @@ export class LkThemePicker extends LitElement {
       display: block;
       font-family: var(--font-sans);
       font-size: 0.875rem;
-      color: var(--color-text-primary, #0f1a1f);
+      color: var(--color-text-primary, #141413);
     }
 
     :host([hidden]) {
@@ -97,22 +97,22 @@ export class LkThemePicker extends LitElement {
       gap: var(--space-2, 0.5rem);
       padding: var(--space-1, 0.25rem) var(--space-3, 0.75rem) var(--space-1, 0.25rem)
         var(--space-1, 0.25rem);
-      border: 1px solid var(--color-border-default, #d9e0e3);
+      border: 1px solid var(--color-border-default, #e8e6dc);
       border-radius: var(--radius-full);
       background: var(--color-surface-card, #ffffff);
       cursor: pointer;
     }
 
     .swatch:has(input:checked) {
-      border-color: var(--color-accent-default, #175a6d);
-      background: var(--color-accent-subtle, #e3f1f4);
+      border-color: var(--color-accent-default, #a64c2b);
+      background: var(--color-accent-subtle, #fef3ef);
     }
 
     .swatch:has(input:focus-visible),
     button:focus-visible,
     input[type='range']:focus-visible,
     input[type='color']:focus-visible {
-      outline: 2px solid var(--color-border-focus, #1d6f85);
+      outline: 2px solid var(--color-border-focus, #c15f3b);
       outline-offset: 2px;
     }
 
@@ -126,7 +126,7 @@ export class LkThemePicker extends LitElement {
       width: 1.5rem;
       height: 1.5rem;
       border-radius: 50%;
-      border: 1px solid var(--color-border-default, #d9e0e3);
+      border: 1px solid var(--color-border-default, #e8e6dc);
       background: var(--swatch);
     }
 
@@ -134,7 +134,7 @@ export class LkThemePicker extends LitElement {
       width: 1.5rem;
       height: 1.5rem;
       padding: 0;
-      border: 1px solid var(--color-border-default, #d9e0e3);
+      border: 1px solid var(--color-border-default, #e8e6dc);
       border-radius: 50%;
       background-color: var(--color-surface-card, #ffffff);
       cursor: pointer;
@@ -160,7 +160,7 @@ export class LkThemePicker extends LitElement {
 
     .intensity input[type='range'] {
       width: 100%;
-      accent-color: var(--color-accent-default, #175a6d);
+      accent-color: var(--color-accent-default, #a64c2b);
     }
 
     .stops {
@@ -175,31 +175,31 @@ export class LkThemePicker extends LitElement {
       border: 1px solid transparent;
       border-radius: var(--radius-md);
       background: none;
-      color: var(--color-text-secondary, #46565e);
+      color: var(--color-text-secondary, #5e5d59);
       font: inherit;
       cursor: pointer;
     }
 
     .stops button[aria-pressed='true'] {
-      border-color: var(--color-border-default, #d9e0e3);
-      color: var(--color-text-primary, #0f1a1f);
+      border-color: var(--color-border-default, #e8e6dc);
+      color: var(--color-text-primary, #141413);
       font-weight: 600;
     }
 
     .note {
       margin: var(--space-3, 0.75rem) 0 0;
-      color: var(--color-text-secondary, #46565e);
+      color: var(--color-text-secondary, #5e5d59);
     }
 
     button.reset {
       margin-top: var(--space-3, 0.75rem);
-      border-color: var(--color-border-default, #d9e0e3);
-      color: var(--color-text-primary, #0f1a1f);
+      border-color: var(--color-border-default, #e8e6dc);
+      color: var(--color-text-primary, #141413);
     }
 
     button.reset:hover,
     .stops button:hover {
-      background: var(--color-surface-raised, #e8edef);
+      background: var(--color-surface-raised, #f0eee6);
     }
 
     button:disabled,

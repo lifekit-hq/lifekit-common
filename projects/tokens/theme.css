@@ -202,7 +202,7 @@
   --color-accent-1000: #461908;
 
   /* Accent — semantic aliases */
-  --color-accent-default: #b4532f;
+  --color-accent-default: #a64c2b;
   --color-accent-hover: #9d3e18;
   --color-accent-active: #8c2e01;
   --color-accent-subtle: #fef3ef;
@@ -257,7 +257,7 @@
      Series 1 is the accent; 2-8 walk the wheel clear of the red and green that gain and loss own, each
      at 3:1 on a card; 9 is the neutral. A seed (seeds/<app>.css, ThemeService.setSeed)
      re-derives them. */
-  --color-chart-series-1: #b4532f;
+  --color-chart-series-1: #a64c2b;
   --color-chart-series-2: #0095bb;
   --color-chart-series-3: #717900;
   --color-chart-series-4: #8f76d5;
@@ -362,7 +362,7 @@
   --color-accent-800: #ffbba5;
   --color-accent-900: #ffdcd0;
   --color-accent-1000: #fff0eb;
-  --color-accent-default: #e07d5d;
+  --color-accent-default: #e59277;
   --color-accent-hover: #ff9c7c;
   --color-accent-active: #db7959;
   --color-accent-subtle: #3a2924;
@@ -370,7 +370,7 @@
   --color-status-success: #52c88f;
   --color-status-warning: #eba640;
   --color-status-error: #ff9499;
-  --color-chart-series-1: #e07d5d;
+  --color-chart-series-1: #e59277;
   --color-chart-series-2: #34b1d9;
   --color-chart-series-3: #b8c465;
   --color-chart-series-4: #a792e5;
@@ -403,7 +403,7 @@
   --color-category-other: #94938c;
   --color-border-default: #3e3d39;
   --color-border-strong: #8a877f;
-  --color-border-focus: #e07d5d;
+  --color-border-focus: #e59277;
   --shadow-sm: 0 1px 4px rgb(0 0 0 / 20%), 0 2px 8px rgb(0 0 0 / 18%);
   --shadow-md: 0 8px 32px rgb(0 0 0 / 35%), 0 2px 8px rgb(0 0 0 / 20%);
   --shadow-lg: 0 24px 64px rgb(0 0 0 / 50%);

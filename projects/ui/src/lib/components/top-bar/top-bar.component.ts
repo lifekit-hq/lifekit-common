@@ -72,7 +72,7 @@ const INLINE_TITLE_CLASSES =
   'min-w-0 truncate font-headline text-cmn-md font-semibold text-text-primary';
 /** The inline copy of a large title fades, never slides; Reduce Motion drops the fade. */
 const INLINE_LABEL_CLASSES = `${INLINE_TITLE_CLASSES} transition-opacity duration-cmn-short ease-cmn-standard motion-reduce:transition-none`;
-const HEADER_SOLID_CLASSES = 'bg-surface-card';
+const HEADER_SOLID_CLASSES = 'bg-surface-side';
 /**
  * In overlay mode the bar is translucent and blurred so content scrolling under it shows through,
  * and it grows by the top safe-area inset so it sits under the status bar of an edge-to-edge PWA.
@@ -80,7 +80,7 @@ const HEADER_SOLID_CLASSES = 'bg-surface-card';
 const HEADER_OVERLAY_CLASSES =
   'h-[calc(2.75rem+env(safe-area-inset-top))] pt-[env(safe-area-inset-top)] ' +
   'md:h-[calc(var(--cmn-size-lg)+env(safe-area-inset-top))] ' +
-  'bg-[color-mix(in_srgb,var(--color-surface-card)_80%,transparent)] backdrop-blur-md';
+  'bg-[color-mix(in_srgb,var(--color-surface-side)_80%,transparent)] backdrop-blur-md';
 /**
  * A large title on a phone: at the scroll edge the bar is an iOS scroll-edge bar, with no fill,
  * blur or hairline, so the row holding only the trailing buttons does not read as an empty band.

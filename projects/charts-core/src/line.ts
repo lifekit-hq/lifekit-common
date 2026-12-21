@@ -45,9 +45,9 @@ export interface LineChartTokens {
 export function resolveLineChartTokens(): LineChartTokens {
   return {
     fontFamily: chartFontFamily(),
-    accent: cssVar('--color-accent-default', '#175a6d'),
-    textSecondary: cssVar('--color-text-secondary', '#46565e'),
-    borderDefault: cssVar('--color-border-default', '#d9e0e3'),
+    accent: cssVar('--color-accent-default', '#a64c2b'),
+    textSecondary: cssVar('--color-text-secondary', '#5e5d59'),
+    borderDefault: cssVar('--color-border-default', '#e8e6dc'),
   };
 }
 

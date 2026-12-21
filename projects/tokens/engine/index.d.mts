@@ -57,6 +57,9 @@ export function toCss(selector: string, tokens: Record<string, string>, indent?:
 
 export const DEFAULT_INTENSITY: number;
 export const INTENSITY_STOPS: Readonly<{quiet: number; tinted: number; immersive: number}>;
+/** Neutral surfaces of both looks (hex), per mode, which a seed's accent is solved against. */
+export const LOOK_SURFACES: Readonly<Record<'light' | 'dark', readonly string[]>>;
+
 /** Colours with a fixed meaning (asset classes, gain/loss, in/out, categories): no seed rewrites them. */
 export const FIXED_COLOUR_NAMES: readonly string[];
 /**

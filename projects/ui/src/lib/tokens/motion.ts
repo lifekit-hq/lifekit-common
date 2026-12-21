@@ -1,7 +1,7 @@
-/** The motion durations the stylesheet publishes (`--cmn-duration-*`, Carbon's moderate-01, moderate-02 and slow-01). */
+/** The motion durations the stylesheet publishes (`--cmn-duration-*`, the short, medium and long steps). */
 export type CmnMotionDuration = 'short' | 'medium' | 'long';
 
-/** Carbon's values, used only where the stylesheet is not loaded (a unit test, a bare host page). */
+/** the Warm values, used only where the stylesheet is not loaded (a unit test, a bare host page). */
 const FALLBACK_MS: Record<CmnMotionDuration, number> = {short: 150, medium: 240, long: 400};
 
 const MS_PER_SECOND = 1000;
@@ -31,7 +31,7 @@ export function canAnimate(element: Element): boolean {
 /**
  * How long a motion token runs, in ms, read live from `--cmn-duration-<name>` so a script that
  * waits for a CSS transition to end (an overlay that must outlive its exit) never carries its own
- * copy of the number. Falls back to Carbon's value where the token is not defined.
+ * copy of the number. Falls back to the Warm value where the token is not defined.
  */
 export function motionDurationMs(
   name: CmnMotionDuration,
@@ -48,7 +48,7 @@ export function motionDurationMs(
 /** The curves the stylesheet publishes (`--cmn-ease-*`): the productive ones for the everyday. */
 export type CmnMotionEase = 'standard' | 'decelerate' | 'accelerate';
 
-/** Carbon's productive curves, used only where the stylesheet is not loaded. */
+/** the Warm curves, used only where the stylesheet is not loaded. */
 const FALLBACK_EASE: Record<CmnMotionEase, string> = {
   standard: 'cubic-bezier(0.2, 0, 0.38, 0.9)',
   decelerate: 'cubic-bezier(0, 0, 0.38, 0.9)',

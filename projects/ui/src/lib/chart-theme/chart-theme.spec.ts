@@ -123,17 +123,17 @@ describe('charts follow a live theme change', () => {
       expect(chartOf(fixture)).not.toBe(before);
     });
 
-    it('rebuilds when the design preset changes, and again when it goes back to Lifekit', () => {
+    it('rebuilds when the design preset changes, and again when it goes back to Warm', () => {
       const presets = TestBed.inject(PresetService);
       const fixture = mount(testCase);
       const before = chartOf(fixture);
 
-      presets.setPreset('carbon');
+      presets.setPreset('calm');
       fixture.detectChanges();
       const during = chartOf(fixture);
       expect(during).not.toBe(before);
 
-      presets.setPreset('lifekit');
+      presets.setPreset('warm');
       fixture.detectChanges();
       expect(chartOf(fixture)).not.toBe(during);
     });

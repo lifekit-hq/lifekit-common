@@ -32,7 +32,7 @@ export interface DonutChartTokens {
 export function resolveDonutChartTokens(): DonutChartTokens {
   return {
     fontFamily: chartFontFamily(),
-    textSecondary: cssVar('--color-text-secondary', '#46565e'),
+    textSecondary: cssVar('--color-text-secondary', '#5e5d59'),
   };
 }
 
