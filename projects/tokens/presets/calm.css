@@ -94,6 +94,7 @@
     --color-border-default: #a9a9ac;
     --color-border-strong: #696b72;
   }
+
   :root[data-preset='calm'][data-theme='dark'] {
     --color-surface-hover: #2a2c31;
     --color-text-primary: #f7f8f8;

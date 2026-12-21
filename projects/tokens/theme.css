@@ -17,7 +17,7 @@
      Warm sets display, headline and big figures in Source Serif 4 and everything else in Instrument
      Sans (money included, tabular figures); Plex Mono is for code only. */
   --font-sans: 'Instrument Sans Variable', 'Instrument Sans', system-ui, sans-serif;
-  --font-display: 'Source Serif 4 Variable', 'Source Serif 4', Georgia, serif;
+  --font-display: 'Source Serif 4 Variable', 'Source Serif 4', georgia, serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', monospace;
 
   /* Radius — Warm: 8px controls (md), 12px cards and sheets (lg), 4px for a small inner shape (sm);
@@ -436,6 +436,7 @@
     --color-status-warning: #6d3c00;
     --color-status-error: #910019;
   }
+
   [data-theme='dark'] {
     --color-text-primary: #faf9f5;
     --color-text-secondary: #dad8cd;
