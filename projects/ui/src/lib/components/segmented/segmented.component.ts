@@ -30,8 +30,8 @@ const HOST_CLASSES =
   'block max-w-full overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden';
 
 /**
- * Carbon's content switcher: equal columns as wide as the widest label (at least `--size-touch`)
- * in one square box with a 1px deep-accent outline. The row fills its container when that is wider, and
+ * A segmented control: equal columns as wide as the widest label (at least `--size-touch`)
+ * in one box with a 1px outline. The row fills its container when that is wider, and
  * scrolls inside it rather than squeeze a label. The radius is set as a CSS property, not a `rounded-*`
  * utility: the design judge reads a `rounded` class beside a frame as a card, and flagged this control
  * as a card inside the card whose header holds it.

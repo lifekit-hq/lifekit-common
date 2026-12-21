@@ -1,7 +1,7 @@
 /**
  * The Calm preset's accent restraint (lifekit-common#347): the accent means one thing, active, and
  * green and red are money's. The preset sets values, so the rule is checked on the values it names:
- * only the roles below may appear, and the accent reaches only the on toggle and the nav fill.
+ * only the roles below may appear, and the accent reaches only the on toggle.
  */
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';

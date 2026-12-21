@@ -44,13 +44,13 @@ describe('ButtonComponent', () => {
   ])('sizes the button and its icon for "%s"', (size, heightClass, iconSize) => {
     fixture.componentRef.setInput('size', size);
     fixture.detectChanges();
-    // Carbon's 32 / 48 / 64px, with its 14px label at every size.
+    // The small layout size, the control height and the 64px step, with a 14px label at every size.
     expect(button()?.className).toContain(heightClass);
     expect(button()?.className).toContain('text-cmn-sm');
     expect(fixture.componentInstance.iconSize()).toBe(iconSize);
   });
 
-  it("is square, with Carbon's inset focus ring and a border on every kind", () => {
+  it('takes the control radius, an inset focus ring and a border on every kind', () => {
     fixture.detectChanges();
     const className = button()?.className ?? '';
     expect(className).toContain('rounded-cmn-role-control');

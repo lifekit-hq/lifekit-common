@@ -28,15 +28,16 @@
   --color-surface-hover: #e3e3e6;
   --color-text-primary: #1d1d20;
   --color-text-secondary: #5f626a;
-  --color-text-disabled: #6b6e76;
-  --color-text-placeholder: #6b6e76;
+  --color-text-disabled: #696c74;
+  --color-text-placeholder: #696c74;
   --color-border-default: #e5e5e8;
-  --color-border-strong: #8a8c93;
+  --color-border-strong: #86888f;
   --cmn-nav-rail-width: 48px;
   --cmn-duration-short: 100ms;
   --cmn-duration-medium: 160ms;
   --cmn-duration-long: 240ms;
   --cmn-field-bg: var(--color-surface-card);
+  --cmn-nav-active-bg: var(--color-surface-hover);
 
   /* Side nav: a 32px row, 6px radius, inset 8px, selected by a quiet fill (no leading bar) */
   --cmn-nav-inset: 8px;
@@ -83,7 +84,26 @@
   --color-border-strong: #6f737b;
 }
 
-/* Desktop density. Phone width keeps Carbon's sizes, which clear the 44px floor. */
+@media (prefers-contrast: more) {
+  :root[data-preset='calm'] {
+    --color-text-primary: #1d1d20;
+    --color-text-secondary: #4c4f57;
+    --color-text-disabled: #4c4f57;
+    --color-text-placeholder: #4c4f57;
+    --color-border-default: #a9a9ac;
+    --color-border-strong: #696b72;
+  }
+  :root[data-preset='calm'][data-theme='dark'] {
+    --color-text-primary: #f7f8f8;
+    --color-text-secondary: #a7adb6;
+    --color-text-disabled: #a7adb6;
+    --color-text-placeholder: #a7adb6;
+    --color-border-default: #4f5155;
+    --color-border-strong: #868a92;
+  }
+}
+
+/* Desktop density. Phone width keeps Warm's sizes, which clear the 44px floor. */
 @media (min-width: 768px) {
   :root[data-preset='calm'] {
     --cmn-size-xs: 20px;

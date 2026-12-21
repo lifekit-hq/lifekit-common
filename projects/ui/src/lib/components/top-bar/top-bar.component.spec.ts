@@ -185,7 +185,7 @@ describe('TopBarComponent', () => {
     expect(header.className).not.toContain('backdrop-blur');
   });
 
-  it("should be Carbon's 48px header from md, with 48px square buttons that abut the right edge", () => {
+  it('should be the large layout step from md, with square buttons that abut the right edge', () => {
     const header = fixture.nativeElement.querySelector('header') as HTMLElement;
     expect(header.classList).toContain('md:h-cmn-size-lg');
     expect(header.classList).toContain('md:pr-0');

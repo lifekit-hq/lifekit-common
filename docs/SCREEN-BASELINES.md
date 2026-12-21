@@ -169,18 +169,17 @@ segmented switcher, search, contained-list rows, the structured list, expandable
 table (a skeleton is left out: the screen is judged once nothing is loading). Its first baselines come from the update dispatch, not from a
 local run.
 
-`projects/ui/e2e/screens/shell.spec.ts` does the same for the shell (`Shell/Golden`): the 48px header over
-the 256px side nav, the 48px rail, and the phone tab bar docked and floating, with a hovered and a focused
+`projects/ui/e2e/screens/shell.spec.ts` does the same for the shell (`Shell/Golden`): the header over
+the side nav, the nav rail, and the phone tab bar docked and floating, with a hovered and a focused
 side-nav link and a hovered and a focused header button forced through the DevTools protocol.
 
-The four specs above draw the default look, Lifekit ([DESIGN.md](../DESIGN.md#lifekit-preset)): a story with no
-`preset` global is what an app gets with no attribute. `projects/ui/e2e/screens/carbon.spec.ts` holds the same golden
-screens under Carbon: the templates, the controls matrix, the lists matrix and the shell, opened with the Storybook
-toolbar's `preset` global set. They are named `carbon-<screen>` and sit beside, not over, the default's, so a preset
-adds baselines and never moves another's. The routes are shared with the default specs
-(`projects/ui/e2e/screens/support/golden-routes.ts`); a preset's spec passes its id and gets the same screens.
-
-`projects/ui/e2e/screens/linear.spec.ts` does the same for the Linear preset ([DESIGN.md](../DESIGN.md#linear-preset)), named `linear-<screen>`.
+The four specs above draw the default look, Warm: a story with no `preset` global is what an app gets
+with no attribute. `projects/ui/e2e/screens/calm.spec.ts` holds the same golden screens under Calm
+([DESIGN.md](../DESIGN.md#calm-preset)): the templates, the controls matrix, the lists matrix and the
+shell, opened with the Storybook toolbar's `preset` global set. They are named `calm-<screen>` and sit
+beside, not over, the default's, so a preset adds baselines and never moves another's. The routes are
+shared with the default specs (`projects/ui/e2e/screens/support/golden-routes.ts`); a preset's spec
+passes its id and gets the same screens.
 
 ## Updating a baseline
 

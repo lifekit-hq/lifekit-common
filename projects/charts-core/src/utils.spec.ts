@@ -58,7 +58,7 @@ describe('money', () => {
 describe('chart font and emptiness helpers', () => {
   it('falls back to the sans stack when the token is unset, never a bare family', () => {
     expect(chartFontFamily()).toBe(
-      "'IBM Plex Sans Variable', 'IBM Plex Sans', system-ui, sans-serif"
+      "'Instrument Sans Variable', 'Instrument Sans', system-ui, sans-serif"
     );
     expect(fontFamily({})).toContain('sans-serif');
     expect(fontFamily({fontFamily: 'Foo'})).toBe('Foo');

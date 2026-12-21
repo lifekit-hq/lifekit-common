@@ -33,7 +33,7 @@ const TAB_LABEL_CLASSES =
  */
 const TAB_FLOATING_CLASSES = 'my-cmn-0.5 py-cmn-1 h-cmn-touch [@container(max-width:17rem)]:h-auto';
 const TAB_ACTIVE_CLASSES = 'text-accent-default';
-const TAB_FLOATING_ACTIVE_CLASSES = 'bg-accent-subtle';
+const TAB_FLOATING_ACTIVE_CLASSES = 'bg-cmn-nav-active';
 const TAB_INACTIVE_CLASSES = 'text-text-secondary hover:text-text-primary';
 
 const NAV_DOCKED_CLASSES =
@@ -41,7 +41,7 @@ const NAV_DOCKED_CLASSES =
 /**
  * The iOS tab bar: edge to edge on the bottom edge, 49pt of items and only the bottom safe-area
  * inset below them, no margin. Translucent and blurred so content scrolling under it shows
- * through; the active tab keeps its fill, square as every Carbon surface is. Keep the 49px (px, so the host root font size cannot
+ * through; the active tab keeps its fill. Keep the 49px (px, so the host root font size cannot
  * shrink it) in step with the shell's measured inset, which pads main to clear the bar. It is a minimum: large text grows the bar.
  */
 const NAV_FLOATING_CLASSES =

@@ -6,7 +6,7 @@ Design tokens for the lifekit ecosystem, framework-agnostic.
   `[data-theme='light']`); the dark theme applies under `[data-theme='dark']`. The file has no
   `prefers-color-scheme` media query. To follow the OS, the app sets `data-theme` on `<html>`: the
   pre-paint script in `brand` does it before first paint, and `ThemeService` keeps it live. It also owns the font (`--font-sans`, `--font-mono`),
-  radius (`--radius-sm/md/lg` are `0px`, square, and `--radius-full` is the pill), shadow (`--shadow-sm/md/lg`) and touch-target (`--size-touch`,
+  radius (`--radius-sm/md/lg` are 4/8/12px and `--radius-full` is the pill), shadow (`--shadow-sm/md/lg`) and touch-target (`--size-touch`,
   44px) tokens and
   `--color-surface-hover`, each light and dark where themed. It sets `color-scheme` per theme, and
   the `html` background and text colour, so the canvas follows the active theme. A
@@ -15,12 +15,11 @@ Design tokens for the lifekit ecosystem, framework-agnostic.
   tokens (`--cmn-duration-short|medium|long`, 150/240/400ms; `--cmn-ease-standard|decelerate|accelerate`
   are the everyday curves and `--cmn-ease-expressive-standard|decelerate|accelerate` the expressive
   ones; the old `--cmn-ease-emphasized-*` names are deprecated aliases), the layout sizes
-  (`--cmn-size-xs|sm|md|lg`, 24/32/40/44px), the field geometry (`--cmn-field-bg`,
-  `--cmn-field-focus`) and the skeleton
+  (`--cmn-size-xs|sm|md|lg`, 24/32/40/44px), the field geometry (`--cmn-field-bg`) and the skeleton
   colours (`--color-skeleton`, `--color-skeleton-sheen`, derived from the surface tokens so a seed
   carries through) with the `.cmn-skeleton-sweep` block `cmn-skeleton` draws. The page rhythm
   tokens (`--cmn-page-gutter`, `--cmn-title-gap`, `--cmn-section-gap`, `--cmn-group-gap`,
-  `--cmn-control-h`) set the composed page: 16/16/24/8/44px on a phone, the gutter 32px and the
+  `--cmn-control-h`) set the composed page: 16/16/32/12/44px on a phone, the gutter 32px and the
   title gap 24px from 768px; the control height is 40px from 768px. `cmn-page` reads them; values and
   rules: the Layout section of [`DESIGN.md`](../../DESIGN.md#layout).
 - `presets/<id>.css`: design presets, a look the whole library can wear, chosen by `data-preset` on

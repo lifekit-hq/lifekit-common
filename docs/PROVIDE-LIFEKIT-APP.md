@@ -21,7 +21,7 @@ provideLifekitApp({
 | `appId`                                | picks the app: its default colour and, where it has one, its mark                       | required: `lk`, `fs`, `dc`, `bs` or `bk`                             |
 | `store`                                | `provideAccountAppearance(store)`, the store `provideGatewayAccount` clears at sign-out | `AppPreferencesStore`                                                |
 | `saveErrorMessage`                     | `provideToastPreferenceErrors(message)`                                                 | "Could not save that change. It was undone."                         |
-| `presets`                              | `provideDesignPresets(...presets)`: only for a preset the app brings itself             | none: Lifekit, Carbon and Linear are always offered                  |
+| `presets`                              | `provideDesignPresets(...presets)`: only for a preset the app brings itself             | none: Warm and Calm are always offered                               |
 | `userinfoUrl`, `signOutUrl`, `account` | `provideGatewayAccount({...})` (`account`: `settingsRoute`, `extras`)                   | required: the two URLs                                               |
 | `serviceWorker`                        | `provideLifekitServiceWorker(options)`; `false` registers none                          | `ngsw-worker.js`, on in production builds                            |
 | `version`, `whatsNew`                  | `provideWhatsNew({storageKey, ...whatsNew, version})`                                   | `storageKey` is `<appId>.whatsNew.lastSeen`; `url` `/whats-new.json` |

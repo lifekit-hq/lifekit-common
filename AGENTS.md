@@ -6,7 +6,7 @@ Shared design system and Angular component library for the lifekit-hq ecosystem:
 
 | Package                   | What                                                                       | Consumers                                                     |
 | ------------------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| `@lifekit-hq/tokens`      | Design tokens: `theme.css` (light/dark), Tailwind preset, IBM Plex Sans, brand mark, browser-chrome standard (`docs/BROWSER-CHROME.md`). Framework-agnostic. | All lifekit frontends (Angular)                               |
+| `@lifekit-hq/tokens`      | Design tokens: `theme.css` (light/dark), Tailwind preset, self-hosted Instrument Sans, Source Serif 4 and Inter, brand mark, browser-chrome standard (`docs/BROWSER-CHROME.md`). Framework-agnostic. | All lifekit frontends (Angular)                               |
 | `@lifekit-hq/charts-core` | Framework-free Chart.js config builders (zero `@angular/*`)                | `ui`, `elements`; finance-sentry, lifekit-dashboard (direct)  |
 | `@lifekit-hq/elements`    | Framework-free Lit custom elements (`lk-*`), incl. PWA install/update/offline | finance-sentry, lifekit-dashboard, devclaw, backstage         |
 | `@lifekit-hq/ui`          | Angular component library (`cmn-*` selectors), Storybook-first             | finance-sentry, lifekit-dashboard, devclaw, backstage, basket |

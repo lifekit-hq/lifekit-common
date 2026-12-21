@@ -29,12 +29,25 @@ what they declare is not. All six `@lifekit-hq/*` packages move together; bump t
 | Chart fallbacks and the `charts-core` default palette follow Warm's light values                                                                                                                               | Only visible where the stylesheet is not loaded.                                                                                                                                                                                                                                                                   |
 | The pre-paint theme script changed, so its CSP hash changed                                                                                                                                                    | Update the `script-src` hash from `lifekit-chrome-check` or `@lifekit-hq/tokens/brand`.                                                                                                                                                                                                                            |
 
+## Also changed
+
+- **More contrast** (`prefers-contrast: more`): each look now raises its own text, borders and
+  status colours. A seed changes only its accent and chart roles at that level.
+- **Intensity** no longer tints surfaces. It only changes how strongly the seed colours
+  `accent-subtle` and the ends of the accent ramp, so the three steps look much alike.
+- A custom colour saved under 6.x is re-read and re-saved in the new cache format (version 2), so
+  it brings no old surfaces with it.
+- The hooks `--cmn-field-border-bottom` and `--cmn-field-focus` are gone with the underline field.
+- The side nav's selected link is a neutral fill; the accent no longer marks it.
+- The pre-paint script reads a stored `linear` preset as `calm`, so Calm users see no flash of Warm.
+
 ## New
 
 - `--color-surface-side` (and `bg-surface-side`) for the side nav and bars, a step off the ground.
 - `--font-display` (and `font-display`; `font-headline` now takes it) for the serif.
 
-## Deviations from the design card
+## Colours adjusted for contrast
 
-Warm's light accent is `#a64c2b` (the card gives `#b4532f`, which reaches only 4.28:1 as text on the raised surface) and its dark accent is `#e59277` (the card gives `#d97757`, which reaches only 3.5:1 on the raised surface and 4.24:1 on the card), because accent text must reach 4.5:1. `accent-subtle` in light is `#fef3ef` for the same reason. Neutral was not built (the picked set is Warm and Calm), and the spartan and
-Tailwind 4 rebuild is out of scope.
+Accent text must reach 4.5:1, so Warm's light accent is `#a64c2b` (a lighter `#b4532f` reaches only
+4.28:1 on the raised surface) and its dark accent is `#e59277` (`#d97757` reaches only 3.5:1 on the
+raised surface and 4.24:1 on the card). `accent-subtle` in light is `#fef3ef` for the same reason.

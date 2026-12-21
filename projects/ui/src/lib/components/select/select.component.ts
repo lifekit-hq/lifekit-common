@@ -62,14 +62,14 @@ const ICON_SIZE: Record<SelectSize, 'sm' | 'md' | 'lg'> = {
 };
 
 const FIELD_BASE =
-  'w-full rounded-cmn-role-field border bg-surface-card text-text-primary outline-none transition-colors ' +
+  'w-full rounded-cmn-role-field border bg-cmn-field text-text-primary outline-none transition-colors ' +
   'focus:border-accent-default focus-visible:ring-2 ' +
   'focus-visible:ring-border-focus disabled:cursor-not-allowed disabled:opacity-60';
 
 // The combobox field is a wrapper around the focusable element, so it takes the focus styles from
 // whatever inside it holds focus, and the ring from the combobox's keyboard focus alone.
 const COMBOBOX_FIELD_BASE =
-  'flex w-full items-center gap-cmn-2 rounded-cmn-role-field border bg-surface-card px-cmn-2 text-text-primary ' +
+  'flex w-full items-center gap-cmn-2 rounded-cmn-role-field border bg-cmn-field px-cmn-2 text-text-primary ' +
   'transition-colors focus-within:border-accent-default ' +
   'has-[[role=combobox]:focus-visible]:ring-2 has-[[role=combobox]:focus-visible]:ring-border-focus';
 

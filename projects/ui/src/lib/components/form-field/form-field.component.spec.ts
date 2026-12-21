@@ -197,7 +197,7 @@ describe('FormFieldComponent', () => {
     expect(error()).toBeNull();
   });
 
-  it("sets hint and error text in Carbon's label-01 (12px) with a line height clear of 1.3", () => {
+  it('sets hint and error text at 12px with a line height clear of 1.3', () => {
     host.hint = 'We never share it.';
     fixture.detectChanges();
     expect(hint()?.classList).toContain('text-cmn-xs');

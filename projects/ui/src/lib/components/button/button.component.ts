@@ -5,8 +5,8 @@ import {type Nullable} from '../../types';
 import {IconComponent, type LucideIconName} from '../icon/icon.component';
 
 /**
- * Carbon's button kinds. `destructive` is Carbon's danger button (primary); the tertiary and ghost
- * danger kinds follow it. `secondary` is a quiet filled button (the raised surface with a hairline border), lighter than the primary, and
+ * The button kinds. `destructive` is the filled danger button; the tertiary and ghost danger kinds
+ * follow it. `secondary` is a quiet filled button (the raised surface with a hairline border), lighter than the primary, and
  * the outlined button an earlier version called `secondary` is now `tertiary`.
  */
 export type ButtonVariant =
@@ -17,15 +17,15 @@ export type ButtonVariant =
   | 'destructive'
   | 'danger-tertiary'
   | 'danger-ghost';
-/** `sm` 32px and `lg` 64px are Carbon's small and extra-large; `md` is the 48px default. */
+/** `sm` 32px and `lg` 64px; `md` is the default, the control height. */
 export type ButtonSize = 'sm' | 'md' | 'lg';
 export type ButtonType = 'button' | 'submit' | 'reset';
 export type ButtonIconPosition = 'prefix' | 'suffix';
 
-// Carbon's anatomy: square, a 1px border on every kind (transparent unless the kind draws one) so
-// the box never changes between kinds, 14px body-compact label, 16px side padding. Focus is Carbon's
-// inset ring: the border turns to the focus colour and a 1px ground-coloured line sits inside it.
-// Every size presses as at least --size-touch square on a phone and keeps its drawn size.
+// A 1px border on every kind (transparent unless the kind draws one), so the box never changes
+// between kinds; 14px label, 16px side padding. Focus is an inset ring: the border turns to the
+// focus colour and a 1px ground-coloured line sits inside it. Every size presses as at least
+// --size-touch square on a phone and keeps its drawn size.
 const BASE_CLASSES =
   'inline-flex items-center justify-center gap-cmn-2 font-label [font-weight:var(--cmn-btn-weight)] text-cmn-sm ' +
   'rounded-cmn-role-control shadow-cmn-btn border px-cmn-4 focus:outline-none ' +
@@ -53,10 +53,9 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
     'active:opacity-80 active:bg-status-error active:text-text-inverse',
 };
 
-// Carbon's layout sizes: sm 32, the 48 default (`--cmn-control-h`, shared with the md field beside
-// it) and 64 (Carbon's extra-large). The height is a minimum so a label that wraps grows the button
-// instead of overflowing it; block padding stays under the height a one-line label needs, so the
-// size sets the box in every kind.
+// The md height is `--cmn-control-h`, shared with the md field beside it. The height is a minimum
+// so a label that wraps grows the button instead of overflowing it; block padding stays under the
+// height a one-line label needs, so the size sets the box in every kind.
 const SIZE_CLASSES: Record<ButtonSize, string> = {
   sm: 'min-h-cmn-size-sm py-cmn-1',
   md: 'min-h-cmn-control-h py-cmn-2',

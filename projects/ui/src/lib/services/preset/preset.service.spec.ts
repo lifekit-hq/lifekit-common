@@ -119,7 +119,7 @@ describe('PresetService', () => {
     expect(storage.getItem('cmn-preset')).toBe('calm');
   });
 
-  it('goes back to Warm by removing the attribute and storing lifekit as the choice', () => {
+  it('goes back to Warm by removing the attribute and storing warm as the choice', () => {
     const {service, storage} = build({});
     service.setPreset('calm');
     service.setPreset('warm');
@@ -149,7 +149,7 @@ describe('PresetService', () => {
     expect(attribute()).toBeNull();
   });
 
-  it('reads a stored lifekit as a choice that beats the page default', () => {
+  it('reads a stored warm as a choice that beats the page default', () => {
     document.documentElement.setAttribute('data-preset', 'calm');
     const {service} = build({stored: 'warm'});
     expect(service.preset()).toBe('warm');

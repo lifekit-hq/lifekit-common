@@ -16,7 +16,7 @@ Everything comes from `@lifekit-hq/tokens`:
 | Design drift check         | `lifekit-chrome-check drift` (see the section below)                                   |
 | Icon check                 | `lifekit-chrome-check icons` (see the "Icon check" section)                            |
 | Vite plugin                | `@lifekit-hq/tokens/brand/vite`                                                        |
-| IBM Plex Sans / Mono       | `@lifekit-hq/tokens/fonts.css`                                                         |
+| Fonts                      | `@lifekit-hq/tokens/fonts.css`                                                         |
 
 This page covers what the browser shows around the app. How the app itself behaves on a phone
 (top bar, back, tabs, sheets, states) is the [phone app contract](PHONE-CONTRACT.md).
@@ -218,9 +218,10 @@ copy it by hand: `@lifekit-hq/tokens` ships it, along with the hash your CSP nee
   back to the OS `prefers-color-scheme`, and sets `data-theme` on `<html>`. No stored choice means
   the `system` preference, which `ThemeService` then follows live. When the user picked a design
   preset on this device (`cmn-preset`, written by `PresetService`), it sets `data-preset` on
-  `<html>` too. A stored `lifekit` is a choice, not an absence: it removes a `data-preset` the page
-  ships as its own default, so a user who picked Lifekit on an app that defaults to another preset
-  keeps it across reloads. No stored preset touches nothing (no attribute is Lifekit, the default). When the user picked their own
+  `<html>` too. A stored `warm` is a choice, not an absence: it removes a `data-preset` the page
+  ships as its own default, so a user who picked Warm on an app that defaults to Calm keeps it
+  across reloads. A stored `linear`, Calm's former name, is read as `calm`. No stored preset touches
+  nothing (no attribute is Warm, the default). When the user picked their own
   colour on this device (`cmn-theme-seed`), it also sets that palette inline on `<html>`, the
   variant for the active theme and `prefers-contrast`, so a custom colour never flashes the app's
   default first. The palette is set through the CSSOM, so `style-src` needs nothing new.
@@ -257,12 +258,12 @@ lifekit-theme-sync --html src/index.html --csp ../docker/nginx.security-headers.
 
 ## Fonts and tokens
 
-- IBM Plex Sans is the token font: `--font-sans` in `theme.css`, and the Tailwind `font-base`,
-  `font-headline` and `font-label` families. Load it by importing
-  `@lifekit-hq/tokens/fonts.css` once in the global stylesheet. It self-hosts variable Plex Sans
-  (`@fontsource-variable/ibm-plex-sans`, weights 100–700, normal and italic), and per-script
-  `unicode-range` files mean a browser downloads only the subsets a page renders. Without it, every
-  app falls back to `system-ui`. Never load fonts from a CDN.
+- Instrument Sans is the text font (`--font-sans` in `theme.css`, the Tailwind `font-base` and
+  `font-label` families) and Source Serif 4 sets page titles and big figures (`--font-display`).
+  Load both by importing `@lifekit-hq/tokens/fonts.css` once in the global stylesheet. It
+  self-hosts the variable fonts, and per-script `unicode-range` files mean a browser downloads only
+  the subsets a page renders. Without it, an app falls back to system fonts. The Calm preset brings
+  its own Inter. Never load fonts from a CDN.
 - Mono is IBM Plex Mono (`--font-mono`, regular and medium, same `fonts.css`), for code only.
 - Colours come only from `@lifekit-hq/tokens/theme.css`, with Tailwind via
   `@lifekit-hq/tokens/tailwind`. An app with its own seed imports `@lifekit-hq/tokens/seeds/<app>.css`
@@ -358,7 +359,7 @@ place with a waiver.
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `font-family`       | A `font-family` (or the family in a `font` shorthand) that does not start from `var(--font-*)` (or `inherit`): CSS, a Lit `css` template, `fontFamily:` and Chart.js `font: {family}` in TS, `style="…"`, `font-['X']`                                                                                                                                                                            |
 | `color`             | A colour literal in CSS or TS (never in templates, Angular inline `template:` included): any hex, or `rgb()`/`hsl()`/`oklch()`/… not built from a `var()`. The one exception is the documented fallback that mirrors its own token: `var(--x, #hex)` in CSS, or `cssVar('--x', '#hex')` (any call of that shape) in TS, where the hex is that token's value                                       |
-| `text-size`         | Text below 12px, or off the `cmn-*` ramp (Carbon's 12/14/16/20/28/32/42px): `font-size` and the size in a `font` shorthand, `fontSize:`, Chart.js `font: {size}`, `text-[…]`. Sizes in a `var()` pass. A descendant of `html` (`html body`) is an ordinary rule, not a root one                                                                                                                   |
+| `text-size`         | Text below 12px, or off the `cmn-*` ramp (12/14/16/20/28/32/42px): `font-size` and the size in a `font` shorthand, `fontSize:`, Chart.js `font: {size}`, `text-[…]`. Sizes in a `var()` pass. A descendant of `html` (`html body`) is an ordinary rule, not a root one                                                                                                                            |
 | `radius`            | A radius off the `--radius-*` scale (`0`, pill; controls are square): `border-radius` and its longhands, `borderRadius:`, `rounded-[…]`. `0`, `50%` and `var()` pass                                                                                                                                                                                                                              |
 | `root-font-size`    | `font-size` on `html` or `:root` other than `100%`/`16px`/`1rem`, or `documentElement.style.fontSize`. The rem scale assumes the 16px root, so no app resizes it                                                                                                                                                                                                                                  |
 | `layout-transition` | A `transition` / `transition-property` / `transition-[…]` that names `width`, `height` or their `min-`/`max-` forms, even beside `all`. A bare `transition: all` is left alone                                                                                                                                                                                                                    |
@@ -389,13 +390,13 @@ npx lifekit-chrome-check drift src                  # the latest release is read
 npx lifekit-chrome-check drift --latest 5.9.1 src   # or given: also LIFEKIT_LATEST=5.9.1
 ```
 
-| Rule              | Flags                                                                                                                                                                                                                                                                                                     |
-| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `design-presets`  | The app overrides the default design: a `data-preset` on `<html>` in a scanned HTML file other than `lifekit`, or `{provide: DESIGN_PRESETS}` in TS. Lifekit and Carbon are built in, so an app omits nothing; add presets with `provideDesignPresets`, and leave the look to the user (Settings, Design) |
-| `version-lag`     | A `@lifekit-hq/*` dependency resolves to more than one minor behind the latest release, or to an older major. The resolved version is the one in `package-lock.json`, else `node_modules`, else the declared range. One minor behind passes. Reported on the dependency's line in `package.json`          |
-| `theme-service`   | An import of `ThemeService` from any `@lifekit-hq/*` module (plain, aliased or `type`). Appearance goes through `AppearanceService` (`provideAccountAppearance()`), which keeps the account, the device cache and the page in step                                                                        |
-| `account-service` | A class named exactly `AccountService`, or `{provide: GATEWAY_ACCOUNT}` in TS. The account is `provideGatewayAccount()` and `inject(GATEWAY_ACCOUNT)`                                                                                                                                                     |
-| `waiver`          | The waiver file itself: invalid, expired, past the horizon, or matching nothing (below)                                                                                                                                                                                                                   |
+| Rule              | Flags                                                                                                                                                                                                                                                                                             |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `design-presets`  | The app overrides the default design: a `data-preset` on `<html>` in a scanned HTML file other than `warm`, or `{provide: DESIGN_PRESETS}` in TS. Warm and Calm are built in, so an app omits nothing; add presets with `provideDesignPresets`, and leave the look to the user (Settings, Design) |
+| `version-lag`     | A `@lifekit-hq/*` dependency resolves to more than one minor behind the latest release, or to an older major. The resolved version is the one in `package-lock.json`, else `node_modules`, else the declared range. One minor behind passes. Reported on the dependency's line in `package.json`  |
+| `theme-service`   | An import of `ThemeService` from any `@lifekit-hq/*` module (plain, aliased or `type`). Appearance goes through `AppearanceService` (`provideAccountAppearance()`), which keeps the account, the device cache and the page in step                                                                |
+| `account-service` | A class named exactly `AccountService`, or `{provide: GATEWAY_ACCOUNT}` in TS. The account is `provideGatewayAccount()` and `inject(GATEWAY_ACCOUNT)`                                                                                                                                             |
+| `waiver`          | The waiver file itself: invalid, expired, past the horizon, or matching nothing (below)                                                                                                                                                                                                           |
 
 The latest release comes from `--latest`, then `LIFEKIT_LATEST`, then `npm view @lifekit-hq/tokens
 version` (the registry an app's CI already reaches to install the packages). When none gives one the

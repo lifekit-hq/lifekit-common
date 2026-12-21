@@ -175,6 +175,21 @@ describe('seed runtime', () => {
     assert.equal(readStoredSeed(storage), null);
   });
 
+  // Intent: a user's colour survives the 7.0 upgrade without its old neutrals (SCR-135).
+  it('reads the choice out of a version 1 cache, which also held neutrals', () => {
+    const storage = new MemoryStorage();
+    storage.setItem(
+      SEED_STORAGE_KEY,
+      JSON.stringify({
+        v: 1,
+        seed: '#4f46e5',
+        intensity: 0.45,
+        css: {light: {'--color-surface-bg': '#f3f4fb'}},
+      })
+    );
+    assert.deepEqual(readStoredSeed(storage), {seed: '#4f46e5', intensity: 0.45});
+  });
+
   it('ignores a stored value it cannot use', () => {
     const storage = new MemoryStorage();
     storage.setItem(SEED_STORAGE_KEY, '{not json');

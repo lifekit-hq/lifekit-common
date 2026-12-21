@@ -1,8 +1,8 @@
 /**
- * The seed engine: one colour in, the whole `--color-*` palette out.
+ * The seed engine: one colour in, the accent and chart `--color-*` roles out.
  *
  *   derive({seed: '#4f46e5', intensity: 0.12, mode: 'dark', contrast: 'standard'})
- *     -> {tokens: {'surface-bg': '#…', 'accent-default': '#…', …}, warnings: [], seed: {…}}
+ *     -> {tokens: {'accent-default': '#…', 'chart-series-1': '#…', …}, warnings: [], seed: {…}}
  *
  * Every foreground is placed by an OKLCH lightness solver against explicit contrast floors, so
  * WCAG AA holds by construction; `test/seed-aa.spec.mjs` verifies it independently over a sweep of
@@ -10,10 +10,10 @@
  * component changes when a seed is applied. Structure (radii, spacing, type, motion, shadows) is
  * never derived.
  *
- * Borrowed: Discord's one colour + intensity, Material's seed-tinted neutrals with roles solved to
- * contrast floors, Apple's single accent, grouped surfaces and increased-contrast variant.
+ * Borrowed: Discord's one colour + intensity, Material's roles solved to contrast floors, Apple's
+ * single accent and increased-contrast variant. Neutral surfaces, text and borders belong to the look.
  */
-import {contrastRatio, hexToOklch, hueDistance, mix, normalizeHex, oklchToHex} from './colour.mjs';
+import {contrastRatio, hexToOklch, hueDistance, normalizeHex, oklchToHex} from './colour.mjs';
 import {LOOK_SURFACES} from './looks.mjs';
 import {DEFAULT_INTENSITY} from './presets.mjs';
 
@@ -87,8 +87,8 @@ function walkHue(from, degrees) {
  *
  * @param {object} options
  * @param {string} options.seed the brand colour, `#rgb` or `#rrggbb`
- * @param {number} [options.intensity] 0 (Apple grey surfaces) to 1 (Discord-strength tint); the
- *   default is the quiet 0.12
+ * @param {number} [options.intensity] 0 to 1, how strong the accent's tint fill and scale ends are;
+ *   the default is the quiet 0.12
  * @param {'light' | 'dark'} [options.mode]
  * @param {'standard' | 'more'} [options.contrast] `more` is the `prefers-contrast: more` palette
  * @returns {{tokens: Record<string, string>, warnings: {code: string, status: string, message: string}[], seed: {hex: string, L: number, C: number, H: number}}}
@@ -114,7 +114,6 @@ export function derive({
   // The look owns neutral surfaces, text and borders (theme.css, presets/calm.css); the seed solves
   // its accent against both looks' surfaces so it reads on whichever one is worn.
   const S = LOOK_SURFACES[mode];
-  const S3 = S;
   const on = (surfaces, min) => surfaces.map(surface => [surface, min]);
   const t = Math.min(1, Math.max(0, Number.isFinite(intensity) ? intensity : DEFAULT_INTENSITY));
   const neutralChroma = 0.003 + t * 0.037;
@@ -131,7 +130,7 @@ export function derive({
       : {L: 0.94, C: Math.min(accentChroma * 0.3, 0.02 + t * 0.03), H}
   );
   const accentFloors = [
-    ...on([...S3, T['accent-subtle']], floor.text),
+    ...on([...S, T['accent-subtle']], floor.text),
     [T['text-inverse'], floor.text],
   ];
   const accentStart = dark
@@ -151,7 +150,7 @@ export function derive({
   );
   T['border-focus'] = solve(
     {L: accentL + (dark ? 0 : 0.06), C: accentChroma, H},
-    on(S3, NON_TEXT_FLOOR),
+    on(S, NON_TEXT_FLOOR),
     fg
   );
   // The 100-1000 ramp for components that index the scale; dark mirrors it, as theme.css does.

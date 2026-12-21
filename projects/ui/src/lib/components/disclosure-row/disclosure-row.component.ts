@@ -22,9 +22,9 @@ import {
 let rowCounter = 0;
 
 /**
- * Carbon's expandable row: at least the 48px layout step tall, a hover fill, a chevron that turns
+ * An expandable row: at least the large layout step tall, a hover fill, a chevron that turns
  * a quarter turn from pointing right to pointing down, and the expanded content on the page
- * ground under the row. From `md` the chevron leads the row, as in Carbon's table; on a phone it
+ * ground under the row. From `md` the chevron leads the row, as in a table's expander column; on a phone it
  * trails, where iOS draws a disclosure indicator. The turn is a transform, held still under
  * Reduce Motion.
  *

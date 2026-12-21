@@ -16,10 +16,10 @@ export type InputMode =
 /** The label on a phone keyboard's enter key (the HTML `enterkeyhint` attribute). */
 export type EnterKeyHint = 'enter' | 'done' | 'go' | 'next' | 'previous' | 'search' | 'send';
 
-// Carbon's filled field (theme.css --cmn-field-*): a tinted fill, a 1px bottom border only, a 2px
-// inset outline on focus, and in error a 2px inset outline in the error colour that focus replaces.
-// A disabled field keeps its fill and greys text and border (no dimming); a read-only one drops the
-// fill, so it reads as text rather than as an input.
+// An outlined field (theme.css --cmn-field-bg): a 2px inset outline on focus, and in error a 2px
+// inset outline in the error colour that focus replaces. A disabled field keeps its fill and greys
+// text and border (no dimming); a read-only one drops the fill, so it reads as text rather than as
+// an input.
 const BASE_CLASSES =
   'block w-full rounded-cmn-role-field border-solid border border-cmn-field-border font-base bg-cmn-field text-text-primary ' +
   'placeholder:text-text-placeholder [&:read-write]:hover:bg-surface-hover ' +
@@ -31,8 +31,7 @@ const BASE_CLASSES =
 
 // Below md every size keeps 16px text (iOS zooms the page into a focused field set smaller) and
 // presses as at least --size-touch tall. md is the control height (`--cmn-control-h`) that a button
-// beside it shares: Carbon's 48px at every width. sm and lg are Carbon's 32 and 64px, with the
-// field's 16px side padding.
+// beside it shares. sm and lg are the layout sizes, with the field's side padding.
 const SIZE_CLASSES: Record<InputSize, string> = {
   sm: 'h-cmn-size-sm px-cmn-4 text-cmn-md md:text-cmn-sm',
   md: 'h-cmn-control-h px-cmn-4 text-cmn-md',

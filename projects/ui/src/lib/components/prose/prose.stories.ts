@@ -18,7 +18,7 @@ const DISCLAIMER =
   'and shows the order for you to place at your broker yourself. Nothing here is financial ' +
   'advice, and every proposal is a reading of your own data.';
 
-/** A long paragraph in a wide column wraps at 56ch, under the line-length aim of 80. */
+/** A long paragraph in a wide column wraps at 54ch, under the line-length aim of 80. */
 export const Default: Story = {
   render: () => ({
     template: `<div class="max-w-[640px]"><cmn-prose>${DISCLAIMER}</cmn-prose></div>`,

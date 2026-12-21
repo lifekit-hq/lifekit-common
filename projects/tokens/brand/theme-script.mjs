@@ -16,6 +16,8 @@
  * one). An id the app does not offer (a stale choice) shows the Warm values for the first paint (no rule matches it), then
  * `PresetService` ignores it and removes the attribute, which is Warm.
  *
+ * A stored `linear`, Calm's name before 7.0, is read as `calm`, as `PresetService` reads it.
+ *
  * A user's own colour (`cmn-theme-seed`, written by `ThemeService.setSeed` or the engine's
  * `storeSeed`) carries its palette already derived for each theme and contrast level, so the
  * script only picks the variant and sets it inline on `<html>` (CSSOM, so no `style-src` change).
@@ -50,6 +52,7 @@ export const THEME_SCRIPT = `// Apply the stored/OS theme, the stored design pre
   root.setAttribute('data-theme', theme);
   try {
     var preset = localStorage.getItem('${PRESET_STORAGE_KEY}');
+    if (preset === 'linear') preset = 'calm';
     if (preset === 'warm') root.removeAttribute('data-preset');
     else if (preset && /^[a-z][a-z0-9-]*$/.test(preset)) root.setAttribute('data-preset', preset);
   } catch (e) {}

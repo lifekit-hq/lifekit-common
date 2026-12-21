@@ -110,7 +110,7 @@ export class LkSegmented extends LitElement {
       display: none;
     }
 
-    /* Carbon's content switcher: equal columns as wide as the widest label (at least 44px) in one
+    /* A segmented control: equal columns as wide as the widest label (at least 44px) in one
        square box with a 1px deep-accent outline (grey when disabled); cells 40px tall from 768px up, 44px
        below; fills the container when that is wider, and scrolls inside it rather than squeeze a
        label. */

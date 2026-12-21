@@ -80,10 +80,6 @@ on:
 
 permissions: {}
 
-# @carbon/styles (a tokens devDependency) runs IBM's telemetry postinstall; keep it off in CI.
-env:
-  IBM_TELEMETRY_DISABLED: 'true'
-
 jobs:
   render:
     # A called workflow cannot be granted more than it declares, so `packages: read` is declared here for

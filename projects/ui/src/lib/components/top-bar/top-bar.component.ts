@@ -20,8 +20,8 @@ import {MenuComponent, type MenuHeader, type MenuItem} from '../menu/menu.compon
 export type TopBarLargeTitle = 'none' | 'visible' | 'collapsed';
 
 /**
- * 44pt below md, the height of an iOS navigation bar; from md Carbon's UI Shell header, 48px, whose
- * buttons are 48px squares that abut each other and the right edge.
+ * 44pt below md, the height of an iOS navigation bar; from md the large layout step,
+ * with square buttons that abut each other and the right edge.
  */
 const HEADER_BASE_CLASSES =
   'flex h-11 items-center border-b border-cmn-shell px-cmn-4 md:h-cmn-size-lg md:pr-0';
@@ -69,7 +69,7 @@ const KEY_HINT_CLASSES =
 /** The chevron's glyph sits on the content edge below md, as on iOS. */
 const BACK_BUTTON_CLASSES = `${CHROME_BUTTON_CLASSES} -ml-cmn-2 md:ml-0`;
 const INLINE_TITLE_CLASSES =
-  'min-w-0 truncate font-headline text-cmn-md font-semibold text-text-primary';
+  'min-w-0 truncate font-sans text-cmn-md font-semibold text-text-primary';
 /** The inline copy of a large title fades, never slides; Reduce Motion drops the fade. */
 const INLINE_LABEL_CLASSES = `${INLINE_TITLE_CLASSES} transition-opacity duration-cmn-short ease-cmn-standard motion-reduce:transition-none`;
 const HEADER_SOLID_CLASSES = 'bg-surface-side';

@@ -48,11 +48,11 @@ export function motionDurationMs(
 /** The curves the stylesheet publishes (`--cmn-ease-*`): the productive ones for the everyday. */
 export type CmnMotionEase = 'standard' | 'decelerate' | 'accelerate';
 
-/** the Warm curves, used only where the stylesheet is not loaded. */
+/** The stylesheet's curves, used only where it is not loaded. */
 const FALLBACK_EASE: Record<CmnMotionEase, string> = {
-  standard: 'cubic-bezier(0.2, 0, 0.38, 0.9)',
-  decelerate: 'cubic-bezier(0, 0, 0.38, 0.9)',
-  accelerate: 'cubic-bezier(0.2, 0, 1, 0.9)',
+  standard: 'cubic-bezier(0.2, 0, 0, 1)',
+  decelerate: 'cubic-bezier(0.05, 0.7, 0.1, 1)',
+  accelerate: 'cubic-bezier(0.3, 0, 0.8, 0.15)',
 };
 
 /** How far a small element travels while it fades (`--cmn-motion-distance-*`). */

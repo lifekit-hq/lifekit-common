@@ -174,7 +174,7 @@ framework behaviour, so the layered substrate rule in `docs/STRATEGY.md` makes i
 One-row segmented control for picking one value out of a short list, such as a chart period. A
 `role="radiogroup"` of `role="radio"` cells, not a tablist: choosing a cell changes a value the host
 reads, it does not swap a panel. Cells are equal width, as wide as the widest label and at least
-44px wide, 44px tall below 768px and 40px tall from there up (Carbon's content switcher, one square
+44px wide, 44px tall below 768px and 40px tall from there up (one square
 box with a deep-accent outline that turns grey when disabled), and never wrap. A cell is never narrower than its own label: when the labels need more
 room than the row has, the row scrolls sideways inside its own box (`max-width: 100%`, scrollbar
 hidden) with the chosen cell scrolled into view, so it never widens the page, and in development

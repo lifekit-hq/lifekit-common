@@ -18,7 +18,7 @@ const HOST_CLASSES =
   '[&:nth-last-child(1_of_:not([data-cmn-list-leaving]))]:border-b-0';
 
 /**
- * Carbon's contained-list item: at least the 48px layout step tall, hairline dividers, and a
+ * A contained-list item: at least the large layout step tall, hairline dividers, and a
  * hover or press fill only when the row is pressable (`ACTION_ROW_CLASSES`): a row that only
  * shows data does not answer the pointer.
  */

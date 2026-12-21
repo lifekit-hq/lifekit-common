@@ -67,11 +67,13 @@
   --cmn-group-gap: 12px;
   --cmn-control-h: 44px;
 
-  /* Field — a full 1px outline on the card tone, a 2px ring on focus. A control takes its fill from
+  /* Field — a full 1px outline on the card tone. A control takes its fill from
      `bg-cmn-field`; the rest of a field (padding, label, helper text, error) is the component's own. */
   --cmn-field-bg: var(--color-surface-card);
-  --cmn-field-border-bottom: 1px solid var(--color-border-strong);
-  --cmn-field-focus: 2px solid var(--color-border-focus);
+
+  /* The colour the picker offers as the app's own; an app's seed stylesheet, imported after this file,
+     replaces it. Equal to the accent-default an unseeded app paints. */
+  --app-seed: #a64c2b;
 
   /* PRESET HOOKS. The anatomy a token value cannot change by itself (card edge, nav selection, tab style,
      toggle geometry, secondary button). Every default below is the Warm value; Calm overrides them
@@ -99,7 +101,7 @@
   --cmn-nav-gap: 2px;
   --cmn-nav-item-h: 36px;
   --cmn-nav-item-radius: var(--radius-md);
-  --cmn-nav-active-bg: var(--color-accent-subtle);
+  --cmn-nav-active-bg: var(--color-surface-raised);
 
   /* Button: label weight, the secondary kind's colours, and a resting shadow. */
   --cmn-btn-weight: 500;
@@ -419,6 +421,35 @@
   }
 }
 
+/* ─── Increased contrast — the look's text, borders and status one level up ───── */
+@media (prefers-contrast: more) {
+  :root,
+  [data-theme='light'] {
+    --color-text-primary: #141413;
+    --color-text-secondary: #504f4b;
+    --color-text-disabled: #504f49;
+    --color-text-placeholder: #504f49;
+    --color-border-default: #acaaa1;
+    --color-border-strong: #6d6b63;
+    --color-status-info: #11439a;
+    --color-status-success: #005430;
+    --color-status-warning: #6d3c00;
+    --color-status-error: #910019;
+  }
+  [data-theme='dark'] {
+    --color-text-primary: #faf9f5;
+    --color-text-secondary: #ceccc1;
+    --color-text-disabled: #cfccc1;
+    --color-text-placeholder: #cfccc1;
+    --color-border-default: #686762;
+    --color-border-strong: #a7a49b;
+    --color-status-info: #dbe9ff;
+    --color-status-success: #89fdc1;
+    --color-status-warning: #ffe4c2;
+    --color-status-error: #ffe0e0;
+  }
+}
+
 /* ─── Document base — canvas follows the active theme ────────────────────── */
 html {
   background-color: var(--color-surface-bg);
@@ -513,7 +544,7 @@ html {
 /* ─── Toast (cmn-toast-stack) ───────────────────────────────────────────── */
 
 /* A toast rises into the stack and leaves the way it came, fading as it moves a short distance
-   (M3 snackbar; Carbon's notifications are static). In is a surface entering (medium, decelerate),
+   (M3 snackbar; inline notifications are static). In is a surface entering (medium, decelerate),
    out is faster (short, accelerate). Scoped to the stack so a toast drawn alone (a story, a
    host's own layout) stays still. Opacity and transform only; Reduce Motion (above) drops both. */
 @keyframes cmn-toast-in {
@@ -620,7 +651,7 @@ cmn-toast-stack > cmn-toast.cmn-toast--leaving {
   transition: opacity var(--cmn-duration-medium) var(--cmn-ease-decelerate);
 }
 
-/* Centred dialog (md and up): fades in while settling down by Carbon's modal offset, and fades out
+/* Centred dialog (md and up): fades in while settling down by the medium motion distance, and fades out
    faster than it arrived. Opacity and transform only. Reduce Motion (above) shortens both to
    nothing, and the container closes at once. */
 @keyframes cmn-dialog-in {
@@ -689,7 +720,7 @@ cmn-dialog-container.cmn-dialog--closing {
   transition: transform var(--cmn-duration-short) var(--cmn-ease-expressive-accelerate);
 }
 
-/* Sheet: square (--cmn-radius-surface), full width, never taller than the screen minus the status bar and a strip of
+/* Sheet: the surface radius (--cmn-radius-surface), full width, never taller than the screen minus the status bar and a strip of
    the page behind it (the HIG sheet); the keyboard shortens it instead of covering its fields. */
 cmn-dialog-container[data-presentation='sheet'] .cmn-dialog-shell {
   border-top-left-radius: var(--cmn-radius-surface);

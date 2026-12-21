@@ -37,7 +37,7 @@ The source of truth for lifekit's look: `@lifekit-hq/tokens` is the theming cont
 
 ## Brand Commitments
 
-- The name "lifekit". App names are "Finance Sentry" and "lifekit dashboard". The brand mark is a two-letter monogram on a rounded tile whose colours are read from the tokens. Page titles take the form `{Page} · {App}`. [inferred: docs/BROWSER-CHROME.md]
+- The name "lifekit". App names are "Finance Sentry" and "lifekit dashboard". The brand mark is a two-letter monogram on a rounded tile in the lifekit petrol, or the app's own seed, which a change of look never recolours. Page titles take the form `{Page} · {App}`. [inferred: docs/BROWSER-CHROME.md]
 - The look is Warm (a paper-toned ground, Source Serif 4 for display and big figures, Instrument Sans for the rest), with Calm as the second look; each app keeps its own accent and its own brand mark. Chosen by the owner from rendered options in 7.0; it replaces IBM Carbon as the base and answers the 2026-10-05 direction that the previous typeface was the problem. [owner choice, relayed by firstmate brief]
 
 ## Evidence on Hand

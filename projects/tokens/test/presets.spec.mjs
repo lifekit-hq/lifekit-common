@@ -1,8 +1,7 @@
 /**
  * Design presets (presets/<id>.css, selected by `data-preset` on <html>): the rules every preset
  * file must meet, checked by test/presets-check.mjs. Warm is the unscoped base in theme.css, so
- * it has no file, and Lifekit is what an app gets with no attribute, so its file scopes to the default
- * selector; the shipped files are checked as they land, and the rules themselves are proved here
+ * it has no file; the shipped files are checked as they land, and the rules themselves are proved here
  * against small fixtures, so a rule that stops firing fails this spec.
  */
 import assert from 'node:assert/strict';
@@ -37,7 +36,7 @@ const FIXTURE_THEME = `
   --cmn-size-lg: 48px;
   --cmn-control-h: var(--cmn-size-lg);
   --cmn-page-gutter: 16px;
-  --cmn-field-border-bottom: 1px solid var(--color-border-strong);
+  --cmn-field-border-color: var(--color-border-strong);
   --cmn-field-border-width: 0 0 1px 0;
   --cmn-btn-bg: var(--color-text-primary);
   --cmn-btn-fg: var(--color-text-inverse);
@@ -71,7 +70,7 @@ const GOOD = `
   --radius-md: 12px;
   --cmn-control-h: 40px;
   --cmn-page-gutter: 20px;
-  --cmn-field-border-bottom: 1px solid var(--color-border-strong);
+  --cmn-field-border-color: var(--color-border-strong);
   --shadow-md: 0 2px 6px rgba(0, 0, 0, 0.12);
 }
 :root[data-preset='soft'][data-theme='dark'] { --shadow-md: 0 2px 6px rgba(0, 0, 0, 0.5); }
@@ -157,26 +156,23 @@ describe('preset rules', () => {
 
   it('reject a field border under 3:1 on a surface, in either theme', () => {
     const problems = check(
-      `:root[data-preset='soft'] { --cmn-field-border-bottom: 1px solid var(--color-border-default); }`
+      `:root[data-preset='soft'] { --cmn-field-border-color: var(--color-border-default); }`
     );
     assert.match(
       problems.join('\n'),
-      /--cmn-field-border-bottom is 1\.\d\d:1 on --color-surface-card in the light theme/
+      /--cmn-field-border-color is 1\.\d\d:1 on --color-surface-card in the light theme/
     );
     assert.match(problems.join('\n'), /in the dark theme; a field border needs 3:1/);
   });
 
   it('read a border colour through var() chains and skip borders that carry no colour', () => {
     assert.deepEqual(check(`:root[data-preset='soft'] { --cmn-field-border-width: 1px; }`), []);
-    assert.deepEqual(
-      check(`:root[data-preset='soft'] { --cmn-field-border-bottom: 2px solid #808080; }`),
-      []
-    );
+    assert.deepEqual(check(`:root[data-preset='soft'] { --cmn-field-border-color: #808080; }`), []);
   });
 
   it('reject a field border colour it cannot read, rather than skip it', () => {
     const problems = check(
-      `:root[data-preset='soft'] { --cmn-field-border-bottom: 1px solid color-mix(in srgb, red, blue); }`
+      `:root[data-preset='soft'] { --cmn-field-border-color: color-mix(in srgb, red, blue); }`
     );
     assert.match(problems.join('\n'), /no #hex colour the test can read/);
   });
@@ -204,7 +200,7 @@ describe('preset rules', () => {
         --radius-md: 12px;
         --cmn-page-gutter: 20px;
         --cmn-title-gap: 20px;
-        --cmn-field-border-bottom: 1px solid var(--color-border-strong);
+        --cmn-field-border-color: var(--color-border-strong);
         --shadow-md: 0 2px 6px rgba(0, 0, 0, 0.12);
       }
       :root[data-preset='soft'][data-theme='dark'] { --shadow-md: 0 2px 6px rgba(0, 0, 0, 0.5); }

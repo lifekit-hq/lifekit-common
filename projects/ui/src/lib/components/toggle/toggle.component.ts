@@ -71,9 +71,8 @@ export class ToggleComponent implements ControlValueAccessor {
   public readonly isDisabled = computed(() => this.disabled() || this.formDisabled());
 
   public readonly trackClass = computed(() => {
-    // Carbon's 48 x 24 track, 24px drawn, at least --size-touch pressed on a phone. Off is the
-    // strong-border grey and on is the success hue (Carbon's support-success); a disabled switch
-    // greys out instead of dimming.
+    // The track's size and on colour are the --cmn-toggle-* hooks; at least --size-touch pressed on
+    // a phone. Off is the strong-border grey; a disabled switch greys out instead of dimming.
     const base =
       'relative inline-flex h-cmn-toggle-h w-cmn-toggle-w shrink-0 items-center rounded-full ' +
       'transition-colors duration-cmn-short ease-cmn-standard focus:outline-none ' +

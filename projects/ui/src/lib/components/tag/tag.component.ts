@@ -1,11 +1,11 @@
 import {ChangeDetectionStrategy, Component, computed, input} from '@angular/core';
 
-/** The four status hues plus neutral; Carbon's blue, green, red, magenta (the warning slot) and gray tags. */
+/** The four status hues plus neutral; each a status-tinted tag. */
 export type TagVariant = 'success' | 'error' | 'warning' | 'info' | 'neutral';
-/** Carbon's tag sizes: 24px (default) and 32px tall. */
+/** Tag sizes: 24px (default) and 32px tall. */
 export type TagSize = 'md' | 'lg';
 
-// Carbon's read-only tag: a tinted fill with text in the hue, both from the status roles so a seed
+// A read-only tag: a tinted fill with text in the hue, both from the status roles so a seed
 // re-tints it and light/dark follow. Colour is never the only signal; the label says the status.
 const VARIANT_CLASSES: Record<TagVariant, string> = {
   success: 'bg-status-success-subtle text-status-success',
@@ -15,7 +15,7 @@ const VARIANT_CLASSES: Record<TagVariant, string> = {
   neutral: 'bg-surface-raised text-text-secondary',
 };
 
-// Label-01 (12px, regular) in a pill, as Carbon draws its tag (the one rounded Carbon shape).
+// 12px regular in a pill.
 const BASE_CLASSES =
   'inline-flex items-center rounded-cmn-full px-cmn-2 text-cmn-xs font-label font-normal';
 
