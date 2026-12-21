@@ -67,7 +67,7 @@ A per-user preference stored on the app's own server behind `GET`/`PATCH /api/me
 Admin-only configuration that affects everyone in an app or instance (backstage Agency, devclaw Dispatch, finance-sentry People), saved per section.
 
 **Seed**:
-The accent colour (`#rrggbb`) an app derives its palette from; each app has its own default in `APP_SEEDS`, stored alongside an intensity (0-1), never the derived CSS.
+The accent colour (`#rrggbb`) an app derives its palette from; each app has its own default in `APP_SEEDS`; the seed is stored, never the derived CSS.
 
 **Instrument**:
 The library's creative north star and visual direction: Warm, a paper-toned ground, Source Serif 4 for display and big figures, Instrument Sans for the rest, and each app's own accent (`DESIGN.md`).

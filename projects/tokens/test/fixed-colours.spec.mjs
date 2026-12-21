@@ -17,7 +17,6 @@ import {
   FIXED_COLOUR_NAMES,
   hexToOklch,
   hueDistance,
-  INTENSITY_STOPS,
   LOOK_SURFACES,
   mix,
   NEAR_HUE_DEGREES,
@@ -107,7 +106,6 @@ const SEEDS = [
   '#ffff00',
   '#808080',
 ];
-const INTENSITIES = [0, ...Object.values(INTENSITY_STOPS), 1];
 
 /** The surfaces the fixed colours are guaranteed on (bg, card, raised), by theme: both looks'. */
 const SURFACES = {light: [...LOOK_SURFACES.light], dark: [...LOOK_SURFACES.dark]};
@@ -195,23 +193,15 @@ describe('fixed colours: independent of the seed', () => {
     }
   });
 
-  it('resolves to an identical value under every seed, intensity, theme and contrast level', () => {
+  it('resolves to an identical value under every seed, theme and contrast level', () => {
     for (const mode of MODES) {
       const baseline = resolved(mode, {});
       const seen = new Set();
       for (const seed of SEEDS) {
-        for (const intensity of INTENSITIES) {
-          const variants = seedVariants({seed, intensity});
-          for (const variant of Object.keys(variants).filter(v => v.split('-')[0] === mode)) {
-            assert.deepEqual(
-              resolved(mode, variants[variant]),
-              baseline,
-              `${seed} ${intensity} ${variant}`
-            );
-            seen.add(
-              JSON.stringify(resolved(mode, toDeclarations(derive({seed, intensity, mode}).tokens)))
-            );
-          }
+        const variants = seedVariants({seed});
+        for (const variant of Object.keys(variants).filter(v => v.split('-')[0] === mode)) {
+          assert.deepEqual(resolved(mode, variants[variant]), baseline, `${seed} ${variant}`);
+          seen.add(JSON.stringify(resolved(mode, toDeclarations(derive({seed, mode}).tokens))));
         }
       }
       assert.equal(seen.size, 1, `${mode}: every seed resolves the fixed tokens alike`);
@@ -403,15 +393,12 @@ describe('segmented control: the selected cell', () => {
 
     it(`reads against its track in ${mode} under every app seed and preset`, () => {
       for (const seed of SEGMENTED_SEEDS) {
-        for (const intensity of INTENSITIES) {
-          for (const contrast of ['standard', 'more']) {
-            const t = derive({seed, intensity, mode, contrast}).tokens;
-            const where = `${seed} ${intensity} ${mode} ${contrast}`;
-            assert.ok(
-              contrastRatio(t['accent-default'], t['accent-subtle']) >= TEXT_MIN,
-              `${where}: label on the thumb`
-            );
-          }
+        for (const contrast of ['standard', 'more']) {
+          const t = derive({seed, mode, contrast}).tokens;
+          assert.ok(
+            contrastRatio(t['accent-default'], t['accent-subtle']) >= TEXT_MIN,
+            `${seed} ${mode} ${contrast}: label on the thumb`
+          );
         }
       }
     });

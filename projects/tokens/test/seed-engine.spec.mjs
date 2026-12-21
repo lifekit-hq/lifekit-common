@@ -7,7 +7,6 @@ import {
   applySeedDeclarations,
   clearSeedDeclarations,
   clearStoredSeed,
-  DEFAULT_INTENSITY,
   derive,
   FIXED_COLOUR_NAMES,
   hexToOklch,
@@ -77,29 +76,13 @@ describe('derive', () => {
     assert.deepEqual(names({contrast: 'more'}), names({}));
   });
 
-  it('defaults to the quiet intensity and clamps out-of-range ones', () => {
-    const quiet = derive({seed: '#4f46e5'}).tokens;
-    assert.deepEqual(derive({seed: '#4f46e5', intensity: DEFAULT_INTENSITY}).tokens, quiet);
-    assert.deepEqual(
-      derive({seed: '#4f46e5', intensity: 7}).tokens,
-      derive({seed: '#4f46e5', intensity: 1}).tokens
-    );
-    assert.deepEqual(derive({seed: '#4f46e5', intensity: Number.NaN}).tokens, quiet);
-  });
-
-  it('tints the selected-row fill more as intensity rises', () => {
-    const chroma = intensity =>
-      hexToOklch(derive({seed: '#4f46e5', intensity}).tokens['accent-subtle']).C;
-    assert.ok(chroma(0) < chroma(1));
-  });
-
   it('keeps the fs seed on the petrol accent theme.css ships', () => {
     assert.equal(derive({seed: APP_SEEDS.fs.seed}).tokens['accent-default'], '#175a6d');
   });
 
   it('gives each app its own accent', () => {
     const accents = Object.values(APP_SEEDS).map(
-      ({seed, intensity}) => derive({seed, intensity}).tokens['accent-default']
+      ({seed}) => derive({seed}).tokens['accent-default']
     );
     assert.equal(new Set(accents).size, accents.length);
   });
@@ -139,14 +122,7 @@ describe('derive', () => {
 
 describe('seed runtime', () => {
   it('normalises a choice', () => {
-    assert.deepEqual(normalizeSeedChoice({seed: 'ABC', intensity: 2}), {
-      seed: '#aabbcc',
-      intensity: 1,
-    });
-    assert.deepEqual(normalizeSeedChoice({seed: '#abc'}), {
-      seed: '#aabbcc',
-      intensity: DEFAULT_INTENSITY,
-    });
+    assert.deepEqual(normalizeSeedChoice({seed: 'ABC'}), {seed: '#aabbcc'});
     assert.equal(normalizeSeedChoice({seed: 'nope'}), null);
     assert.equal(normalizeSeedChoice(null), null);
     assert.equal(normalizeHex(undefined), null);
@@ -159,23 +135,21 @@ describe('seed runtime', () => {
 
   it('stores a choice with every variant derived, and reads it back', () => {
     const storage = new MemoryStorage();
-    const css = storeSeed(storage, {seed: '#4F46E5', intensity: 0.45});
+    const css = storeSeed(storage, {seed: '#4F46E5'});
     assert.deepEqual(Object.keys(css), [...SEED_VARIANTS]);
     const stored = JSON.parse(storage.getItem(SEED_STORAGE_KEY));
     assert.equal(stored.v, SEED_CACHE_VERSION);
     assert.deepEqual(stored.css, css);
     assert.equal(
       css['dark-more']['--color-accent-default'],
-      derive({seed: '#4f46e5', intensity: 0.45, mode: 'dark', contrast: 'more'}).tokens[
-        'accent-default'
-      ]
+      derive({seed: '#4f46e5', mode: 'dark', contrast: 'more'}).tokens['accent-default']
     );
-    assert.deepEqual(readStoredSeed(storage), {seed: '#4f46e5', intensity: 0.45});
+    assert.deepEqual(readStoredSeed(storage), {seed: '#4f46e5'});
     clearStoredSeed(storage);
     assert.equal(readStoredSeed(storage), null);
   });
 
-  // Intent: a user's colour survives the 7.0 upgrade without its old neutrals.
+  // Intent: a user's colour survives the 7.0 upgrade without its old neutrals or intensity.
   it('reads the choice out of a version 1 cache, which also held neutrals', () => {
     const storage = new MemoryStorage();
     storage.setItem(
@@ -187,7 +161,7 @@ describe('seed runtime', () => {
         css: {light: {'--color-surface-bg': '#f3f4fb'}},
       })
     );
-    assert.deepEqual(readStoredSeed(storage), {seed: '#4f46e5', intensity: 0.45});
+    assert.deepEqual(readStoredSeed(storage), {seed: '#4f46e5'});
   });
 
   it('ignores a stored value it cannot use', () => {

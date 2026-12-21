@@ -33,11 +33,11 @@ rules below describe where it is going, not where it is.
 Every option belongs to exactly one tier. The tier fixes where it is stored, how it saves and where it
 shows in Settings, so "where does this option go?" has one answer.
 
-| Tier          | What belongs there                                                                                                                        | Storage                                                                                                         | Saves                                                           |
-| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
-| **Device**    | Last tab, dismissed hints, per-device push opt-in: anything that is true of this browser and not of the person                            | `localStorage`, through `devicePreference`. Keys are `cmn-*` (shell) or `lk.<app>.*` (app)                      | At once, on change                                              |
-| **Account**   | Appearance (theme mode, seed colour, intensity), name, base currency, locale, notification toggles, app-domain prefs that follow the user | The app's own server, per user, behind `GET` and `PATCH /api/me/preferences`, through `accountPreferencesStore` | Toggles and selects at once; text forms with a per-section Save |
-| **Workspace** | App or instance configuration that affects everyone: backstage Agency, devclaw Dispatch, finance-sentry People                            | The app's own server, admin-only, its own endpoints                                                             | Per-section Save                                                |
+| Tier          | What belongs there                                                                                                             | Storage                                                                                                         | Saves                                                           |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| **Device**    | Last tab, dismissed hints, per-device push opt-in: anything that is true of this browser and not of the person                 | `localStorage`, through `devicePreference`. Keys are `cmn-*` (shell) or `lk.<app>.*` (app)                      | At once, on change                                              |
+| **Account**   | Appearance (theme mode, seed colour), name, base currency, locale, notification toggles, app-domain prefs that follow the user | The app's own server, per user, behind `GET` and `PATCH /api/me/preferences`, through `accountPreferencesStore` | Toggles and selects at once; text forms with a per-section Save |
+| **Workspace** | App or instance configuration that affects everyone: backstage Agency, devclaw Dispatch, finance-sentry People                 | The app's own server, admin-only, its own endpoints                                                             | Per-section Save                                                |
 
 Rules that follow:
 
@@ -56,13 +56,12 @@ not across apps. Each app keeps its own seed default from `APP_SEEDS`.
 The server carries only the choices:
 
 ```json
-{"appearance": {"theme": "system", "seed": "#175a6d", "intensity": 0.5}}
+{"appearance": {"theme": "system", "seed": "#175a6d"}}
 ```
 
 - `theme` is `'system' | 'light' | 'dark'`. `system` is the default and follows the OS live.
-- `seed` and `intensity` are optional. Absent means the app's own default seed and the engine's
-  default intensity. Store the seed (`#rrggbb`) and intensity (0-1) and never the derived CSS: each
-  client re-derives the palette with the tokens engine.
+- `seed` is optional. Absent means the app's own default seed. Store the seed (`#rrggbb`) and
+  never the derived CSS: each client re-derives the palette with the tokens engine.
 
 Load order, so the page never flashes the wrong theme and the server still has the last word:
 
@@ -91,9 +90,9 @@ preferences endpoint omits that and keeps working on the cache alone; `cmn-appea
 device" instead of "Synced to your account".
 
 The page and the cache change at once on every input. A colour drag fires an input per step, so a
-change of colour alone is written to the account once it has been still for `SEED_SAVE_DELAY_MS`,
+change of colour is written to the account once it has been still for `SEED_SAVE_DELAY_MS`,
 or when the page is hidden or left, and the account mirror does not overwrite the cache while that
-write is waiting. Mode and intensity changes are written at once.
+write is waiting. Mode changes are written at once.
 
 ## 3. The shared code
 

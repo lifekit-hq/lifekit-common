@@ -1,7 +1,6 @@
 import {TestBed} from '@angular/core/testing';
 import {
   contrastRatio,
-  DEFAULT_INTENSITY,
   derive,
   LOOK_SURFACES,
   SEED_STORAGE_KEY,
@@ -311,22 +310,21 @@ describe('ThemeService', () => {
       }
     });
 
-    it('applies the whole derived palette inline at the quiet default intensity', () => {
+    it('applies the whole derived palette inline for the seed', () => {
       const {service} = build();
       service.setSeed(INDIGO);
-      const {tokens} = derive({seed: INDIGO, intensity: DEFAULT_INTENSITY, mode: 'light'});
+      const {tokens} = derive({seed: INDIGO, mode: 'light'});
       for (const [name, value] of Object.entries(tokens)) {
         expect(inline(name), name).toBe(value);
       }
-      expect(service.getSeed()).toEqual({seed: INDIGO, intensity: DEFAULT_INTENSITY});
+      expect(service.getSeed()).toEqual({seed: INDIGO});
     });
 
     it('persists the choice with every variant cached for the pre-paint script', () => {
       const {service, storage} = build();
-      service.setSeed('#4F46E5', 0.45);
+      service.setSeed('#4F46E5');
       const cached = JSON.parse(storage.getItem(SEED_STORAGE_KEY) ?? 'null');
       expect(cached.seed).toBe(INDIGO);
-      expect(cached.intensity).toBe(0.45);
       expect(Object.keys(cached.css)).toEqual(['light', 'dark', 'light-more', 'dark-more']);
     });
 
@@ -369,14 +367,14 @@ describe('ThemeService', () => {
 
     it('restores a stored seed on construction', () => {
       const first = build();
-      first.service.setSeed(INDIGO, 0.85);
+      first.service.setSeed(INDIGO);
       const {service} = build({
         [SEED_STORAGE_KEY]: first.storage.getItem(SEED_STORAGE_KEY) ?? '',
         'cmn-theme': 'dark',
       });
-      expect(service.getSeed()).toEqual({seed: INDIGO, intensity: 0.85});
+      expect(service.getSeed()).toEqual({seed: INDIGO});
       expect(inline('accent-default')).toBe(
-        derive({seed: INDIGO, intensity: 0.85, mode: 'dark'}).tokens['accent-default']
+        derive({seed: INDIGO, mode: 'dark'}).tokens['accent-default']
       );
     });
 
@@ -386,7 +384,7 @@ describe('ThemeService', () => {
       service.activeSeed$.subscribe(seed => seen.push(seed));
       service.setSeed(INDIGO);
       service.resetSeed();
-      expect(seen).toEqual([null, {seed: INDIGO, intensity: DEFAULT_INTENSITY}, null]);
+      expect(seen).toEqual([null, {seed: INDIGO}, null]);
     });
 
     it('clears every derived property and the stored choice on reset', () => {
@@ -407,11 +405,11 @@ describe('ThemeService', () => {
   });
 
   describe('accent (pre-engine API)', () => {
-    it('sets the seed, keeping the current intensity', () => {
+    it('sets the seed', () => {
       const {service} = build();
-      service.setSeed('#8e3b8a', 0.45);
+      service.setSeed('#8e3b8a');
       service.setAccent(INDIGO);
-      expect(service.getSeed()).toEqual({seed: INDIGO, intensity: 0.45});
+      expect(service.getSeed()).toEqual({seed: INDIGO});
       expect(service.getStoredAccent()).toBe(INDIGO);
     });
 
@@ -432,7 +430,7 @@ describe('ThemeService', () => {
 
     it('migrates an accent stored before the engine into a seed', () => {
       const {service, storage} = build({'cmn-accent': '#e11d48'});
-      expect(service.getSeed()).toEqual({seed: '#e11d48', intensity: DEFAULT_INTENSITY});
+      expect(service.getSeed()).toEqual({seed: '#e11d48'});
       expect(storage.getItem('cmn-accent')).toBeNull();
       expect(storage.getItem(SEED_STORAGE_KEY)).not.toBeNull();
       expect(inline('accent-default')).toBe(

@@ -133,7 +133,7 @@ describe('theme script design preset', () => {
   });
 
   it('is independent of the theme and of the seed colour', () => {
-    const seed = storedSeed({seed: '#4f46e5', intensity: 0.45});
+    const seed = storedSeed({seed: '#4f46e5'});
     const page = runPage({preset: 'calm', stored: 'dark', seed});
     assert.equal(page.preset, 'calm');
     assert.equal(page.theme, 'dark');
@@ -146,7 +146,7 @@ describe('theme script design preset', () => {
 });
 
 describe('theme script seed colour', () => {
-  const seed = storedSeed({seed: '#4f46e5', intensity: 0.45});
+  const seed = storedSeed({seed: '#4f46e5'});
   const variants = JSON.parse(seed).css;
 
   it('sets nothing inline when no seed is stored, so the app renders its own palette', () => {

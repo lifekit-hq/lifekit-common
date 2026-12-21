@@ -203,18 +203,18 @@ describe('accountPreferencesStore', () => {
   describe('patchAppearance', () => {
     it('merges over the current appearance and sends all of it', async () => {
       const store = await loaded({
-        appearance: {theme: 'light', seed: '#175a6d', intensity: 0.4},
+        appearance: {theme: 'light', seed: '#175a6d'},
         baseCurrency: 'USD',
       });
       const saved = store.patchAppearance({theme: 'dark'});
-      expect(store.appearance()).toEqual({theme: 'dark', seed: '#175a6d', intensity: 0.4});
+      expect(store.appearance()).toEqual({theme: 'dark', seed: '#175a6d'});
 
       const request = await nextRequest('PATCH');
       expect(request.request.body).toEqual({
-        appearance: {theme: 'dark', seed: '#175a6d', intensity: 0.4},
+        appearance: {theme: 'dark', seed: '#175a6d'},
       });
       request.flush({
-        appearance: {theme: 'dark', seed: '#175a6d', intensity: 0.4},
+        appearance: {theme: 'dark', seed: '#175a6d'},
         baseCurrency: 'USD',
       });
       await saved;

@@ -1,9 +1,12 @@
 import {Injectable, signal} from '@angular/core';
 import {type ComponentFixture, TestBed} from '@angular/core/testing';
 import {type AccountPreferences, type AppearancePreference} from '@lifekit-hq/core/preferences';
-import {afterEach, beforeEach, describe, expect, it} from 'vitest';
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 
-import {provideAppearanceSync} from '../../services/appearance/appearance.service';
+import {
+  provideAppearanceSync,
+  SEED_SAVE_DELAY_MS,
+} from '../../services/appearance/appearance.service';
 import {
   type DesignPresetOption,
   PresetService,
@@ -19,7 +22,6 @@ import {APP_SEED} from '../../tokens/app-seed';
 import {AppearanceSettingsComponent} from './appearance-settings.component';
 
 const TEAL = '#175a6d';
-const INTENSITY = 0.7;
 
 class MemoryStorage implements Storage {
   private readonly map = new Map<string, string>();
@@ -91,16 +93,11 @@ function radios(fixture: ComponentFixture<unknown>): HTMLButtonElement[] {
   );
 }
 
-function picker(
-  fixture: ComponentFixture<unknown>
-): HTMLElement & {seed: string; intensity: number} {
+function picker(fixture: ComponentFixture<unknown>): HTMLElement & {seed: string} {
   return el(fixture).querySelector('lk-theme-picker') as never;
 }
 
-function emitFromPicker(
-  fixture: ComponentFixture<unknown>,
-  detail: {seed: string | null; intensity: number}
-): void {
+function emitFromPicker(fixture: ComponentFixture<unknown>, detail: {seed: string | null}): void {
   picker(fixture).dispatchEvent(new CustomEvent('lk-theme-picker-change', {detail, bubbles: true}));
   fixture.detectChanges();
 }
@@ -193,30 +190,30 @@ describe('AppearanceSettingsComponent', () => {
     });
 
     it('applies a picked colour to the page and the account', () => {
-      emitFromPicker(fixture, {seed: TEAL, intensity: INTENSITY});
+      vi.useFakeTimers();
+      emitFromPicker(fixture, {seed: TEAL});
+      vi.advanceTimersByTime(SEED_SAVE_DELAY_MS);
+      vi.useRealTimers();
 
-      expect(theme.getSeed()).toEqual({seed: TEAL, intensity: INTENSITY});
-      expect(store.patched.at(-1)).toEqual({
-        appearance: {theme: 'system', seed: TEAL, intensity: INTENSITY},
-      });
+      expect(theme.getSeed()).toEqual({seed: TEAL});
+      expect(store.patched.at(-1)).toEqual({appearance: {theme: 'system', seed: TEAL}});
     });
 
     it('resets the colour when the picker goes back to the app colour', () => {
-      emitFromPicker(fixture, {seed: TEAL, intensity: INTENSITY});
-      emitFromPicker(fixture, {seed: null, intensity: INTENSITY});
+      emitFromPicker(fixture, {seed: TEAL});
+      emitFromPicker(fixture, {seed: null});
 
       expect(theme.getSeed()).toBeNull();
       expect(store.patched.at(-1)).toEqual({appearance: {theme: 'system'}});
     });
 
     it('shows the colour the account loaded', () => {
-      store.appearance.set({theme: 'dark', seed: TEAL, intensity: INTENSITY});
+      store.appearance.set({theme: 'dark', seed: TEAL});
       TestBed.tick();
       fixture.detectChanges();
 
       expect(radios(fixture)[2].getAttribute('aria-checked')).toBe('true');
       expect(picker(fixture).seed).toBe(TEAL);
-      expect(picker(fixture).intensity).toBe(INTENSITY);
     });
   });
 

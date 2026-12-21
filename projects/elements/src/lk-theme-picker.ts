@@ -1,59 +1,30 @@
-import {
-  DEFAULT_INTENSITY,
-  derive,
-  INTENSITY_STOPS,
-  normalizeHex,
-  PRESETS,
-} from '@lifekit-hq/tokens/engine';
+import {derive, normalizeHex, PRESETS} from '@lifekit-hq/tokens/engine';
 import {css, html, LitElement, nothing, type PropertyDeclarations, type TemplateResult} from 'lit';
 
 /** What `lk-theme-picker-change` carries: the chosen colour, or `null` for the app's own. */
 export interface LkThemeChoice {
   seed: string | null;
-  intensity: number;
 }
 
-/** A named stop on the intensity slider. */
-export type LkIntensityStop = 'quiet' | 'tinted' | 'immersive';
-
-const STOP_LABELS: Readonly<Record<LkIntensityStop, string>> = {
-  quiet: 'Quiet',
-  tinted: 'Tinted',
-  immersive: 'Immersive',
-};
 const CUSTOM = 'custom';
 const APP_DEFAULT = '';
-
-/** The named stop nearest to `intensity`. */
-export function nearestIntensityStop(intensity: number): LkIntensityStop {
-  const stops = Object.entries(INTENSITY_STOPS) as [LkIntensityStop, number][];
-  return stops.reduce((best, stop) =>
-    Math.abs(stop[1] - intensity) < Math.abs(best[1] - intensity) ? stop : best
-  )[0];
-}
-
-function clampIntensity(intensity: number): number {
-  return Number.isFinite(intensity) ? Math.min(1, Math.max(0, intensity)) : DEFAULT_INTENSITY;
-}
 
 let nextId = 0;
 
 /**
- * Colour picker for Settings > Appearance: the app's own colour, the preset colours, any custom
- * colour, and how far the colour tints the surfaces (quiet, tinted, immersive). The palette is
- * derived from the one colour by the `@lifekit-hq/tokens` engine, so every choice keeps text and
- * controls readable; a colour close to a status colour gets a note saying so.
+ * Colour picker for Settings > Appearance: the app's own colour, the preset colours and any custom
+ * colour. The palette is derived from the one colour by the `@lifekit-hq/tokens` engine, so every
+ * choice keeps text and controls readable; a colour close to a status colour gets a note saying so.
  *
- * The element is controlled: it shows `seed` and `intensity` and emits `lk-theme-picker-change` with
- * `{seed, intensity}` (`seed: null` for the app's own colour). In an Angular app, use
+ * The element is controlled: it shows `seed` and emits `lk-theme-picker-change` with `{seed}`
+ * (`seed: null` for the app's own colour). In an Angular app, use
  * `cmn-appearance-settings`, which hands that to `AppearanceService.setSeed` / `resetSeed`.
  *
  * @example
- * <lk-theme-picker app-seed="#175a6d" seed="#4f46e5" intensity="0.12"></lk-theme-picker>
+ * <lk-theme-picker app-seed="#175a6d" seed="#4f46e5"></lk-theme-picker>
  */
 export class LkThemePicker extends LitElement {
   private readonly groupName = `lk-theme-picker-${nextId++}`;
-  private readonly ticksId = `${this.groupName}-ticks`;
 
   declare private customSeed: string;
   declare private nearStatusNote: string;
@@ -110,7 +81,6 @@ export class LkThemePicker extends LitElement {
 
     .swatch:has(input:focus-visible),
     button:focus-visible,
-    input[type='range']:focus-visible,
     input[type='color']:focus-visible {
       outline: 2px solid var(--color-border-focus, #c15f3b);
       outline-offset: 2px;
@@ -154,22 +124,6 @@ export class LkThemePicker extends LitElement {
       border-radius: 50%;
     }
 
-    .intensity {
-      margin-top: var(--space-4, 1rem);
-    }
-
-    .intensity input[type='range'] {
-      width: 100%;
-      accent-color: var(--color-accent-default, #a64c2b);
-    }
-
-    .stops {
-      display: flex;
-      justify-content: space-between;
-      gap: var(--space-2, 0.5rem);
-    }
-
-    .stops button,
     button.reset {
       padding: var(--space-1, 0.25rem) var(--space-2, 0.5rem);
       border: 1px solid transparent;
@@ -178,12 +132,6 @@ export class LkThemePicker extends LitElement {
       color: var(--color-text-secondary, #5e5d59);
       font: inherit;
       cursor: pointer;
-    }
-
-    .stops button[aria-pressed='true'] {
-      border-color: var(--color-border-default, #e8e6dc);
-      color: var(--color-text-primary, #141413);
-      font-weight: 600;
     }
 
     .note {
@@ -197,13 +145,11 @@ export class LkThemePicker extends LitElement {
       color: var(--color-text-primary, #141413);
     }
 
-    button.reset:hover,
-    .stops button:hover {
+    button.reset:hover {
       background: var(--color-surface-raised, #f0eee6);
     }
 
-    button:disabled,
-    input:disabled {
+    button:disabled {
       cursor: not-allowed;
       opacity: 0.6;
     }
@@ -212,7 +158,6 @@ export class LkThemePicker extends LitElement {
   public static override properties: PropertyDeclarations = {
     appSeed: {type: String, attribute: 'app-seed', reflect: true},
     seed: {type: String, reflect: true},
-    intensity: {type: Number, reflect: true},
     customSeed: {state: true},
     nearStatusNote: {state: true},
   };
@@ -221,13 +166,10 @@ export class LkThemePicker extends LitElement {
   declare public appSeed: string;
   /** The chosen colour (`#rrggbb`); empty for the app's own. */
   declare public seed: string;
-  /** How far the colour tints the surfaces, 0-1. */
-  declare public intensity: number;
   constructor() {
     super();
     this.appSeed = '';
     this.seed = '';
-    this.intensity = DEFAULT_INTENSITY;
     this.customSeed = '';
     this.nearStatusNote = '';
   }
@@ -277,33 +219,13 @@ export class LkThemePicker extends LitElement {
     }
   };
 
-  private readonly onIntensity = (event: Event): void => {
-    this.setIntensity(Number((event.target as HTMLInputElement).value));
-  };
-
-  private readonly onStop = (event: Event): void => {
-    const stop = (event.currentTarget as HTMLElement).dataset['stop'] as LkIntensityStop;
-    this.setIntensity(INTENSITY_STOPS[stop]);
-  };
-
   private readonly onReset = (): void => {
-    this.intensity = DEFAULT_INTENSITY;
     this.choose(null);
   };
 
-  /** Moving the slider on the app's own colour pins that colour at the new intensity. */
-  private setIntensity(intensity: number): void {
-    this.intensity = intensity;
-    this.choose(normalizeHex(this.seed) ?? normalizeHex(this.appSeed));
-  }
-
   private choose(seed: string | null): void {
-    const choice: LkThemeChoice = {
-      seed: normalizeHex(seed),
-      intensity: clampIntensity(this.intensity),
-    };
+    const choice: LkThemeChoice = {seed: normalizeHex(seed)};
     this.seed = choice.seed ?? '';
-    this.intensity = choice.intensity;
     this.dispatchEvent(
       new CustomEvent<LkThemeChoice>('lk-theme-picker-change', {
         detail: choice,
@@ -331,8 +253,6 @@ export class LkThemePicker extends LitElement {
 
   protected override render(): TemplateResult {
     const appSeed = normalizeHex(this.appSeed);
-    const canTint = Boolean(normalizeHex(this.seed) ?? appSeed);
-    const stop = nearestIntensityStop(this.intensity);
     return html`
       <fieldset>
         <legend>Colour</legend>
@@ -357,40 +277,6 @@ export class LkThemePicker extends LitElement {
           </label>
         </div>
       </fieldset>
-
-      <div class="intensity">
-        <label class="label" for=${`${this.groupName}-intensity`}>Intensity</label>
-        <input
-          id=${`${this.groupName}-intensity`}
-          type="range"
-          min="0"
-          max="1"
-          step="0.01"
-          list=${this.ticksId}
-          .value=${String(this.intensity)}
-          aria-valuetext=${STOP_LABELS[stop]}
-          ?disabled=${!canTint}
-          @change=${this.onIntensity}
-        />
-        <datalist id=${this.ticksId}>
-          ${Object.values(INTENSITY_STOPS).map(value => html`<option value=${value}></option>`)}
-        </datalist>
-        <div class="stops">
-          ${(Object.keys(STOP_LABELS) as LkIntensityStop[]).map(
-            name => html`
-              <button
-                type="button"
-                data-stop=${name}
-                aria-pressed=${stop === name ? 'true' : 'false'}
-                ?disabled=${!canTint}
-                @click=${this.onStop}
-              >
-                ${STOP_LABELS[name]}
-              </button>
-            `
-          )}
-        </div>
-      </div>
 
       ${
         this.nearStatusNote

@@ -73,23 +73,20 @@ as a good or a bad outcome. `@lifekit-hq/charts-core` defaults to that order (`C
 (`test/fixed-colours.spec.mjs` holds the contrast of each). What each one means, and when a screen
 uses it, is the app's pattern page, which for these is finance-sentry's.
 
-### Seeds and intensity
+### Seeds
 
-| App            | Seed             | Default intensity |
-| -------------- | ---------------- | ----------------- |
-| finance-sentry | Petrol `#175a6d` | Quiet (0.12)      |
-| lifekit        | Indigo `#4f46e5` | Quiet (0.12)      |
-| devclaw        | Plum `#8e3b8a`   | Quiet (0.12)      |
-| backstage      | Wine `#8a2a5c`   | Quiet (0.12)      |
-| basket         | Violet `#7c3aed` | Quiet (0.12)      |
-
-Intensity is how strongly the seed colours the accent's soft roles (`accent-subtle` and the ends of
-the accent ramp): Quiet 0.12 (the default), Tinted 0.45, Immersive 0.85. It does not tint surfaces.
+| App            | Seed             |
+| -------------- | ---------------- |
+| finance-sentry | Petrol `#175a6d` |
+| lifekit        | Indigo `#4f46e5` |
+| devclaw        | Plum `#8e3b8a`   |
+| backstage      | Wine `#8a2a5c`   |
+| basket         | Violet `#7c3aed` |
 
 - `theme.css` ships finance-sentry's palette as the default. Each app imports its own generated
   stylesheet after it: `@import '@lifekit-hq/tokens/seeds/<app>.css';` (`fs`, `lk`, `dc`, `bs`, `bk`). With
   no seed stylesheet an app renders as finance-sentry does.
-- A user can pick another colour and intensity, in Settings > Appearance with
+- A user can pick another colour, in Settings > Appearance with
   `<lk-theme-picker>`. In an Angular app `cmn-appearance-settings` sends the picker's
   `lk-theme-picker-change` to `AppearanceService.setSeed()` (or `resetSeed()` for the app's own
   colour), which calls `ThemeService.setSeed()` and, where the app syncs appearance, writes the

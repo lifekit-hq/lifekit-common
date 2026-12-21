@@ -4,7 +4,6 @@ import {
   applySeedDeclarations,
   clearSeedDeclarations,
   clearStoredSeed,
-  DEFAULT_INTENSITY,
   normalizeSeedChoice,
   readStoredSeed,
   type SeedDeclarations,
@@ -19,10 +18,9 @@ export type Theme = 'light' | 'dark';
 /** What the user chose: an explicit theme, or `system` to follow the OS live. */
 export type ThemePreference = Theme | 'system';
 
-/** A user's own colour: the seed the palette derives from, and how strong its accent tint is (0-1). */
+/** A user's own colour: the seed the palette derives from. */
 export interface ThemeSeed {
   seed: string;
-  intensity: number;
 }
 
 const THEME_STORAGE_KEY = 'cmn-theme';
@@ -221,14 +219,14 @@ export class ThemeService {
   // ── Seed colour ───────────────────────────────────────────────────────────
 
   /**
-   * Re-derives the accent and chart roles from `seed` (any `#rgb` / `#rrggbb`) at `intensity` (0 quiet,
-   * 1 immersive) and applies it for the active theme and contrast level. Every derived pair
-   * meets its WCAG floor, so any colour is safe. Persisted on this device only.
+   * Re-derives the accent and chart roles from `seed` (any `#rgb` / `#rrggbb`) and applies it for
+   * the active theme and contrast level. Every derived pair meets its WCAG floor, so any colour is
+   * safe. Persisted on this device only.
    *
    * @throws TypeError when `seed` is not a hex colour.
    */
-  public setSeed(seed: string, intensity: number = DEFAULT_INTENSITY): void {
-    const choice = normalizeSeedChoice({seed, intensity});
+  public setSeed(seed: string): void {
+    const choice = normalizeSeedChoice({seed});
     if (!choice) {
       throw new TypeError(`ThemeService.setSeed: not a hex colour: ${seed}`);
     }
@@ -262,9 +260,7 @@ export class ThemeService {
    */
   private restoreSeed(): void {
     const legacy = this.readStorage(LEGACY_ACCENT_STORAGE_KEY);
-    const choice =
-      readStoredSeed(this.storage) ??
-      normalizeSeedChoice({seed: legacy ?? undefined, intensity: DEFAULT_INTENSITY});
+    const choice = readStoredSeed(this.storage) ?? normalizeSeedChoice({seed: legacy ?? undefined});
     if (legacy !== null) {
       this.removeStorage(LEGACY_ACCENT_STORAGE_KEY);
     }
@@ -277,14 +273,14 @@ export class ThemeService {
   // ── Accent (pre-engine API) ───────────────────────────────────────────────
 
   /**
-   * Sets the user's colour from one hex, keeping the current intensity. Since the seed engine
-   * this is `setSeed`: every accent and chart role follows the colour, not just an
-   * `--cmn-accent-*` ramp, and contrast is solved per role rather than forcing every stop to 4.5:1.
+   * Sets the user's colour from one hex. Since the seed engine this is `setSeed`: every accent and
+   * chart role follows the colour, not just an `--cmn-accent-*` ramp, and contrast is solved per
+   * role rather than forcing every stop to 4.5:1.
    *
    * @deprecated Use `setSeed`.
    */
   public setAccent(hex: string): void {
-    this.setSeed(hex, this.seedSubject$.value?.intensity ?? DEFAULT_INTENSITY);
+    this.setSeed(hex);
   }
 
   /** @deprecated Use `resetSeed`. */

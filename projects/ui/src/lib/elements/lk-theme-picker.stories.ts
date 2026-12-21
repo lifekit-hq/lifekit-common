@@ -15,23 +15,15 @@ if (!customElements.get('lk-theme-picker')) {
 }
 
 import {CUSTOM_ELEMENTS_SCHEMA} from '@angular/core';
-import {
-  APP_SEEDS,
-  DEFAULT_INTENSITY,
-  INTENSITY_STOPS,
-  PRESETS,
-  seedVariant,
-  seedVariants,
-} from '@lifekit-hq/tokens/engine';
+import {APP_SEEDS, PRESETS, seedVariant, seedVariants} from '@lifekit-hq/tokens/engine';
 import {type Meta, moduleMetadata, type StoryObj} from '@storybook/angular';
 
 interface StoryArgs {
   appSeed: string;
   seed: string;
-  intensity: number;
 }
 
-function previewStyle(choice: {seed: string; intensity: number}): Record<string, string> {
+function previewStyle(choice: {seed: string}): Record<string, string> {
   if (!choice.seed) {
     return {};
   }
@@ -44,19 +36,17 @@ const meta: Meta<StoryArgs> = {
   tags: ['autodocs'],
   decorators: [moduleMetadata({schemas: [CUSTOM_ELEMENTS_SCHEMA]})],
   argTypes: {
-    intensity: {control: {type: 'range', min: 0, max: 1, step: 0.01}},
     seed: {control: 'color'},
     appSeed: {control: 'color'},
   },
   render: args => ({
     props: {
       ...args,
-      preview: previewStyle({seed: args.seed || args.appSeed, intensity: args.intensity}),
+      preview: previewStyle({seed: args.seed || args.appSeed}),
       onChange(event: Event): void {
-        const {seed, intensity} = (event as CustomEvent<LkThemeChoice>).detail;
+        const {seed} = (event as CustomEvent<LkThemeChoice>).detail;
         this['seed'] = seed ?? '';
-        this['intensity'] = intensity;
-        this['preview'] = previewStyle({seed: seed ?? this['appSeed'], intensity});
+        this['preview'] = previewStyle({seed: seed ?? this['appSeed']});
       },
     },
     template: `
@@ -68,7 +58,6 @@ const meta: Meta<StoryArgs> = {
         <lk-theme-picker
           [attr.app-seed]="appSeed || null"
           [seed]="seed"
-          [intensity]="intensity"
           (lk-theme-picker-change)="onChange($event)"
         ></lk-theme-picker>
         <div
@@ -94,19 +83,19 @@ const meta: Meta<StoryArgs> = {
 export default meta;
 type Story = StoryObj<StoryArgs>;
 
-/** Finance Sentry's own petrol at the quiet default: no user colour yet. */
+/** Finance Sentry's own petrol: no user colour yet. */
 export const AppDefault: Story = {
-  args: {appSeed: APP_SEEDS.fs.seed, seed: '', intensity: DEFAULT_INTENSITY},
+  args: {appSeed: APP_SEEDS.fs.seed, seed: ''},
 };
 
 /** A preset picked over the app's colour. */
 export const Preset: Story = {
-  args: {appSeed: APP_SEEDS.fs.seed, seed: APP_SEEDS.lk.seed, intensity: DEFAULT_INTENSITY},
+  args: {appSeed: APP_SEEDS.fs.seed, seed: APP_SEEDS.lk.seed},
 };
 
 /** A colour that is not a preset shows as Custom, with the colour input holding it. */
 export const CustomColour: Story = {
-  args: {appSeed: APP_SEEDS.fs.seed, seed: '#c2410c', intensity: DEFAULT_INTENSITY},
+  args: {appSeed: APP_SEEDS.fs.seed, seed: '#c2410c'},
 };
 
 /**
@@ -114,20 +103,15 @@ export const CustomColour: Story = {
  * Toggle the theme to see the colour well painted from the surface and border tokens.
  */
 export const CustomStartsAtAppColour: Story = {
-  args: {appSeed: APP_SEEDS.dc.seed, seed: '', intensity: DEFAULT_INTENSITY},
-};
-
-/** The strongest tint: the accent's soft fill and scale ends carry the most colour. */
-export const Immersive: Story = {
-  args: {appSeed: APP_SEEDS.dc.seed, seed: APP_SEEDS.dc.seed, intensity: INTENSITY_STOPS.immersive},
+  args: {appSeed: APP_SEEDS.dc.seed, seed: ''},
 };
 
 /** A red seed sits next to the error colour, so the picker says so. */
 export const NearStatusColour: Story = {
-  args: {appSeed: APP_SEEDS.fs.seed, seed: '#be2533', intensity: DEFAULT_INTENSITY},
+  args: {appSeed: APP_SEEDS.fs.seed, seed: '#be2533'},
 };
 
 /** With no app colour the picker offers only the presets and a custom colour. */
 export const NoAppColour: Story = {
-  args: {appSeed: '', seed: PRESETS[3].seed, intensity: DEFAULT_INTENSITY},
+  args: {appSeed: '', seed: PRESETS[3].seed},
 };

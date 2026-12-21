@@ -1,7 +1,6 @@
 import {Injectable, signal} from '@angular/core';
 import {TestBed} from '@angular/core/testing';
 import {type AccountPreferences, type AppearancePreference} from '@lifekit-hq/core/preferences';
-import {DEFAULT_INTENSITY} from '@lifekit-hq/tokens/engine';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 
 import {
@@ -14,7 +13,6 @@ import {AppearanceService, provideAppearanceSync, SEED_SAVE_DELAY_MS} from './ap
 
 const TEAL = '#175a6d';
 const INDIGO = '#4f46e5';
-const INTENSITY = 0.7;
 
 class MemoryStorage implements Storage {
   private readonly map = new Map<string, string>();
@@ -119,8 +117,8 @@ describe('AppearanceService without a preferences store', () => {
   });
 
   it('keeps a seed in the local cache, and drops it again', () => {
-    service.setSeed(TEAL, INTENSITY);
-    expect(service.seed()).toEqual({seed: TEAL, intensity: INTENSITY});
+    service.setSeed(TEAL);
+    expect(service.seed()).toEqual({seed: TEAL});
 
     service.resetSeed();
     expect(service.seed()).toBeNull();
@@ -163,11 +161,11 @@ describe('AppearanceService with a preferences store', () => {
     theme.setPreference('light');
     theme.setSeed(INDIGO);
 
-    store.appearance.set({theme: 'dark', seed: TEAL, intensity: INTENSITY});
+    store.appearance.set({theme: 'dark', seed: TEAL});
     TestBed.tick();
 
     expect(theme.getPreference()).toBe('dark');
-    expect(theme.getSeed()).toEqual({seed: TEAL, intensity: INTENSITY});
+    expect(theme.getSeed()).toEqual({seed: TEAL});
     expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
   });
 
@@ -198,11 +196,10 @@ describe('AppearanceService with a preferences store', () => {
 
   it('writes a colour change with the current mode', () => {
     service.setMode('light');
-    service.setSeed(TEAL, INTENSITY);
+    service.setSeed(TEAL);
+    vi.advanceTimersByTime(SEED_SAVE_DELAY_MS);
 
-    expect(store.patched.at(-1)).toEqual({
-      appearance: {theme: 'light', seed: TEAL, intensity: INTENSITY},
-    });
+    expect(store.patched.at(-1)).toEqual({appearance: {theme: 'light', seed: TEAL}});
   });
 
   it('writes a colour reset without a seed, so the server clears it', () => {
@@ -221,7 +218,7 @@ describe('AppearanceService with a preferences store', () => {
     vi.advanceTimersByTime(SEED_SAVE_DELAY_MS);
 
     expect(store.patched[0]).toEqual({
-      appearance: {theme: 'dark', seed: TEAL, intensity: DEFAULT_INTENSITY},
+      appearance: {theme: 'dark', seed: TEAL},
     });
   });
 
@@ -238,9 +235,7 @@ describe('AppearanceService with a preferences store', () => {
 
       vi.advanceTimersByTime(SEED_SAVE_DELAY_MS);
 
-      expect(store.patched).toEqual([
-        {appearance: {theme: 'system', seed: TEAL, intensity: DEFAULT_INTENSITY}},
-      ]);
+      expect(store.patched).toEqual([{appearance: {theme: 'system', seed: TEAL}}]);
     });
 
     it('waits for the colour to sit still', () => {
@@ -256,25 +251,11 @@ describe('AppearanceService with a preferences store', () => {
       expect(store.patched[0].appearance?.seed).toBe(TEAL);
     });
 
-    it('writes an intensity change at once, with the colour it has now', () => {
-      service.setSeed(INDIGO);
-      service.setSeed(TEAL);
-      service.setSeed(TEAL, INTENSITY);
-
-      expect(store.patched).toEqual([
-        {appearance: {theme: 'system', seed: TEAL, intensity: INTENSITY}},
-      ]);
-      vi.advanceTimersByTime(SEED_SAVE_DELAY_MS);
-      expect(store.patched).toHaveLength(1);
-    });
-
     it('goes out with a mode change instead of after it', () => {
       service.setSeed(TEAL);
       service.setMode('dark');
 
-      expect(store.patched).toEqual([
-        {appearance: {theme: 'dark', seed: TEAL, intensity: DEFAULT_INTENSITY}},
-      ]);
+      expect(store.patched).toEqual([{appearance: {theme: 'dark', seed: TEAL}}]);
       vi.advanceTimersByTime(SEED_SAVE_DELAY_MS);
       expect(store.patched).toHaveLength(1);
     });
@@ -314,11 +295,11 @@ describe('AppearanceService with a preferences store', () => {
     });
 
     it('keeps the drag colour when the store reports an older value while the write waits', () => {
-      store.appearance.set({theme: 'system', seed: INDIGO, intensity: DEFAULT_INTENSITY});
+      store.appearance.set({theme: 'system', seed: INDIGO});
       TestBed.tick();
 
       service.setSeed(TEAL);
-      store.appearance.set({theme: 'system', seed: INDIGO, intensity: DEFAULT_INTENSITY});
+      store.appearance.set({theme: 'system', seed: INDIGO});
       TestBed.tick();
 
       expect(theme.getSeed()?.seed).toBe(TEAL);
@@ -326,9 +307,7 @@ describe('AppearanceService with a preferences store', () => {
       vi.advanceTimersByTime(SEED_SAVE_DELAY_MS);
       TestBed.tick();
 
-      expect(store.patched).toEqual([
-        {appearance: {theme: 'system', seed: TEAL, intensity: DEFAULT_INTENSITY}},
-      ]);
+      expect(store.patched).toEqual([{appearance: {theme: 'system', seed: TEAL}}]);
       expect(theme.getSeed()?.seed).toBe(TEAL);
     });
 

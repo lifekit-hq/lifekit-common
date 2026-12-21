@@ -1,7 +1,7 @@
 /**
  * The seed engine's AA gate: every derived pair a component draws is checked against its WCAG
  * floor, with a contrast implementation independent of the engine's own, over the app seeds, the
- * presets and a sweep of synthetic seeds x intensity x light/dark x standard/more contrast.
+ * presets and a sweep of synthetic seeds x light/dark x standard/more contrast.
  *
  * The CI sweep is trimmed for time. SEED_AA_FULL=1 runs the full design-time sweep (704 seeds,
  * 14,080 palettes, about half a minute).
@@ -72,35 +72,28 @@ function sweepSeeds() {
 }
 
 describe('seed engine AA gate', () => {
-  it('derives every app seed at its default intensity with no pair under its floor', () => {
-    for (const [app, {seed, intensity}] of Object.entries(APP_SEEDS)) {
+  it('derives every app seed with no pair under its floor', () => {
+    for (const [app, {seed}] of Object.entries(APP_SEEDS)) {
       for (const mode of ['light', 'dark']) {
         for (const contrast of ['standard', 'more']) {
-          assert.deepEqual(
-            failures({seed, intensity, mode, contrast}),
-            [],
-            `${app} ${mode} ${contrast}`
-          );
+          assert.deepEqual(failures({seed, mode, contrast}), [], `${app} ${mode} ${contrast}`);
         }
       }
     }
   });
 
   it(`holds every floor across the ${FULL ? 'full' : 'trimmed'} seed sweep`, () => {
-    const intensities = FULL ? [0, 0.12, 0.45, 0.85, 1] : [0, 0.12, 1];
     const failed = [];
     let palettes = 0;
     for (const seed of sweepSeeds()) {
-      for (const intensity of intensities) {
-        for (const mode of ['light', 'dark']) {
-          for (const contrast of ['standard', 'more']) {
-            palettes++;
-            try {
-              const found = failures({seed, intensity, mode, contrast});
-              if (found.length) failed.push({seed, intensity, mode, contrast, found});
-            } catch (error) {
-              failed.push({seed, intensity, mode, contrast, found: [error.message]});
-            }
+      for (const mode of ['light', 'dark']) {
+        for (const contrast of ['standard', 'more']) {
+          palettes++;
+          try {
+            const found = failures({seed, mode, contrast});
+            if (found.length) failed.push({seed, mode, contrast, found});
+          } catch (error) {
+            failed.push({seed, mode, contrast, found: [error.message]});
           }
         }
       }

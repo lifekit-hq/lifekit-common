@@ -20,7 +20,7 @@ export function injectChartThemeKey(): Signal<string> {
   const theme = inject(ThemeService);
   const preset = inject(PresetService);
   const key$ = combineLatest([theme.activeTheme$, theme.activeSeed$]).pipe(
-    map(([active, seed]) => `${active}|${seed?.seed ?? ''}|${seed?.intensity ?? ''}`)
+    map(([active, seed]) => `${active}|${seed?.seed ?? ''}`)
   );
   const themeKey = toSignal(key$, {requireSync: true});
   return computed(() => `${themeKey()}|${preset.preset()}`);

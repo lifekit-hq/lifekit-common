@@ -46,7 +46,7 @@ export class AppMarkService {
     const shipped = link.getAttribute('href');
     this.theme.activeSeed$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(seed => {
       if (seed) {
-        const colors = seedMarkColors(seed.seed, seed.intensity);
+        const colors = seedMarkColors(seed.seed);
         const svg = markSvg({app: this.app, ...colors});
         link.setAttribute('href', `data:image/svg+xml,${encodeURIComponent(svg)}`);
       } else if (shipped !== null) {
