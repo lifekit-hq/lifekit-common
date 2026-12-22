@@ -41,27 +41,29 @@ import {type Meta, moduleMetadata, type StoryObj} from '@storybook/angular';
       </div>
 
       <mat-card appearance="outlined">
-        <mat-card-content class="flex flex-col gap-cmn-3">
-          <mat-form-field appearance="outline">
-            <mat-label>Name</mat-label>
-            <input matInput value="Emergency fund" />
-          </mat-form-field>
-          <mat-form-field appearance="outline">
-            <mat-label>Currency</mat-label>
-            <mat-select value="EUR">
-              <mat-option value="EUR">EUR</mat-option>
-              <mat-option value="USD">USD</mat-option>
-            </mat-select>
-          </mat-form-field>
-          <mat-checkbox checked>Include in net worth</mat-checkbox>
-          <mat-slide-toggle checked>Sync every night</mat-slide-toggle>
-          <mat-radio-group class="flex flex-wrap gap-cmn-3" aria-label="Period" value="month">
-            <mat-radio-button value="month">Monthly</mat-radio-button>
-            <mat-radio-button value="year">Yearly</mat-radio-button>
-          </mat-radio-group>
-          <mat-slider max="100" min="0">
-            <input aria-label="Share" matSliderThumb value="40" />
-          </mat-slider>
+        <mat-card-content>
+          <div class="flex flex-col items-start gap-cmn-3">
+            <mat-form-field appearance="outline">
+              <mat-label>Name</mat-label>
+              <input matInput value="Emergency fund" />
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Currency</mat-label>
+              <mat-select value="EUR">
+                <mat-option value="EUR">EUR</mat-option>
+                <mat-option value="USD">USD</mat-option>
+              </mat-select>
+            </mat-form-field>
+            <mat-checkbox checked>Include in net worth</mat-checkbox>
+            <mat-slide-toggle checked>Sync every night</mat-slide-toggle>
+            <mat-radio-group class="flex flex-wrap gap-cmn-3" aria-label="Period" value="month">
+              <mat-radio-button value="month">Monthly</mat-radio-button>
+              <mat-radio-button value="year">Yearly</mat-radio-button>
+            </mat-radio-group>
+            <mat-slider max="100" min="0">
+              <input aria-label="Share" matSliderThumb value="40" />
+            </mat-slider>
+          </div>
         </mat-card-content>
       </mat-card>
 
