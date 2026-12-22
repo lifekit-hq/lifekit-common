@@ -16,10 +16,11 @@ jobs:
     permissions:
       contents: read
       pull-requests: read
-    uses: lifekit-hq/.github/.github/workflows/standard.yml@v2
+    uses: lifekit-hq/.github/.github/workflows/standard.yml@v4
     with:
+      # A user-interface repository: PRODUCT.md and DESIGN.md sit at the root (section 9).
+      ui: true
       waivers: |
-        F1: PRODUCT.md and DESIGN.md stay at the root, where the impeccable design engine reads them
         F4: VISION.md is waived until the design-vision decision is made
       # The vendored design engine under .claude/skills is listed at its current length: the shared
       # check cannot exclude a folder, so it may not grow. The rest are this repository's own files
