@@ -202,6 +202,15 @@
   transition: none;
 }
 
+/* The switch handle and the tab body animate width, height and margin, which reflows the page on
+   every toggle; the design scan fails any layout transition. */
+.mdc-switch__handle,
+.mdc-switch__handle::before,
+.mdc-switch__handle::after,
+.mat-mdc-tab-body-wrapper {
+  transition: none;
+}
+
 /* Material shows the focus of a checkbox, radio or slider with a ripple element, which is off. */
 .mat-mdc-button-base:focus-visible,
 .mat-mdc-checkbox:has(input:focus-visible) .mdc-checkbox__background,
