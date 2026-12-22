@@ -70,9 +70,9 @@ describe('default segment colors', () => {
     });
   });
 
-  it('gives every slice its own color and leads with the brand petrol', () => {
+  it('gives every slice its own color and leads with the accent', () => {
     expect(new Set(colors).size).toBe(SEGMENT_COUNT);
-    expect(colors[0]).toBe('#175a6d');
+    expect(colors[0]).toBe('#a64c2b');
   });
 });
 

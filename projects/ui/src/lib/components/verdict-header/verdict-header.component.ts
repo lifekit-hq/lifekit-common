@@ -13,7 +13,7 @@ import {TagComponent, TagVariant} from '../tag/tag.component';
 
 /**
  * A status's colour. It is the tag's vocabulary (the four status hues plus neutral), so the word
- * and its pills tint from the same roles and a seed re-tints both.
+ * and its pills tint from the same roles.
  */
 export type VerdictTone = TagVariant;
 

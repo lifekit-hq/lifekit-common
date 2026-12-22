@@ -12,9 +12,9 @@ import {ControlValueAccessor, NG_VALUE_ACCESSOR} from '@angular/forms';
 import {PHONE_HIT_AREA_CLASSES} from '../../tokens/hit-area';
 import {IconComponent} from '../icon/icon.component';
 
-// Carbon's checkbox: a 16px square (radius 0 with the rest of the library), a 1px ink border, no fill
-// until checked (then the accent, as the select's multi-select box), Carbon's 2px focus outline offset by 1px. 16px drawn, at least --size-touch pressed
-// on a phone.
+// A 16px box with the inset radius and a 1px outline, no fill until checked (then the accent, as
+// the select's multi-select box), a 2px focus outline offset by 1px. 16px drawn, at least
+// --size-touch pressed on a phone.
 const BOX_BASE =
   'inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-cmn-role-inset border ' +
   'transition-colors duration-cmn-short ease-cmn-standard focus:outline-none ' +

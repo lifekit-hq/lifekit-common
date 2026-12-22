@@ -13,7 +13,7 @@ import {
   themeScriptCspHash,
   themeScriptTag,
 } from '../brand/index.mjs';
-import {SEED_STORAGE_KEY, storeSeed} from '../engine/index.mjs';
+import {SEED_CACHE_VERSION, SEED_STORAGE_KEY, storeSeed} from '../engine/index.mjs';
 import {buildBrand} from '../scripts/build-brand.mjs';
 
 /** Runs the script against a fake page and returns the `data-theme` and inline properties it set. */
@@ -92,48 +92,50 @@ describe('theme script', () => {
 
 describe('theme script design preset', () => {
   it('sets data-preset from the stored id', () => {
-    assert.equal(runPage({preset: 'carbon'}).preset, 'carbon');
+    assert.equal(runPage({preset: 'calm'}).preset, 'calm');
     assert.equal(runPage({preset: 'soft-2'}).preset, 'soft-2');
   });
 
-  it('leaves the attribute off for no choice and for lifekit on a page with no default', () => {
+  it('leaves the attribute off for no choice and for warm on a page with no default', () => {
     assert.equal(runPage({}).preset, undefined);
-    assert.equal(runPage({preset: 'lifekit'}).preset, undefined);
+    assert.equal(runPage({preset: 'warm'}).preset, undefined);
+  });
+
+  // Intent: a user who picked Linear before 7.0 sees Calm, with no Warm flash first.
+  it('reads a stored linear as calm', () => {
+    assert.equal(runPage({preset: 'linear'}).preset, 'calm');
   });
 
   it('keeps the page default when nothing is stored', () => {
-    assert.equal(runPage({pagePreset: 'carbon'}).preset, 'carbon');
+    assert.equal(runPage({pagePreset: 'calm'}).preset, 'calm');
   });
 
-  it('treats a stored lifekit as a choice and removes the default the page ships', () => {
-    assert.equal(runPage({pagePreset: 'carbon', preset: 'lifekit'}).preset, undefined);
+  it('treats a stored warm as a choice and removes the default the page ships', () => {
+    assert.equal(runPage({pagePreset: 'calm', preset: 'warm'}).preset, undefined);
   });
 
   it('lets a stored id win over the page default', () => {
-    assert.equal(runPage({pagePreset: 'carbon', preset: 'soft'}).preset, 'soft');
+    assert.equal(runPage({pagePreset: 'calm', preset: 'soft'}).preset, 'soft');
   });
 
   it('ignores a value that is not a plain id, so nothing hostile reaches the selector', () => {
-    for (const preset of ['', 'Carbon', '1soft', "x'] { }", 'a b', 'a/b']) {
+    for (const preset of ['', 'Cool', '1soft', "x'] { }", 'a b', 'a/b']) {
       assert.equal(runPage({preset}).preset, undefined, preset);
-      assert.equal(runPage({preset, pagePreset: 'carbon'}).preset, 'carbon', preset);
+      assert.equal(runPage({preset, pagePreset: 'calm'}).preset, 'calm', preset);
     }
   });
 
   it('survives blocked storage and still applies the theme', () => {
-    const page = runPage({preset: 'carbon', storageThrows: true, osDark: true});
+    const page = runPage({preset: 'calm', storageThrows: true, osDark: true});
     assert.equal(page.preset, undefined);
     assert.equal(page.theme, 'light');
-    assert.equal(
-      runPage({preset: 'lifekit', pagePreset: 'carbon', storageThrows: true}).preset,
-      'carbon'
-    );
+    assert.equal(runPage({preset: 'warm', pagePreset: 'calm', storageThrows: true}).preset, 'calm');
   });
 
   it('is independent of the theme and of the seed colour', () => {
-    const seed = storedSeed({seed: '#4f46e5', intensity: 0.45});
-    const page = runPage({preset: 'carbon', stored: 'dark', seed});
-    assert.equal(page.preset, 'carbon');
+    const seed = storedSeed({seed: '#4f46e5'});
+    const page = runPage({preset: 'calm', stored: 'dark', seed});
+    assert.equal(page.preset, 'calm');
     assert.equal(page.theme, 'dark');
     assert.ok(Object.keys(page.style).length > 0);
   });
@@ -144,7 +146,7 @@ describe('theme script design preset', () => {
 });
 
 describe('theme script seed colour', () => {
-  const seed = storedSeed({seed: '#4f46e5', intensity: 0.45});
+  const seed = storedSeed({seed: '#4f46e5'});
   const variants = JSON.parse(seed).css;
 
   it('sets nothing inline when no seed is stored, so the app renders its own palette', () => {
@@ -172,7 +174,7 @@ describe('theme script seed colour', () => {
 
   it('applies only --color-* hex declarations', () => {
     const hostile = JSON.stringify({
-      v: 1,
+      v: SEED_CACHE_VERSION,
       css: {light: {'--color-surface-bg': '#123456', '--x': '#123456', '--color-a': 'url(x)'}},
     });
     assert.deepEqual(runPage({stored: 'light', seed: hostile}).style, {
@@ -185,7 +187,7 @@ describe('theme script CSP hash', () => {
   // A script edit changes the hash every app pins in its CSP. Update this value
   // deliberately, in the same change, and say so in the release notes.
   it('is pinned', () => {
-    assert.equal(themeScriptCspHash(), "'sha256-i5+/3ztwR3Gsaam6qhRVHSvWcydl7zR85re76AbeGcQ='");
+    assert.equal(themeScriptCspHash(), "'sha256-r5ZRh9t21zhZt1L9XjzyKnibI2KTIjCNN5QG4sFnvBg='");
   });
 });
 

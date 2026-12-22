@@ -26,7 +26,7 @@ export class LkUpdatePrompt extends LitElement {
       justify-content: space-between;
       gap: var(--space-3, 0.75rem);
       border-radius: var(--radius-lg);
-      border: 1px solid var(--color-border-default, #d9e0e3);
+      border: 1px solid var(--color-border-default, #e8e6dc);
       background: var(--color-surface-card, #ffffff);
       color: var(--color-text-primary);
       padding: var(--space-3, 0.75rem) var(--space-4, 1rem);
@@ -37,7 +37,7 @@ export class LkUpdatePrompt extends LitElement {
     button {
       border: 0;
       border-radius: var(--radius-md);
-      background: var(--color-accent-default, #175a6d);
+      background: var(--color-accent-default, #a64c2b);
       color: var(--color-text-inverse, #ffffff);
       padding: var(--space-2, 0.5rem) var(--space-3, 0.75rem);
       font: inherit;

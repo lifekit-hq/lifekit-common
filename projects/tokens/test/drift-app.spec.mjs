@@ -100,7 +100,7 @@ describe('a compliant app', () => {
       appTree({
         'src/index.html': INDEX.replace(
           '<html lang="en">',
-          "<html lang='en' data-preset='lifekit'>"
+          "<html lang='en' data-preset='warm'>"
         ),
         'src/app/theme.ts':
           "import {AppearanceService} from '@lifekit-hq/ui';\n// ThemeService is not used here\nexport const a = AppearanceService;\n",
@@ -116,14 +116,14 @@ describe('design-presets', () => {
       appTree({
         'src/index.html': INDEX.replace(
           '<html lang="en">',
-          '<html lang="en" data-preset="carbon">'
+          '<html lang="en" data-preset="calm">'
         ),
       })
     );
     assert.deepEqual(summary(result), ['src/index.html:2:design-presets']);
     assert.match(
       result.findings[0].message,
-      /data-preset="carbon".*overriding the lifekit default/
+      /data-preset="calm".*overriding the warm default/
     );
   });
 
@@ -139,7 +139,7 @@ describe('design-presets', () => {
 
   it('reads <html> only: a data-preset on another element is not the app default', () => {
     const result = check(
-      appTree({'src/index.html': INDEX.replace('<body>', '<body data-preset="carbon">')})
+      appTree({'src/index.html': INDEX.replace('<body>', '<body data-preset="calm">')})
     );
     assert.deepEqual(result.findings, []);
   });

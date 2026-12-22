@@ -60,8 +60,8 @@ export class LkDismissibleChip extends LitElement {
       box-sizing: border-box;
       min-height: 2rem;
       border-radius: var(--radius-full, 9999px);
-      background: var(--color-accent-subtle, #e3f1f4);
-      color: var(--color-text-primary, #0f1a1f);
+      background: var(--color-accent-subtle, #fef3ef);
+      color: var(--color-text-primary, #141413);
       font-weight: 500;
       padding-inline: var(--space-3, 0.75rem) var(--space-1, 0.25rem);
     }
@@ -86,14 +86,14 @@ export class LkDismissibleChip extends LitElement {
       padding: 0;
       border: 0;
       background: transparent;
-      color: var(--color-text-secondary, #46565e);
+      color: var(--color-text-secondary, #5e5d59);
       cursor: pointer;
       touch-action: manipulation;
       -webkit-tap-highlight-color: transparent;
     }
 
     .remove:disabled {
-      color: var(--color-text-disabled, #66757c);
+      color: var(--color-text-disabled, #6b6a63);
       cursor: not-allowed;
     }
 
@@ -107,8 +107,8 @@ export class LkDismissibleChip extends LitElement {
     }
 
     .remove:hover:not(:disabled) .icon {
-      background: var(--color-surface-hover, #dce3e6);
-      color: var(--color-text-primary, #0f1a1f);
+      background: var(--color-surface-hover, #e8e5da);
+      color: var(--color-text-primary, #141413);
     }
 
     .remove:focus-visible {
@@ -116,7 +116,7 @@ export class LkDismissibleChip extends LitElement {
     }
 
     .remove:focus-visible .icon {
-      outline: 2px solid var(--color-border-focus, #1d6f85);
+      outline: 2px solid var(--color-border-focus, #c15f3b);
       outline-offset: 1px;
     }
   `;

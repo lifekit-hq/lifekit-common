@@ -38,8 +38,8 @@ export interface BarChartTokens {
 export function resolveBarChartTokens(): BarChartTokens {
   return {
     fontFamily: chartFontFamily(),
-    textSecondary: cssVar('--color-text-secondary', '#46565e'),
-    borderDefault: cssVar('--color-border-default', '#d9e0e3'),
+    textSecondary: cssVar('--color-text-secondary', '#5e5d59'),
+    borderDefault: cssVar('--color-border-default', '#e8e6dc'),
   };
 }
 

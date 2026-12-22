@@ -28,14 +28,14 @@ npm run test        # the unit suites
 npm run build       # build the packages, in order
 ```
 
-| Package                   | What it is                                                                                                                    | Consumers                                                     |
-| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| `@lifekit-hq/tokens`      | CSS custom properties (`theme.css`, light and dark), a Tailwind preset, IBM Plex Sans and the brand mark. Framework-agnostic. | Every lifekit frontend (Angular)                              |
-| `@lifekit-hq/charts-core` | Framework-free Chart.js config builders                                                                                       | `ui`, `elements`; finance-sentry, lifekit-dashboard           |
-| `@lifekit-hq/elements`    | Framework-free Lit custom elements (`lk-*`), including the PWA install, update and offline pieces                             | finance-sentry, lifekit-dashboard, devclaw, backstage         |
-| `@lifekit-hq/ui`          | Angular component library (`cmn-*` selectors), developed Storybook-first                                                      | finance-sentry, lifekit-dashboard, devclaw, backstage, basket |
-| `@lifekit-hq/core`        | Angular signal-store features and helpers, including errors, formatters, preferences and routing                              | finance-sentry, lifekit-dashboard, devclaw, backstage         |
-| `@lifekit-hq/config`      | Shared tooling presets: ESLint (with the `lifekit/*` guardrail rules), Prettier, Stylelint, base tsconfig                     | lifekit repos (build-time only)                               |
+| Package                   | What it is                                                                                                                                                             | Consumers                                                     |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| `@lifekit-hq/tokens`      | CSS custom properties (`theme.css`, light and dark), a Tailwind preset, self-hosted Instrument Sans, Source Serif 4 and Inter, and the brand mark. Framework-agnostic. | Every lifekit frontend (Angular)                              |
+| `@lifekit-hq/charts-core` | Framework-free Chart.js config builders                                                                                                                                | `ui`, `elements`; finance-sentry, lifekit-dashboard           |
+| `@lifekit-hq/elements`    | Framework-free Lit custom elements (`lk-*`), including the PWA install, update and offline pieces                                                                      | finance-sentry, lifekit-dashboard, devclaw, backstage         |
+| `@lifekit-hq/ui`          | Angular component library (`cmn-*` selectors), developed Storybook-first                                                                                               | finance-sentry, lifekit-dashboard, devclaw, backstage, basket |
+| `@lifekit-hq/core`        | Angular signal-store features and helpers, including errors, formatters, preferences and routing                                                                       | finance-sentry, lifekit-dashboard, devclaw, backstage         |
+| `@lifekit-hq/config`      | Shared tooling presets: ESLint (with the `lifekit/*` guardrail rules), Prettier, Stylelint, base tsconfig                                                              | lifekit repos (build-time only)                               |
 
 [Testing](docs/TESTING.md) explains the browser-based unit and end-to-end suites. The PWA pieces
 the packages share, and the checklist for shipping an app as one, are in [PWA](docs/PWA.md).

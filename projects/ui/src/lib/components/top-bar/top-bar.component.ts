@@ -20,8 +20,8 @@ import {MenuComponent, type MenuHeader, type MenuItem} from '../menu/menu.compon
 export type TopBarLargeTitle = 'none' | 'visible' | 'collapsed';
 
 /**
- * 44pt below md, the height of an iOS navigation bar; from md Carbon's UI Shell header, 48px, whose
- * buttons are 48px squares that abut each other and the right edge.
+ * 44pt below md, the height of an iOS navigation bar; from md the large layout step,
+ * with square buttons that abut each other and the right edge.
  */
 const HEADER_BASE_CLASSES =
   'flex h-11 items-center border-b border-cmn-shell px-cmn-4 md:h-cmn-size-lg md:pr-0';
@@ -69,10 +69,10 @@ const KEY_HINT_CLASSES =
 /** The chevron's glyph sits on the content edge below md, as on iOS. */
 const BACK_BUTTON_CLASSES = `${CHROME_BUTTON_CLASSES} -ml-cmn-2 md:ml-0`;
 const INLINE_TITLE_CLASSES =
-  'min-w-0 truncate font-headline text-cmn-md font-semibold text-text-primary';
+  'min-w-0 truncate font-sans text-cmn-md font-semibold text-text-primary';
 /** The inline copy of a large title fades, never slides; Reduce Motion drops the fade. */
 const INLINE_LABEL_CLASSES = `${INLINE_TITLE_CLASSES} transition-opacity duration-cmn-short ease-cmn-standard motion-reduce:transition-none`;
-const HEADER_SOLID_CLASSES = 'bg-surface-card';
+const HEADER_SOLID_CLASSES = 'bg-surface-side';
 /**
  * In overlay mode the bar is translucent and blurred so content scrolling under it shows through,
  * and it grows by the top safe-area inset so it sits under the status bar of an edge-to-edge PWA.
@@ -80,7 +80,7 @@ const HEADER_SOLID_CLASSES = 'bg-surface-card';
 const HEADER_OVERLAY_CLASSES =
   'h-[calc(2.75rem+env(safe-area-inset-top))] pt-[env(safe-area-inset-top)] ' +
   'md:h-[calc(var(--cmn-size-lg)+env(safe-area-inset-top))] ' +
-  'bg-[color-mix(in_srgb,var(--color-surface-card)_80%,transparent)] backdrop-blur-md';
+  'bg-[color-mix(in_srgb,var(--color-surface-side)_80%,transparent)] backdrop-blur-md';
 /**
  * A large title on a phone: at the scroll edge the bar is an iOS scroll-edge bar, with no fill,
  * blur or hairline, so the row holding only the trailing buttons does not read as an empty band.

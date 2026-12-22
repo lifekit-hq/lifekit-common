@@ -171,8 +171,7 @@ Where an option is stored, by tier. The tiers and the server contract are in
   `AppearanceService` from `@lifekit-hq/ui`, which writes the theme cache and this store together
   (`provideAccountAppearance()` in `@lifekit-hq/ui` wires it with the default `AppPreferencesStore`
   exported here); `patchAppearance` is for code that has no theme cache.
-- `AccountPreferences` and `AppearancePreference` (`{theme: 'system' | 'light' | 'dark', seed?,
-intensity?}`, choices only, never derived CSS) are the shared types; an app extends
+- `AccountPreferences` and `AppearancePreference` (`{theme: 'system' | 'light' | 'dark', seed?}`, choices only, never derived CSS) are the shared types; an app extends
   `AccountPreferences` with its own fields.
 
 ```ts

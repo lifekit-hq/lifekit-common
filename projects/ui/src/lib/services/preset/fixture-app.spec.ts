@@ -74,32 +74,28 @@ describe('a fixture app with no preset configuration', () => {
   beforeEach(() => document.documentElement.removeAttribute('data-preset'));
   afterEach(() => document.documentElement.removeAttribute('data-preset'));
 
-  it('shows the Lifekit look: Lifekit in effect, no data-preset, and the Design control lists every shipped preset', () => {
+  it('shows the Warm look: Warm in effect, no data-preset, and the Design control lists every shipped preset', () => {
     const {designRadios} = bootFixtureApp();
 
     expect(document.documentElement.hasAttribute('data-preset')).toBe(false);
-    expect(TestBed.inject(PresetService).preset()).toBe('lifekit');
-    expect(designRadios.map(radio => radio.textContent?.trim())).toEqual([
-      'Lifekit',
-      'Carbon',
-      'Linear',
-    ]);
+    expect(TestBed.inject(PresetService).preset()).toBe('warm');
+    expect(designRadios.map(radio => radio.textContent?.trim())).toEqual(['Warm', 'Calm']);
     expect(designRadios[0].getAttribute('aria-checked')).toBe('true');
   });
 
   it('lets the user pick another shipped preset, which is applied and kept on the device', () => {
     const {fixture, designRadios} = bootFixtureApp();
 
-    designRadios[2].click();
+    designRadios[1].click();
     fixture.detectChanges();
 
-    expect(document.documentElement.getAttribute('data-preset')).toBe('linear');
-    expect(TestBed.inject(LOCAL_STORAGE).getItem('cmn-preset')).toBe('linear');
+    expect(document.documentElement.getAttribute('data-preset')).toBe('calm');
+    expect(TestBed.inject(LOCAL_STORAGE).getItem('cmn-preset')).toBe('calm');
   });
 
   it('puts a stored choice in effect at start, before the Design control is ever drawn', () => {
-    bootFixtureApp({'cmn-preset': 'carbon'});
+    bootFixtureApp({'cmn-preset': 'calm'});
 
-    expect(document.documentElement.getAttribute('data-preset')).toBe('carbon');
+    expect(document.documentElement.getAttribute('data-preset')).toBe('calm');
   });
 });

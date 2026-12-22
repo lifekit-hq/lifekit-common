@@ -193,7 +193,7 @@ describe('DataTableComponent', () => {
     expect(table.dataCellClass(align)).toContain(expected);
   });
 
-  it("draws Carbon's table: a 48px header on the raised fill in primary semibold, 48px cells", () => {
+  it('draws a large-step header on the head fill in primary semibold, and large-step cells', () => {
     const table = fixture.debugElement.children[0].componentInstance as DataTableComponent;
     const header = table.headerCellClass('left');
     for (const cls of ['h-cmn-size-lg', 'bg-cmn-table-head', 'text-cmn-sm', 'font-semibold']) {

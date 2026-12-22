@@ -92,7 +92,7 @@ describe('AlertComponent', () => {
     expect(fixture.componentInstance.containerClasses()).toContain('border-status-success');
   });
 
-  it("draws Carbon's inline notification: tinted fill, 3px stripe on the leading edge, 1px hairline", () => {
+  it('draws an inline notification: tinted fill, a stripe on the leading edge, 1px hairline', () => {
     fixture.componentRef.setInput('variant', 'error');
     fixture.detectChanges();
     const classes = fixture.componentInstance.containerClasses();

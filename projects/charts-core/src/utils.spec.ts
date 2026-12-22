@@ -58,7 +58,7 @@ describe('money', () => {
 describe('chart font and emptiness helpers', () => {
   it('falls back to the sans stack when the token is unset, never a bare family', () => {
     expect(chartFontFamily()).toBe(
-      "'IBM Plex Sans Variable', 'IBM Plex Sans', system-ui, sans-serif"
+      "'Instrument Sans Variable', 'Instrument Sans', system-ui, sans-serif"
     );
     expect(fontFamily({})).toContain('sans-serif');
     expect(fontFamily({fontFamily: 'Foo'})).toBe('Foo');
@@ -151,7 +151,7 @@ describe('seriesColor', () => {
   });
 
   it('falls back to the shipped colour when the token is unavailable', () => {
-    expect(seriesColor(2)).toBe('#cc6184');
+    expect(seriesColor(2)).toBe('#0095bb');
   });
 
   it('draws categories from the accent through the ramp, leaving the neutral for "other"', () => {

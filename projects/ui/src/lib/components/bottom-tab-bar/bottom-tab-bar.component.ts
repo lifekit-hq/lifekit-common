@@ -33,21 +33,21 @@ const TAB_LABEL_CLASSES =
  */
 const TAB_FLOATING_CLASSES = 'my-cmn-0.5 py-cmn-1 h-cmn-touch [@container(max-width:17rem)]:h-auto';
 const TAB_ACTIVE_CLASSES = 'text-accent-default';
-const TAB_FLOATING_ACTIVE_CLASSES = 'bg-accent-subtle';
+const TAB_FLOATING_ACTIVE_CLASSES = 'bg-cmn-nav-active';
 const TAB_INACTIVE_CLASSES = 'text-text-secondary hover:text-text-primary';
 
 const NAV_DOCKED_CLASSES =
-  '[container-type:inline-size] flex border-t border-cmn-shell bg-surface-card pb-[env(safe-area-inset-bottom)]';
+  '[container-type:inline-size] flex border-t border-cmn-shell bg-surface-side pb-[env(safe-area-inset-bottom)]';
 /**
  * The iOS tab bar: edge to edge on the bottom edge, 49pt of items and only the bottom safe-area
  * inset below them, no margin. Translucent and blurred so content scrolling under it shows
- * through; the active tab keeps its fill, square as every Carbon surface is. Keep the 49px (px, so the host root font size cannot
+ * through; the active tab keeps its fill. Keep the 49px (px, so the host root font size cannot
  * shrink it) in step with the shell's measured inset, which pads main to clear the bar. It is a minimum: large text grows the bar.
  */
 const NAV_FLOATING_CLASSES =
   '[container-type:inline-size] flex min-h-[calc(49px+env(safe-area-inset-bottom))] border-t border-cmn-shell px-cmn-1 ' +
   'pb-[env(safe-area-inset-bottom)] ' +
-  'bg-[color-mix(in_srgb,var(--color-surface-card)_80%,transparent)] backdrop-blur-md';
+  'bg-[color-mix(in_srgb,var(--color-surface-side)_80%,transparent)] backdrop-blur-md';
 
 /**
  * Phone navigation: up to four primary tabs, plus a "More" tab when the app declares a More

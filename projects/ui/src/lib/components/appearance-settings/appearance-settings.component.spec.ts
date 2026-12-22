@@ -1,9 +1,12 @@
 import {Injectable, signal} from '@angular/core';
 import {type ComponentFixture, TestBed} from '@angular/core/testing';
 import {type AccountPreferences, type AppearancePreference} from '@lifekit-hq/core/preferences';
-import {afterEach, beforeEach, describe, expect, it} from 'vitest';
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 
-import {provideAppearanceSync} from '../../services/appearance/appearance.service';
+import {
+  provideAppearanceSync,
+  SEED_SAVE_DELAY_MS,
+} from '../../services/appearance/appearance.service';
 import {
   type DesignPresetOption,
   PresetService,
@@ -19,7 +22,6 @@ import {APP_SEED} from '../../tokens/app-seed';
 import {AppearanceSettingsComponent} from './appearance-settings.component';
 
 const TEAL = '#175a6d';
-const INTENSITY = 0.7;
 
 class MemoryStorage implements Storage {
   private readonly map = new Map<string, string>();
@@ -91,16 +93,11 @@ function radios(fixture: ComponentFixture<unknown>): HTMLButtonElement[] {
   );
 }
 
-function picker(
-  fixture: ComponentFixture<unknown>
-): HTMLElement & {seed: string; intensity: number} {
+function picker(fixture: ComponentFixture<unknown>): HTMLElement & {seed: string} {
   return el(fixture).querySelector('lk-theme-picker') as never;
 }
 
-function emitFromPicker(
-  fixture: ComponentFixture<unknown>,
-  detail: {seed: string | null; intensity: number}
-): void {
+function emitFromPicker(fixture: ComponentFixture<unknown>, detail: {seed: string | null}): void {
   picker(fixture).dispatchEvent(new CustomEvent('lk-theme-picker-change', {detail, bubbles: true}));
   fixture.detectChanges();
 }
@@ -193,30 +190,30 @@ describe('AppearanceSettingsComponent', () => {
     });
 
     it('applies a picked colour to the page and the account', () => {
-      emitFromPicker(fixture, {seed: TEAL, intensity: INTENSITY});
+      vi.useFakeTimers();
+      emitFromPicker(fixture, {seed: TEAL});
+      vi.advanceTimersByTime(SEED_SAVE_DELAY_MS);
+      vi.useRealTimers();
 
-      expect(theme.getSeed()).toEqual({seed: TEAL, intensity: INTENSITY});
-      expect(store.patched.at(-1)).toEqual({
-        appearance: {theme: 'system', seed: TEAL, intensity: INTENSITY},
-      });
+      expect(theme.getSeed()).toEqual({seed: TEAL});
+      expect(store.patched.at(-1)).toEqual({appearance: {theme: 'system', seed: TEAL}});
     });
 
     it('resets the colour when the picker goes back to the app colour', () => {
-      emitFromPicker(fixture, {seed: TEAL, intensity: INTENSITY});
-      emitFromPicker(fixture, {seed: null, intensity: INTENSITY});
+      emitFromPicker(fixture, {seed: TEAL});
+      emitFromPicker(fixture, {seed: null});
 
       expect(theme.getSeed()).toBeNull();
       expect(store.patched.at(-1)).toEqual({appearance: {theme: 'system'}});
     });
 
     it('shows the colour the account loaded', () => {
-      store.appearance.set({theme: 'dark', seed: TEAL, intensity: INTENSITY});
+      store.appearance.set({theme: 'dark', seed: TEAL});
       TestBed.tick();
       fixture.detectChanges();
 
       expect(radios(fixture)[2].getAttribute('aria-checked')).toBe('true');
       expect(picker(fixture).seed).toBe(TEAL);
-      expect(picker(fixture).intensity).toBe(INTENSITY);
     });
   });
 
@@ -250,13 +247,9 @@ describe('AppearanceSettingsComponent', () => {
 
     const BRAND: DesignPresetOption = {id: 'brand', label: 'Brand'};
 
-    it('shows the Design control with no configuration: Lifekit chosen, Carbon and Linear selectable', () => {
+    it('shows the Design control with no configuration: Warm chosen, Calm selectable', () => {
       const fixture = setup(false);
-      expect(designRadios(fixture).map(r => r.textContent?.trim())).toEqual([
-        'Lifekit',
-        'Carbon',
-        'Linear',
-      ]);
+      expect(designRadios(fixture).map(r => r.textContent?.trim())).toEqual(['Warm', 'Calm']);
       expect(designRadios(fixture)[0].getAttribute('aria-checked')).toBe('true');
       expect(designRadios(fixture)[1].getAttribute('aria-checked')).toBe('false');
     });
@@ -264,32 +257,31 @@ describe('AppearanceSettingsComponent', () => {
     it('lists a preset the app adds after the ones every app has', () => {
       const fixture = setup(false, [BRAND]);
       expect(designRadios(fixture).map(r => r.textContent?.trim())).toEqual([
-        'Lifekit',
-        'Carbon',
-        'Linear',
+        'Warm',
+        'Calm',
         'Brand',
       ]);
     });
 
-    it('applies Carbon to the page and keeps it on this device, even with an account store', () => {
+    it('applies Calm to the page and keeps it on this device, even with an account store', () => {
       const fixture = setup(true);
       designRadios(fixture)[1].click();
       fixture.detectChanges();
 
-      expect(TestBed.inject(PresetService).getPreset()).toBe('carbon');
-      expect(document.documentElement.getAttribute('data-preset')).toBe('carbon');
+      expect(TestBed.inject(PresetService).getPreset()).toBe('calm');
+      expect(document.documentElement.getAttribute('data-preset')).toBe('calm');
       expect(TestBed.inject(FakeStore).patched).toEqual([]);
       expect(designRadios(fixture)[1].getAttribute('aria-checked')).toBe('true');
     });
 
-    it('goes back to Lifekit, which is no attribute', () => {
+    it('goes back to Warm, which is no attribute', () => {
       const fixture = setup(false);
       designRadios(fixture)[1].click();
       designRadios(fixture)[0].click();
       fixture.detectChanges();
 
       expect(document.documentElement.hasAttribute('data-preset')).toBe(false);
-      expect(TestBed.inject(PresetService).getPreset()).toBe('lifekit');
+      expect(TestBed.inject(PresetService).getPreset()).toBe('warm');
     });
   });
 

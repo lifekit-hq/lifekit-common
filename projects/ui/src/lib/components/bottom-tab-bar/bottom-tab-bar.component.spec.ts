@@ -155,7 +155,7 @@ describe('BottomTabBarComponent', () => {
       expect(nav().classList).toContain('border-t');
       expect(nav().classList).toContain('pb-[env(safe-area-inset-bottom)]');
       expect(nav().classList).not.toContain('rounded-cmn-full');
-      expect(tabButtons()[0]?.classList).not.toContain('bg-accent-subtle');
+      expect(tabButtons()[0]?.classList).not.toContain('bg-cmn-nav-active');
     });
 
     it('sits on the bottom edge: at least 49px of items, then only the safe-area inset, no margin', () => {
@@ -168,12 +168,13 @@ describe('BottomTabBarComponent', () => {
       expect(nav().className).not.toMatch(/(^|\s)(m[bxy]?|rounded)-/);
     });
 
+    // Intent: the chosen row is a neutral fill, never the accent.
     it('highlights only the active tab, with a square fill, when floating', () => {
       fixture.componentRef.setInput('floating', true);
       fixture.detectChanges();
       const [active, inactive] = tabButtons();
-      expect(active?.classList).toContain('bg-accent-subtle');
-      expect(inactive?.classList).not.toContain('bg-accent-subtle');
+      expect(active?.classList).toContain('bg-cmn-nav-active');
+      expect(inactive?.classList).not.toContain('bg-cmn-nav-active');
       expect(active?.className).not.toContain('rounded-');
       expect(inactive?.className).not.toContain('rounded-');
     });

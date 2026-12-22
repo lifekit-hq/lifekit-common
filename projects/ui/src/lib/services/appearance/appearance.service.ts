@@ -18,7 +18,7 @@ import {
   type AppearancePreference,
   type ThemeMode,
 } from '@lifekit-hq/core/preferences';
-import {DEFAULT_INTENSITY, normalizeSeedChoice} from '@lifekit-hq/tokens/engine';
+import {normalizeSeedChoice} from '@lifekit-hq/tokens/engine';
 
 import {type ThemeSeed, ThemeService} from '../theme/theme.service';
 
@@ -108,21 +108,15 @@ export class AppearanceService {
   }
 
   /**
-   * Sets the user's colour and saves it. The page and the local cache change at once. A change of
-   * colour alone (a drag in the colour dialog fires one per step) is written to the account once it
-   * has been still for `SEED_SAVE_DELAY_MS`, or when the page is left; a change of intensity is
-   * written at once.
+   * Sets the user's colour and saves it. The page and the local cache change at once. The account
+   * write waits until the colour has been still for `SEED_SAVE_DELAY_MS` (a drag in the colour
+   * dialog fires one change per step), or until the page is left.
    *
    * @throws TypeError when `seed` is not a hex colour; nothing is changed or saved then.
    */
-  public setSeed(seed: string, intensity: number = DEFAULT_INTENSITY): void {
-    const held = this.themeService.getSeed()?.intensity ?? DEFAULT_INTENSITY;
-    this.themeService.setSeed(seed, intensity);
-    if (intensity === held) {
-      this.saveSoon();
-    } else {
-      this.save();
-    }
+  public setSeed(seed: string): void {
+    this.themeService.setSeed(seed);
+    this.saveSoon();
   }
 
   /** Goes back to the app's own colour and saves that. */
@@ -145,7 +139,7 @@ export class AppearanceService {
     const seed = this.themeService.getSeed();
     const appearance: AppearancePreference = {
       theme: this.themeService.getPreference(),
-      ...(seed ? {seed: seed.seed, intensity: seed.intensity} : {}),
+      ...(seed ? {seed: seed.seed} : {}),
     };
     void store.patch({appearance});
   }
@@ -194,14 +188,14 @@ export class AppearanceService {
     if (isThemeMode(appearance.theme) && appearance.theme !== this.themeService.getPreference()) {
       this.themeService.setPreference(appearance.theme);
     }
-    const wanted = normalizeSeedChoice({seed: appearance.seed, intensity: appearance.intensity});
+    const wanted = normalizeSeedChoice({seed: appearance.seed});
     const current = this.themeService.getSeed();
     if (!wanted) {
       if (current) {
         this.themeService.resetSeed();
       }
-    } else if (wanted.seed !== current?.seed || wanted.intensity !== current.intensity) {
-      this.themeService.setSeed(wanted.seed, wanted.intensity);
+    } else if (wanted.seed !== current?.seed) {
+      this.themeService.setSeed(wanted.seed);
     }
   }
 }

@@ -28,9 +28,13 @@ function required(vars, name, theme) {
   return value.toLowerCase();
 }
 
+/** The lifekit petrol, the tile of the shared mark (the finance-sentry seed). */
+export const LIFEKIT_PETROL = '#175a6d';
+
 /**
  * The brand palette, from `theme.css`:
- * - `tile` — the mark's tile, `--color-accent-700` (light): the lifekit petrol.
+ * - `tile` — the mark's tile: the lifekit petrol, a brand constant. The Warm base's own accent is
+ *   terracotta, so the mark no longer reads it from the theme; an app's mark never changes with a look.
  * - `ink` — the glyph, `--color-text-inverse` (light).
  * - `surfaceLight` / `surfaceDark` — `--color-surface-bg` per theme: theme-color and
  *   manifest background.
@@ -39,7 +43,7 @@ export function brandColors(css = readFileSync(THEME_CSS, 'utf8')) {
   const light = declarations(css, "[data-theme='light']");
   const dark = declarations(css, "[data-theme='dark']");
   return {
-    tile: required(light, '--color-accent-700', 'light'),
+    tile: LIFEKIT_PETROL,
     ink: required(light, '--color-text-inverse', 'light'),
     surfaceLight: required(light, '--color-surface-bg', 'light'),
     surfaceDark: required(dark, '--color-surface-bg', 'dark'),

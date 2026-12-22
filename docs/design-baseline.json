@@ -8,6 +8,12 @@
       "reason": "The frosted bar's median contrast is above 8:1; the low tail is content scrolling under the blur."
     },
     {
+      "rule": "layout-transition",
+      "stories": ["foundations-angular-material--controls"],
+      "match": "transition: width, height, margin",
+      "reason": "Angular Material's switch handle grows for 75ms when pressed. It is absolutely positioned inside the switch track, so no other element reflows; the detector reads Material's own rule and the bridge's override does not clear it."
+    },
+    {
       "rule": "marquee",
       "stories": ["*"],
       "match": ".cmn-skeleton-sweep::after",
@@ -75,12 +81,6 @@
       "stories": ["templates-overview--desktop-with-long-body"],
       "match": "cmn-page-columns",
       "reason": "The overview template's own 320px rail beside a body that runs on below the fold, shown on purpose by a three-screen body; the route scan takes the same row without an exception (docs/ROUTE-SCAN.md)."
-    },
-    {
-      "rule": "low-contrast",
-      "stories": ["components-segmented--disabled", "lists-golden--matrix"],
-      "match": "text #66757c on #e8edef",
-      "reason": "Disabled text is exempt from WCAG 1.4.3 and is Carbon's disabled grey (text-disabled on the neutral fill); DESIGN.md keeps a disabled chosen cell and a disabled search legible, not at full contrast."
     },
     {
       "rule": "skipped-heading",

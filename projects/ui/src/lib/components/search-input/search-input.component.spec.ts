@@ -102,14 +102,13 @@ describe('SearchInputComponent', () => {
     expect(input().className).toContain('h-cmn-16');
   });
 
-  it('is the filled bottom-border field, square, with the glyph inside the padding', () => {
+  it('is the outlined field on the card tone, with the glyph inside the padding', () => {
     const classes = input().className;
     expect(classes).toContain('bg-cmn-field');
-    expect(classes).toContain('border-cmn-field-frame');
+    expect(classes).toContain('border');
     expect(classes).toContain('border-cmn-field-border');
     expect(classes).toContain('pl-cmn-12');
     expect(classes).toContain('focus:outline-2');
-    expect(classes).not.toMatch(/(^|\s)border(\s|$)/);
   });
 
   it('greys a disabled field without dimming it', () => {

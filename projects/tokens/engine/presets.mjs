@@ -1,27 +1,17 @@
 /**
- * The app seeds and the picker's presets. A theme is just `{seed, intensity}`; everything else is
- * derived from it.
+ * The app seeds and the picker's presets. A theme is one seed colour; everything else is derived
+ * from it.
  */
-
-/** Direction 1 "quiet": the seed shows only where you act, on grouped near-neutral surfaces. */
-export const DEFAULT_INTENSITY = 0.12;
-
-/** Named stops on the intensity slider. Immersive is the Discord-strength tint. */
-export const INTENSITY_STOPS = Object.freeze({
-  quiet: DEFAULT_INTENSITY,
-  tinted: 0.45,
-  immersive: 0.85,
-});
 
 /** Each app's shipped seed: what the app looks like until a user picks another. */
 export const APP_SEEDS = Object.freeze({
-  fs: Object.freeze({name: 'Finance Sentry', seed: '#175a6d', intensity: DEFAULT_INTENSITY}),
-  lk: Object.freeze({name: 'Lifekit', seed: '#4f46e5', intensity: DEFAULT_INTENSITY}),
-  dc: Object.freeze({name: 'devclaw', seed: '#8e3b8a', intensity: DEFAULT_INTENSITY}),
+  fs: Object.freeze({name: 'Finance Sentry', seed: '#175a6d'}),
+  lk: Object.freeze({name: 'Lifekit', seed: '#4f46e5'}),
+  dc: Object.freeze({name: 'devclaw', seed: '#8e3b8a'}),
   // Velvet-curtain wine, the backstage of a theatre; the hue sits clear of the status colours.
-  bs: Object.freeze({name: 'Backstage', seed: '#8a2a5c', intensity: DEFAULT_INTENSITY}),
+  bs: Object.freeze({name: 'Backstage', seed: '#8a2a5c'}),
   // The Violet preset, so the app default and the picker's Violet are the same colour.
-  bk: Object.freeze({name: 'basket', seed: '#7c3aed', intensity: DEFAULT_INTENSITY}),
+  bk: Object.freeze({name: 'basket', seed: '#7c3aed'}),
 });
 
 /**

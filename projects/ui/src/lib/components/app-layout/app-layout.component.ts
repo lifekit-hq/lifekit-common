@@ -785,7 +785,7 @@ export class AppLayoutComponent {
   protected readonly overlayTabBarClasses = OVERLAY_TAB_BAR_CLASSES;
 
   constructor() {
-    // The shell puts the design preset in effect (the stored choice, else Lifekit) whatever the app
+    // The shell puts the design preset in effect (the stored choice, else Warm) whatever the app
     // configures; the Design control and `data-preset` need nothing from the app.
     inject(PresetService);
     this.pageFrame.connect(() => this.chrome()?.title ?? '');

@@ -28,8 +28,8 @@ standard preset read lifekit's own CSS:
 - Blank lines around the `@tailwind` directives are the author's choice.
 
 The library lints its own `projects/**/*.{css,scss}` in CI, through `stylelint.config.mjs` at the
-root. It excludes only the generated token files (`projects/tokens/seeds/*.css` and
-`carbon-bridge.css`): their generators own the notation, and `npm run test:tokens` rebuilds them.
+root. It excludes only the generated token files (`projects/tokens/seeds/*.css`):
+their generator owns the notation, and `npm run test:tokens` rebuilds them.
 A disable comment in a stylesheet states its reason after `--`, as for the `lifekit/*` rules.
 
 ## Story-state categories (X2)

@@ -10,10 +10,6 @@ concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
-# @carbon/styles (a tokens devDependency) runs IBM's telemetry postinstall; keep it off in CI.
-env:
-  IBM_TELEMETRY_DISABLED: 'true'
-
 # Every job runs on a pinned image, not `ubuntu-latest`: most of them run Chromium through
 # Playwright, whose `--with-deps` install names apt packages of one Ubuntu release, and the
 # `screens` job compares against baselines whose fonts and anti-aliasing come from that image. Move
@@ -34,6 +30,8 @@ jobs:
       - run: npm ci
       - name: Strategy coverage check
         run: npm run check-strategy
+      - name: Component roster (the library has stopped growing)
+        run: npm run check:roster
       - run: npm run smoke:tokens
       - run: npm run lint
       - name: Stylelint (the shared preset over the token and Storybook CSS)

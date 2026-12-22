@@ -26,17 +26,17 @@ describe('brand colours', () => {
     assert.deepEqual(brandColors(), {
       tile: '#175a6d',
       ink: '#ffffff',
-      surfaceLight: '#f3f5f6',
-      surfaceDark: '#0c1113',
+      surfaceLight: '#faf9f5',
+      surfaceDark: '#262624',
     });
   });
 
   it('follow a token change', () => {
     const css =
-      ":root,\n[data-theme='light'] { --color-accent-700: #112233; --color-text-inverse: #FFF;" +
+      ":root,\n[data-theme='light'] { --color-text-inverse: #FFF;" +
       " --color-surface-bg: #eeeeee; }\n/* dark */\n[data-theme='dark'] { --color-surface-bg: #000000; }";
     assert.deepEqual(brandColors(css), {
-      tile: '#112233',
+      tile: '#175a6d',
       ink: '#fff',
       surfaceLight: '#eeeeee',
       surfaceDark: '#000000',
@@ -44,7 +44,7 @@ describe('brand colours', () => {
   });
 
   it('fail loudly when a token disappears', () => {
-    assert.throws(() => brandColors("[data-theme='light'] {}"), /--color-accent-700/);
+    assert.throws(() => brandColors("[data-theme='light'] {}"), /--color-text-inverse/);
   });
 
   it('drive the emitted SVG and PNG', () => {
@@ -229,6 +229,6 @@ describe('buildBrand', () => {
     assert.equal(fragment.theme_color, colors.surfaceLight);
     assert.equal(fragment.icons.length, 3);
     const head = readFileSync(join(out, 'head.html'), 'utf8');
-    assert.match(head, /content="#0c1113" media="\(prefers-color-scheme: dark\)"/);
+    assert.match(head, /content="#262624" media="\(prefers-color-scheme: dark\)"/);
   });
 });

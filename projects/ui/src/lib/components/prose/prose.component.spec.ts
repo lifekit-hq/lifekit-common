@@ -21,11 +21,11 @@ const ASSUMPTIONS =
 /** An overview page's main column on a desktop screen: the frame's width less the gutter. */
 const OVERVIEW_COLUMN_PX = 1136;
 
-const PLEX_SANS = new URL(
-  '../../../../../../node_modules/@fontsource-variable/ibm-plex-sans/files/ibm-plex-sans-latin-wght-normal.woff2',
+const INSTRUMENT_SANS = new URL(
+  '../../../../../../node_modules/@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2',
   import.meta.url
 );
-const PLEX_FAMILY = 'Plex Sans (prose spec)';
+const SANS_FAMILY = 'Instrument Sans (prose spec)';
 
 /**
  * The unit run loads no stylesheet, so the Tailwind utilities on the host resolve to nothing.
@@ -34,13 +34,13 @@ const PLEX_FAMILY = 'Plex Sans (prose spec)';
  * (a different cap, a utility that is not generated) leaves the copy unbounded.
  */
 const UTILITY_RULES = `
-  cmn-prose { font-family: '${PLEX_FAMILY}'; }
+  cmn-prose { font-family: '${SANS_FAMILY}'; }
   .block { display: block; }
   .text-cmn-sm { font-size: 0.875rem; line-height: 1.5; }
   .text-cmn-xs { font-size: 0.75rem; line-height: 1.5; }
   .leading-relaxed { line-height: 1.625; }
   .break-words { overflow-wrap: break-word; }
-  .max-w-\\[56ch\\] { max-width: 56ch; }
+  .max-w-\\[54ch\\] { max-width: 54ch; }
   .max-w-prose { max-width: 65ch; }
 `;
 
@@ -110,21 +110,21 @@ describe('ProseComponent', () => {
   }
 
   const style = document.createElement('style');
-  let plex: FontFace;
+  let sans: FontFace;
   let fixture: ComponentFixture<unknown>;
 
   const prose = (): HTMLElement =>
     (fixture.nativeElement as HTMLElement).querySelector('cmn-prose') as HTMLElement;
 
   beforeAll(async () => {
-    plex = new FontFace(PLEX_FAMILY, `url(${PLEX_SANS.href})`, {weight: '100 700'});
-    document.fonts.add(await plex.load());
+    sans = new FontFace(SANS_FAMILY, `url(${INSTRUMENT_SANS.href})`, {weight: '400 700'});
+    document.fonts.add(await sans.load());
     style.textContent = UTILITY_RULES;
     document.head.append(style);
   });
 
   afterAll(() => {
-    document.fonts.delete(plex);
+    document.fonts.delete(sans);
     style.remove();
   });
 

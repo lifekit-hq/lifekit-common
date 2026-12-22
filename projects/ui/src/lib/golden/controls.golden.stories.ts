@@ -23,9 +23,8 @@ const KINDS: readonly ButtonVariant[] = [
 ];
 
 /**
- * The golden controls screen: every control of Carbon step 2 (epic #279) in the states the spec
- * names, drawn once so a change to a token or a control moves a pixel here. It is not an app
- * screen, so it is not on the page template; it lists the controls the way Carbon's own pages do.
+ * The golden controls screen: every form control in its states, drawn once so a change to a token
+ * or a control moves a pixel here. It is not an app screen, so it is not on the page template.
  *
  * Hover and focus cannot be reached by a still page, so a wrapper marked `data-force` names the
  * state it holds (`hover` or `focus`); `e2e/screens/controls.spec.ts` forces that pseudo-class on
@@ -186,5 +185,5 @@ const meta: Meta<ControlsGoldenComponent> = {
 export default meta;
 type Story = StoryObj<ControlsGoldenComponent>;
 
-/** Every Carbon-step-2 control in its default, hover, focus, disabled and error states. */
+/** Every form control in its default, hover, focus, disabled and error states. */
 export const Matrix: Story = {};

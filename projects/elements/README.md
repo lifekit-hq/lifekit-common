@@ -174,7 +174,7 @@ framework behaviour, so the layered substrate rule in `docs/STRATEGY.md` makes i
 One-row segmented control for picking one value out of a short list, such as a chart period. A
 `role="radiogroup"` of `role="radio"` cells, not a tablist: choosing a cell changes a value the host
 reads, it does not swap a panel. Cells are equal width, as wide as the widest label and at least
-44px wide, 44px tall below 768px and 40px tall from there up (Carbon's content switcher, one square
+44px wide, 44px tall below 768px and 40px tall from there up (one square
 box with a deep-accent outline that turns grey when disabled), and never wrap. A cell is never narrower than its own label: when the labels need more
 room than the row has, the row scrolls sideways inside its own box (`max-width: 100%`, scrollbar
 hidden) with the chosen cell scrolled into view, so it never widens the page, and in development
@@ -335,22 +335,21 @@ Event: `lk-install-hint-dismiss` — the user dismissed the hint.
 ### `<lk-theme-picker>`
 
 The colour section of Settings > Appearance: the app's own colour, the preset colours, a custom
-colour, and an intensity slider (Quiet / Tinted / Immersive). The whole palette is derived from the
+colour. The whole palette is derived from the
 one colour by the `@lifekit-hq/tokens` engine, so every choice keeps text and controls readable; a
 colour close to a status colour gets a note saying the accent may be read as that status. What the
 colour is allowed to touch: [`docs/design/patterns.md`](../../docs/design/patterns.md#colour).
 
-| Property    | Attribute   | Type     | Default | Description                                    |
-| ----------- | ----------- | -------- | ------- | ---------------------------------------------- |
-| `appSeed`   | `app-seed`  | `string` | `''`    | The app's own colour, offered as "App default" |
-| `seed`      | `seed`      | `string` | `''`    | The user's colour; empty for the app's own     |
-| `intensity` | `intensity` | `number` | `0.12`  | How far the colour tints the surfaces, 0-1     |
+| Property  | Attribute  | Type     | Default | Description                                    |
+| --------- | ---------- | -------- | ------- | ---------------------------------------------- |
+| `appSeed` | `app-seed` | `string` | `''`    | The app's own colour, offered as "App default" |
+| `seed`    | `seed`     | `string` | `''`    | The user's colour; empty for the app's own     |
 
 The element is controlled. Events:
 
-- `lk-theme-picker-change`, `detail: {seed: string | null, intensity: number}` (`seed: null` is
+- `lk-theme-picker-change`, `detail: {seed: string | null}` (`seed: null` is
   the app's own colour). In an Angular app, use `cmn-appearance-settings` from `@lifekit-hq/ui`,
-  which passes it to `AppearanceService.setSeed(seed, intensity)` (or `resetSeed()` for `null`):
+  which passes it to `AppearanceService.setSeed(seed)` (or `resetSeed()` for `null`):
   it caches the choice for the pre-paint script and writes the account where the app syncs.
 
 ```html

@@ -11,15 +11,13 @@ export interface Oklch {
   H: number;
 }
 
-/** A theme: one colour and how far it tints the surfaces (0-1). */
+/** A theme: one colour. */
 export interface SeedChoice {
   seed: string;
-  intensity: number;
 }
 
 export interface DeriveOptions {
   seed: string;
-  intensity?: number;
   mode?: ThemeMode;
   contrast?: ContrastLevel;
 }
@@ -55,8 +53,9 @@ export function derive(options: DeriveOptions): DerivedPalette;
 export function toDeclarations(tokens: Record<string, string>): SeedDeclarations;
 export function toCss(selector: string, tokens: Record<string, string>, indent?: string): string;
 
-export const DEFAULT_INTENSITY: number;
-export const INTENSITY_STOPS: Readonly<{quiet: number; tinted: number; immersive: number}>;
+/** Neutral surfaces of both looks (hex), per mode, which a seed's accent is solved against. */
+export const LOOK_SURFACES: Readonly<Record<'light' | 'dark', readonly string[]>>;
+
 /** Colours with a fixed meaning (asset classes, gain/loss, in/out, categories): no seed rewrites them. */
 export const FIXED_COLOUR_NAMES: readonly string[];
 /**
@@ -66,10 +65,7 @@ export const FIXED_COLOUR_NAMES: readonly string[];
 export const CATEGORY_COLOUR_NAMES: readonly string[];
 
 export const APP_SEEDS: Readonly<
-  Record<
-    'fs' | 'lk' | 'dc' | 'bs' | 'bk',
-    Readonly<{name: string; seed: string; intensity: number}>
-  >
+  Record<'fs' | 'lk' | 'dc' | 'bs' | 'bk', Readonly<{name: string; seed: string}>>
 >;
 export const PRESETS: readonly Readonly<{id: string; name: string; seed: string}>[];
 

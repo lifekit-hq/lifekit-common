@@ -35,7 +35,7 @@ export interface LifekitAppOptions {
   readonly seed?: string;
   /** The app's own preferences store (`accountPreferencesStore()`); default `AppPreferencesStore`. */
   readonly store?: Type<AppearanceStore & {load(): Promise<void>; clear(): void}>;
-  /** A design preset the app brings itself, offered next to Lifekit, Carbon and Linear. */
+  /** A design preset the app brings itself, offered next to Warm and Calm. */
   readonly presets?: readonly DesignPresetOption[];
   /** What's new beyond the version: `url`, `storageKey`, `includeOwnerNotes`, `load`, `storage`. */
   readonly whatsNew?: Omit<WhatsNewConfig, 'version'>;
@@ -57,7 +57,7 @@ const hasMark = (appId: LifekitAppId): appId is BrandApp =>
  * into each piece. It composes, in this order:
  *
  * - `provideAccountAppearance(store)`: appearance synced to the account, the save-failure toast,
- *   the store loaded at start and every design preset offered (Lifekit, Carbon, Linear);
+ *   the store loaded at start and every design preset offered (Warm, Calm);
  * - `provideToastPreferenceErrors(saveErrorMessage)`;
  * - `provideDesignPresets(...presets)`, for the presets the app brings itself;
  * - `provideGatewayAccount({userinfoUrl, signOutUrl, store, ...account})`;

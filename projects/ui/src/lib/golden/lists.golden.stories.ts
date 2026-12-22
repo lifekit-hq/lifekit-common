@@ -57,9 +57,9 @@ const RANGES: readonly SegmentedOption[] = [
 ];
 
 /**
- * The golden lists screen: the list and table family of Carbon step 3 (epic #279) drawn once, so
- * a change to a token or a component moves a pixel here. It is not an app screen, so it is not on
- * the page template; it lists the pieces the way Carbon's own pages do. Hover and focus cannot be
+ * The golden lists screen: the list and table family drawn once, so a change to a token or a
+ * component moves a pixel here. It is not an app screen, so it is not on the page template. Hover
+ * and focus cannot be
  * reached by a still page, so a wrapper marked `data-force` names the state it holds;
  * `e2e/screens/lists.spec.ts` forces that pseudo-class on the control inside it. The row marked
  * `data-swipe` is swiped open by a real touch in the same spec (one row only: a second touch
@@ -297,5 +297,5 @@ const meta: Meta<ListsGoldenComponent> = {
 export default meta;
 type Story = StoryObj<ListsGoldenComponent>;
 
-/** Every Carbon-step-3 list and table piece, once: tabs, switcher, search, rows, table. */
+/** Every list and table piece, once: tabs, switcher, search, rows, table. */
 export const Matrix: Story = {};

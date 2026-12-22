@@ -12,7 +12,7 @@ import type {InputSize} from '../input/input.component';
 
 // The same filled field as `cmn-input` (see there): fill, bottom border only, inset outline on focus.
 const BASE_CLASSES =
-  'block w-full resize-y rounded-cmn-role-field border-solid border-cmn-field-frame border-cmn-field-border font-base bg-cmn-field text-text-primary ' +
+  'block w-full resize-y rounded-cmn-role-field border-solid border border-cmn-field-border font-base bg-cmn-field text-text-primary ' +
   'placeholder:text-text-placeholder [&:read-write]:hover:bg-surface-hover ' +
   'focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-border-focus ' +
   'disabled:cursor-not-allowed disabled:resize-none disabled:border-border-default ' +

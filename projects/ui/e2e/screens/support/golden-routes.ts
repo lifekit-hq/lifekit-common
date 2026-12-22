@@ -2,8 +2,8 @@ import {type BaselineRoute} from '@lifekit-hq/tokens/screen';
 import {type Page} from '@playwright/test';
 
 // The golden screens as baseline routes, shared by the default specs (`templates.spec.ts`,
-// `controls.spec.ts`, `lists.spec.ts`, `shell.spec.ts`) and the other presets' (`carbon.spec.ts`,
-// `linear.spec.ts`). A preset is the Storybook toolbar's `preset` global: leave it out for Lifekit,
+// `controls.spec.ts`, `lists.spec.ts`, `shell.spec.ts`) and the other presets' (`calm.spec.ts`).
+// A preset is the Storybook toolbar's `preset` global: leave it out for Warm,
 // the default an app gets with no attribute, and each route is the plain story with a baseline named
 // `<screen>`; pass an id and each route is the same story under that preset, its baseline named
 // `<preset>-<screen>`.
@@ -12,7 +12,7 @@ const STORYBOOK_THEME = {light: 'light', dark: 'dark'} as const;
 
 type Scheme = keyof typeof STORYBOOK_THEME;
 
-/** The `globals` query value for a scheme and an optional preset (`theme:dark;preset:lifekit`). */
+/** The `globals` query value for a scheme and an optional preset (`theme:dark;preset:calm`). */
 function globals(scheme: Scheme, preset?: string): string {
   const theme = `theme:${STORYBOOK_THEME[scheme]}`;
   return preset ? `${theme};preset:${preset}` : theme;

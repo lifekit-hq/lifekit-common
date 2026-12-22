@@ -21,6 +21,16 @@ two questions that were in scope of this audit:
 This document covers only the **remaining decisions** for the Angular components in
 `projects/ui/src/lib/components/`.
 
+## The library has stopped growing
+
+Ruled 2026-12-21: keep the components the library has and add no new generic control. An app takes
+a new control from Angular Material, themed by
+[`material-bridge.css`](../projects/tokens/README.md). A piece only one app uses lives in that app.
+A control that needs real rework is rebuilt over Angular Material or Angular Aria. This overrides
+rules 2 and 3 below wherever they would add a component. `scripts/check-component-roster.mjs`
+enforces it against [`component-roster.json`](component-roster.json): what the library declared when
+growth stopped, plus an `added` entry, naming two apps, for a shared pattern or a rebuild.
+
 ## Layered substrate rule
 
 Components are split by whether they carry framework behaviour. This replaces the earlier
@@ -144,7 +154,7 @@ Counts are a point-in-time measurement; re-measure before relying on them for a 
 | page-header         | fs 15 · dash 5                                                                  | interactive | keep-own        | Depends on `ButtonComponent` internally; action button with loading/disabled state                                                                                                                                                                    |
 | page-scroll         | new (added for the fill-scroll contract); fs 0 · dash 0                         | interactive | keep-own        | Focusable scroll region (`tabindex=0`, optional `role=region` + label) that takes the height a `fill` page has left; the one scroller on a list page                                                                                                  |
 | price-block         | new (added for the price block mechanics, #265); fs 0 · dash 0                  | interactive | keep-own        | Price, a change pill coloured by the period's sign, dotted baseline, underlined period tabs and a crosshair with one combined pill, on `chart-frame`; composes `tag` and `icon` and the `charts-core` price builders, so it stays Angular             |
-| prose               | new (added for body copy in a page, #327); fs 0 · dash 0                        | templated   | keep-own        | Projects a page's body copy (an intro, a disclaimer, `<p>` paragraphs) and owns its text measure (56ch cap, paragraph gap) so a long paragraph stays under the `line-length` aim in any page kind; a block of `cmn-page`, so it stays Angular with it |
+| prose               | new (added for body copy in a page, #327); fs 0 · dash 0                        | templated   | keep-own        | Projects a page's body copy (an intro, a disclaimer, `<p>` paragraphs) and owns its text measure (54ch cap, paragraph gap) so a long paragraph stays under the `line-length` aim in any page kind; a block of `cmn-page`, so it stays Angular with it |
 | push-row            | new (added for the notification opt-in, #308); fs 0 · dash 0                    | interactive | keep-own        | Switch plus inline alert driven by `PushSubscriptionService` and the app's `PUSH_BACKEND` (async subscribe/register with failure rollback); composes `toggle` and `alert`, so it stays Angular                                                        |
 | search-input        | new (added for ledger filter bar); fs 0 · dash 0                                | interactive | keep-own        | `ControlValueAccessor` over native `type=search` with leading icon and clear button; Angular forms integration, depends on `icon`                                                                                                                     |
 | secret-reveal       | new (added for the shown-once secret, #307); fs 0 · dash 0                      | interactive | keep-own        | Warning, mono secret block with `copy-button`, optional Share through `navigator.share`, and Done; the secret is an input and never stored, so Done is the host's cue to drop it; composes `alert`, `button` and `copy-button`, so it stays Angular   |

@@ -28,12 +28,13 @@ describe('TypographyDirective', () => {
     return (fixture.nativeElement as HTMLElement).querySelector('p') as HTMLElement;
   }
 
+  // Intent: the serif is for display and headline sizes only; title-size text keeps the text font.
   it.each<[TypographyLevel, string[]]>([
     ['display', ['font-headline', 'text-cmn-4xl', 'tracking-tight']],
     ['h1', ['font-headline', 'text-cmn-3xl']],
     ['h2', ['font-headline', 'text-cmn-2xl']],
-    ['h3', ['font-headline', 'text-cmn-lg']],
-    ['h4', ['font-headline', 'text-cmn-lg']],
+    ['h3', ['font-sans', 'text-cmn-lg']],
+    ['h4', ['font-sans', 'text-cmn-lg']],
     ['body', ['font-base', 'text-cmn-md']],
     ['small', ['font-base', 'text-cmn-sm']],
     ['caption', ['font-base', 'text-cmn-xs', 'text-text-secondary']],

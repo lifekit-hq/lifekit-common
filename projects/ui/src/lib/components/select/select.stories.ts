@@ -253,13 +253,13 @@ export const BesideInput: Story = {
     },
     template: `
       <div class="flex flex-wrap items-end gap-cmn-4" data-control-row>
-        <cmn-form-field class="w-44" label="Amount">
+        <cmn-form-field class="w-48" label="Amount">
           <cmn-input placeholder="0.00" />
         </cmn-form-field>
-        <cmn-form-field class="w-44" label="Account">
+        <cmn-form-field class="w-48" label="Account">
           <cmn-select [options]="accounts" [(ngModel)]="account" aria-label="Account" />
         </cmn-form-field>
-        <cmn-form-field class="w-44" label="Category">
+        <cmn-form-field class="w-48" label="Category">
           <cmn-select
             [options]="categories"
             [(ngModel)]="category"
@@ -267,7 +267,7 @@ export const BesideInput: Story = {
             aria-label="Category"
           />
         </cmn-form-field>
-        <cmn-form-field class="w-44" label="Labels">
+        <cmn-form-field class="w-48" label="Labels">
           <cmn-select
             [options]="categories"
             [(ngModel)]="tags"

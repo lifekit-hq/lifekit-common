@@ -180,12 +180,12 @@ describe('TopBarComponent', () => {
 
   it('should render a solid header with no safe-area padding by default', () => {
     const header = fixture.nativeElement.querySelector('header') as HTMLElement;
-    expect(header.classList).toContain('bg-surface-card');
+    expect(header.classList).toContain('bg-surface-side');
     expect(header.className).not.toContain('safe-area-inset-top');
     expect(header.className).not.toContain('backdrop-blur');
   });
 
-  it("should be Carbon's 48px header from md, with 48px square buttons that abut the right edge", () => {
+  it('should be the large layout step from md, with square buttons that abut the right edge', () => {
     const header = fixture.nativeElement.querySelector('header') as HTMLElement;
     expect(header.classList).toContain('md:h-cmn-size-lg');
     expect(header.classList).toContain('md:pr-0');
@@ -239,7 +239,7 @@ describe('TopBarComponent', () => {
     expect(header.classList).toContain('pt-[env(safe-area-inset-top)]');
     expect(header.classList).toContain('backdrop-blur-md');
     expect(header.className).toContain('bg-[color-mix(');
-    expect(header.classList).not.toContain('bg-surface-card');
+    expect(header.classList).not.toContain('bg-surface-side');
   });
 
   describe('page chrome', () => {

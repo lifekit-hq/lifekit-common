@@ -1,0 +1,119 @@
+/* Preset "calm": dark-friendly, dense, quiet (owner pick 2026-11-10, lifekit-common#347), the one
+   second look next to the Warm base. It owns neutral surfaces, text and borders (the card's Calm
+   table), geometry, density, type and the anatomy hooks; it sets no accent role, so an app's seed
+   (seeds/<app>.css) keeps its own accent under it. Dark-first is the app's call: an app that wants
+   it opts in with data-preset="calm" and boots with data-theme="dark".
+   - Type: Inter, the variable file with its optical-size axis, so a heading is drawn in the Display
+     cut and body text in the text cut (font-optical-sizing is auto). Tabular figures come from the
+     `tabular-nums` the figures already carry.
+   - Density: a desktop row and a compact control are 32px. Below 768px nothing here applies, so a
+     phone keeps Warm's 44px touch floor.
+   - Surfaces: a 1px low-contrast hairline holds a card, never a shadow; a fill marks a selected row.
+   - Accent restraint: the accent shows only for what is active and the primary action; the
+     secondary button and the chosen segment are neutral; green and red stay money's.
+     test/calm.spec.mjs holds this. */
+@import '@fontsource-variable/inter/opsz.css';
+
+:root[data-preset='calm'] {
+  /* Reference tokens */
+  --font-sans: 'Inter Variable', 'Inter', system-ui, sans-serif;
+  --font-display: 'Inter Variable', 'Inter', system-ui, sans-serif;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --color-surface-bg: #fcfcfc;
+  --color-surface-side: #f5f5f6;
+  --color-surface-card: #ffffff;
+  --color-surface-raised: #eeeef0;
+  --color-surface-hover: #e3e3e6;
+  --color-text-primary: #1d1d20;
+  --color-text-secondary: #5f626a;
+  --color-text-disabled: #696c74;
+  --color-text-placeholder: #696c74;
+  --color-border-default: #e5e5e8;
+  --color-border-strong: #86888f;
+  --cmn-nav-rail-width: 48px;
+  --cmn-duration-short: 100ms;
+  --cmn-duration-medium: 160ms;
+  --cmn-duration-long: 240ms;
+  --cmn-field-bg: var(--color-surface-card);
+  --cmn-nav-active-bg: var(--color-surface-hover);
+
+  /* Side nav: a 32px row, 6px radius, inset 8px, selected by a quiet fill (no leading bar) */
+  --cmn-nav-inset: 8px;
+  --cmn-nav-gap: 2px;
+  --cmn-nav-item-radius: var(--radius-md);
+
+  /* Button: medium weight, a neutral secondary held by a hairline */
+  --cmn-btn-weight: 500;
+  --cmn-btn-secondary-bg: var(--color-surface-raised);
+  --cmn-btn-secondary-fg: var(--color-text-primary);
+  --cmn-btn-secondary-hover: var(--color-surface-hover);
+  --cmn-btn-secondary-border: var(--color-border-default);
+
+  /* Segmented: a rounded outline, the chosen cell a neutral fill (accent is not for a choice) */
+  --cmn-segmented-radius: var(--radius-md);
+  --cmn-segmented-cell-radius: var(--radius-sm);
+  --cmn-segmented-outline: var(--color-border-strong);
+  --cmn-segmented-active-bg: var(--color-surface-hover);
+  --cmn-segmented-active-fg: var(--color-text-primary);
+
+  /* Toggle: 36 x 20, the accent when on */
+  --cmn-toggle-w: 36px;
+  --cmn-toggle-h: 20px;
+  --cmn-toggle-thumb: 16px;
+  --cmn-toggle-pad: 2px;
+  --cmn-toggle-on: var(--color-accent-default);
+
+  /* Alert stripe and the table header: a thin stripe, no header fill */
+  --cmn-alert-stripe: 2px;
+  --cmn-table-head-bg: transparent;
+}
+
+:root[data-preset='calm'][data-theme='dark'] {
+  --color-surface-bg: #0f1011;
+  --color-surface-side: #0b0c0d;
+  --color-surface-card: #151618;
+  --color-surface-raised: #202226;
+  --color-surface-hover: #2a2c31;
+  --color-text-primary: #f7f8f8;
+  --color-text-secondary: #90959e;
+  --color-text-disabled: #90959e;
+  --color-text-placeholder: #90959e;
+  --color-border-default: #26282c;
+  --color-border-strong: #6f737b;
+}
+
+@media (prefers-contrast: more) {
+  :root[data-preset='calm'] {
+    --color-surface-hover: #e3e3e6;
+    --color-text-primary: #1d1d20;
+    --color-text-secondary: #45484f;
+    --color-text-disabled: #45484f;
+    --color-text-placeholder: #45484f;
+    --color-border-default: #a9a9ac;
+    --color-border-strong: #696b72;
+  }
+
+  :root[data-preset='calm'][data-theme='dark'] {
+    --color-surface-hover: #2a2c31;
+    --color-text-primary: #f7f8f8;
+    --color-text-secondary: #b4bac3;
+    --color-text-disabled: #b4bac3;
+    --color-text-placeholder: #b4bac3;
+    --color-border-default: #4f5155;
+    --color-border-strong: #868a92;
+  }
+}
+
+/* Desktop density. Phone width keeps Warm's sizes, which clear the 44px floor. */
+@media (min-width: 768px) {
+  :root[data-preset='calm'] {
+    --cmn-size-xs: 20px;
+    --cmn-size-sm: 28px;
+    --cmn-size-md: 32px;
+    --cmn-size-lg: 36px;
+    --cmn-control-h: 32px;
+    --cmn-nav-item-h: 32px;
+  }
+}

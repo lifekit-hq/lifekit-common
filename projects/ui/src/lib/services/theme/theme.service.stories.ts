@@ -7,7 +7,7 @@ import {
 } from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {type LkThemeChoice, LkThemePicker} from '@lifekit-hq/elements';
-import {APP_SEEDS, DEFAULT_INTENSITY} from '@lifekit-hq/tokens/engine';
+import {APP_SEEDS} from '@lifekit-hq/tokens/engine';
 import type {Meta, StoryObj} from '@storybook/angular';
 
 import {AreaChartComponent} from '../../components/area-chart/area-chart.component';
@@ -58,12 +58,10 @@ const CHART_SEGMENTS = [
         <lk-theme-picker
           [attr.app-seed]="appSeed"
           [seed]="seed()?.seed ?? ''"
-          [intensity]="seed()?.intensity ?? defaultIntensity"
           (lk-theme-picker-change)="onSeed($event)"
         />
         <p class="mt-cmn-3 text-cmn-sm text-text-secondary">
-          seed: {{ seed()?.seed ?? 'app default' }}, intensity:
-          {{ seed()?.intensity ?? defaultIntensity }}
+          seed: {{ seed()?.seed ?? 'app default' }}
         </p>
       </cmn-card>
 
@@ -71,8 +69,8 @@ const CHART_SEGMENTS = [
         <p class="mb-cmn-3 font-headline text-cmn-lg text-text-primary">Where the colour shows</p>
         <p class="mb-cmn-4 text-cmn-sm text-text-secondary">
           Every token below is read from <code>&#64;lifekit-hq/tokens</code>; a seed re-derives the
-          whole palette, but the colour itself shows only on the primary action, links, selection,
-          focus and chart series 1. Deltas stay green and red whatever the seed.
+          accent and chart roles, and the colour itself shows only on the primary action, links,
+          selection, focus and chart series 1. Deltas stay green and red whatever the seed.
         </p>
         <div class="mb-cmn-4 flex flex-wrap items-center gap-cmn-2">
           <cmn-button>primary</cmn-button>
@@ -116,7 +114,6 @@ class StoryThemePanelComponent {
   protected readonly preference = signal<ThemePreference>(this.themeService.getPreference());
   protected readonly seed = signal<ThemeSeed | null>(this.themeService.getSeed());
   protected readonly appSeed = APP_SEEDS.fs.seed;
-  protected readonly defaultIntensity = DEFAULT_INTENSITY;
   protected readonly series = SERIES;
   protected readonly areaSeries = CHART_SERIES;
   protected readonly segments = CHART_SEGMENTS;
@@ -141,9 +138,9 @@ class StoryThemePanelComponent {
 
   /** Settings > Appearance wiring: the picker reports, the service applies and persists. */
   protected onSeed(event: Event): void {
-    const {seed, intensity} = (event as CustomEvent<LkThemeChoice>).detail;
+    const {seed} = (event as CustomEvent<LkThemeChoice>).detail;
     if (seed) {
-      this.themeService.setSeed(seed, intensity);
+      this.themeService.setSeed(seed);
     } else {
       this.themeService.resetSeed();
     }

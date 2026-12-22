@@ -32,14 +32,14 @@ const NAV_LINK_CLASSES =
   template: `
     <aside
       [ngClass]="[
-        'flex flex-col h-full border-r border-cmn-shell bg-surface-card',
+        'flex flex-col h-full border-r border-cmn-shell bg-surface-side',
         isCollapsed() ? 'w-cmn-nav-rail' : 'w-cmn-nav',
       ]"
     >
       <!-- Logo / toggle: the header's height, so the two read as one band -->
       <div [ngClass]="headerClass()">
         @if (!isCollapsed()) {
-          <span class="font-headline text-cmn-sm font-semibold text-text-primary tracking-tight">
+          <span class="font-sans text-cmn-sm font-semibold text-text-primary tracking-tight">
             {{ brand() }}
           </span>
         }
@@ -164,13 +164,13 @@ export class SidebarNavComponent {
   }
 
   /**
-   * Carbon's side-nav link: 32px tall (a touch target on a coarse pointer), the icon on the 16px
-   * inset that keeps it centred in the 48px rail, a hover fill, and a selected link that fills,
-   * takes the primary text colour in semibold and draws a 3px bar on its leading edge.
+   * A side-nav link: `--cmn-nav-item-h` tall (a touch target on a coarse pointer), the icon on the
+   * inset that keeps it centred in the rail, a hover fill, and a selected link that fills with
+   * `--cmn-nav-active-bg` and takes the primary text colour in semibold.
    */
   public navItemClass(item: NavItem): string {
     const isActive = this.activeRoute() === item.route;
-    const active = 'bg-cmn-nav-active font-semibold text-text-primary shadow-cmn-nav-active';
+    const active = 'bg-cmn-nav-active font-semibold text-text-primary';
     const inactive = 'text-text-secondary hover:bg-surface-hover hover:text-text-primary';
     return `${NAV_LINK_CLASSES} ${isActive ? active : inactive}`;
   }

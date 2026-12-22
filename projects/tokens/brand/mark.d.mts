@@ -23,6 +23,5 @@ export declare function fullBleedSvg(options: MarkOptions): string;
 
 /** The tile and ink a seeded app's static icons wear (light theme). */
 export declare function seedMarkColors(
-  seed: string,
-  intensity?: number
+  seed: string
 ): {tile: string; ink: string};

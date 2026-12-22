@@ -510,8 +510,8 @@ export interface PriceChartTokens {
 export function resolvePriceChartTokens(): PriceChartTokens {
   return {
     fontFamily: chartFontFamily(),
-    textSecondary: cssVar('--color-text-secondary', '#46565e'),
-    borderDefault: cssVar('--color-border-default', '#d9e0e3'),
+    textSecondary: cssVar('--color-text-secondary', '#5e5d59'),
+    borderDefault: cssVar('--color-border-default', '#e8e6dc'),
     surface: cssVar('--color-surface-card', '#ffffff'),
     success: cssVar('--color-status-success', '#0e7446'),
     error: cssVar('--color-status-error', '#bb2530'),

@@ -110,7 +110,7 @@ export class LkSegmented extends LitElement {
       display: none;
     }
 
-    /* Carbon's content switcher: equal columns as wide as the widest label (at least 44px) in one
+    /* A segmented control: equal columns as wide as the widest label (at least 44px) in one
        square box with a 1px deep-accent outline (grey when disabled); cells 40px tall from 768px up, 44px
        below; fills the container when that is wider, and scrolls inside it rather than squeeze a
        label. */
@@ -121,12 +121,12 @@ export class LkSegmented extends LitElement {
       grid-auto-columns: minmax(2.75rem, 1fr);
       width: max-content;
       min-width: 100%;
-      outline: 1px solid var(--color-accent-900, #0f3846);
+      outline: 1px solid var(--color-accent-900, #652810);
       outline-offset: -1px;
     }
 
     .group[aria-disabled='true'] {
-      outline-color: var(--color-border-default, #d9e0e3);
+      outline-color: var(--color-border-default, #e8e6dc);
     }
 
     .cell {
@@ -136,7 +136,7 @@ export class LkSegmented extends LitElement {
       border: 0;
       border-radius: 0;
       background: transparent;
-      color: var(--color-text-secondary, #46565e);
+      color: var(--color-text-secondary, #5e5d59);
       font: inherit;
       font-weight: 500;
       white-space: nowrap;
@@ -153,27 +153,27 @@ export class LkSegmented extends LitElement {
     }
 
     .cell:hover:not(:disabled):not([aria-checked='true']) {
-      background: var(--color-surface-hover, #dce3e6);
-      color: var(--color-text-primary, #0f1a1f);
+      background: var(--color-surface-hover, #e8e5da);
+      color: var(--color-text-primary, #141413);
     }
 
     .cell[aria-checked='true'] {
-      background: var(--color-accent-900, #0f3846);
+      background: var(--color-accent-900, #652810);
       color: var(--color-text-inverse, #ffffff);
       font-weight: 600;
     }
 
     .cell[aria-checked='true']:disabled {
-      background: var(--color-surface-raised, #e8edef);
+      background: var(--color-surface-raised, #f0eee6);
     }
 
     .cell:disabled {
-      color: var(--color-text-disabled, #66757c);
+      color: var(--color-text-disabled, #6b6a63);
       cursor: not-allowed;
     }
 
     .cell:focus-visible {
-      outline: 2px solid var(--color-border-focus, #1d6f85);
+      outline: 2px solid var(--color-border-focus, #c15f3b);
       outline-offset: -2px;
     }
   `;

@@ -53,7 +53,7 @@ describe('LkSegmented', () => {
     );
   });
 
-  it("marks the chosen cell with the deep-accent fill, square, as Carbon's content switcher does", async () => {
+  it('marks the chosen cell with the deep-accent fill, square', async () => {
     const el = await mount();
     el.style.setProperty('--color-accent-900', 'rgb(1, 2, 3)');
     el.style.setProperty('--color-text-inverse', 'rgb(4, 5, 6)');

@@ -7,18 +7,23 @@
  * (`@lifekit-hq/tokens/brand/theme-script`) applies them before first paint without shipping the
  * engine inline:
  *
- *   cmn-theme-seed = {"v": 1, "seed": "#4f46e5", "intensity": 0.12,
+ *   cmn-theme-seed = {"v": 2, "seed": "#4f46e5",
  *                     "css": {"light": {"--color-…": "#…"}, "dark": …, "light-more": …, "dark-more": …}}
  */
 import {normalizeHex} from './colour.mjs';
 import {derive, toDeclarations} from './derive.mjs';
-import {DEFAULT_INTENSITY} from './presets.mjs';
 
 /** localStorage key of a user's colour, next to `cmn-theme`. Per device, never synced. */
 export const SEED_STORAGE_KEY = 'cmn-theme-seed';
 
-/** Bumped when the cached shape changes; the pre-paint script ignores any other version. */
-export const SEED_CACHE_VERSION = 1;
+/**
+ * Bumped when the cached shape changes; the pre-paint script ignores any other version. Version 1
+ * also cached surfaces, text, borders and status, which would paint over the look's own.
+ */
+export const SEED_CACHE_VERSION = 2;
+
+/** Versions whose stored seed still reads; their `css` is re-derived. */
+const READABLE_VERSIONS = [1, SEED_CACHE_VERSION];
 
 /** The cached variants: theme, plus `-more` for `prefers-contrast: more`. */
 export const SEED_VARIANTS = Object.freeze(['light', 'dark', 'light-more', 'dark-more']);
@@ -28,13 +33,10 @@ export function seedVariant(mode, contrast = 'standard') {
   return contrast === 'more' ? `${mode}-more` : mode;
 }
 
-/** `{seed, intensity}` with the seed normalised and the intensity clamped, or `null`. */
+/** `{seed}` with the seed normalised, or `null`. */
 export function normalizeSeedChoice(choice) {
   const seed = normalizeHex(choice?.seed);
-  if (!seed) return null;
-  const raw = Number(choice.intensity ?? DEFAULT_INTENSITY);
-  const intensity = Number.isFinite(raw) ? Math.min(1, Math.max(0, raw)) : DEFAULT_INTENSITY;
-  return {seed, intensity};
+  return seed ? {seed} : null;
 }
 
 /** The declarations for every cached variant of a choice. */
@@ -54,7 +56,7 @@ export function seedVariants(choice) {
 export function readStoredSeed(storage) {
   try {
     const parsed = JSON.parse(storage.getItem(SEED_STORAGE_KEY) ?? 'null');
-    return parsed?.v === SEED_CACHE_VERSION ? normalizeSeedChoice(parsed) : null;
+    return READABLE_VERSIONS.includes(parsed?.v) ? normalizeSeedChoice(parsed) : null;
   } catch {
     return null;
   }

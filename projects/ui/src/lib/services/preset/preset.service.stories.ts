@@ -17,7 +17,7 @@ import {DEFAULT_PRESET, PresetService, provideDesignPresets} from './preset.serv
  * values (radius, control height); the second is the hooks, the anatomy a value cannot change: a
  * framed field, a card held by a shadow, a tinted tab row with a filled tab, a tonal secondary
  * button, a pill segmented control and a wider toggle. The real presets live in
- * `@lifekit-hq/tokens/presets/` (Lifekit, the default; Linear; Carbon is the base `theme.css` declares).
+ * `@lifekit-hq/tokens/presets/` (Calm; Warm, the default, is the base `theme.css` declares).
  */
 const DEMO_PRESET_CSS = `
 :root[data-preset='demo'] {
@@ -26,8 +26,6 @@ const DEMO_PRESET_CSS = `
   --radius-lg: 16px;
   --cmn-control-h: 44px;
 
-  --cmn-field-border-width: 1px;
-  --cmn-select-border-width: 1px;
   --cmn-card-border-color: transparent;
   --cmn-card-shadow: 0 1px 3px rgb(0 0 0 / 0.14);
   --cmn-float-border-color: transparent;
@@ -109,7 +107,7 @@ const OPTIONS = [
         <p class="mb-cmn-4 text-cmn-sm text-text-secondary">
           Nothing below knows about presets. Choosing Demo swaps token values (corners, control
           height) and the hooks (field frame, card shadow, tab style, secondary button, toggle
-          geometry), so the same components change anatomy; choosing Lifekit puts them back.
+          geometry), so the same components change anatomy; choosing Warm puts them back.
         </p>
         <div class="mb-cmn-4 flex flex-wrap items-center gap-cmn-2">
           <cmn-button>Primary</cmn-button>
@@ -168,9 +166,9 @@ type Story = StoryObj<StoryPresetPanelComponent>;
 
 /**
  * The design preset is a root attribute, `data-preset`, next to `data-theme`; no attribute is
- * Lifekit. `PresetService` sets it, persists it under `cmn-preset` and the pre-paint script restores
- * it before first paint. Every app offers Lifekit and Carbon; pick Demo (a preset defined in this
- * story only), Carbon and Lifekit to watch the same components change with no component change. In the toolbar, the Design global previews every
+ * Warm. `PresetService` sets it, persists it under `cmn-preset` and the pre-paint script restores
+ * it before first paint. Every app offers Warm and Calm; pick Demo (a preset defined in this
+ * story only), Calm and Warm to watch the same components change with no component change. In the toolbar, the Design global previews every
  * story in a preset the same way.
  */
 export const Playground: Story = {};

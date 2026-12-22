@@ -369,7 +369,7 @@ test.describe(`phone ${NARROW_PHONE.width}x${NARROW_PHONE.height}`, () => {
 });
 
 // The shell follows the device: the tab bar for a phone (landscape too), the sidebar as a rail from
-// 600px (the default Lifekit preset's 64px rail; Carbon's is 48px), the full 256px sidebar from 840px. `isMobile` + `hasTouch` make
+// 600px (Warm's 64px rail), the full 256px sidebar from 840px. `isMobile` + `hasTouch` make
 // Chromium report a coarse pointer.
 const RAIL_WIDTH = 64;
 const SIDEBAR_WIDTH = 256;

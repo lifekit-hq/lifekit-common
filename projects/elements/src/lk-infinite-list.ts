@@ -112,7 +112,7 @@ export class LkInfiniteList extends LitElement {
       gap: var(--space-3, 0.75rem);
       box-sizing: border-box;
       padding: var(--space-3, 0.75rem) var(--space-4, 1rem);
-      border-bottom: 1px solid var(--color-border-default, #d9e0e3);
+      border-bottom: 1px solid var(--color-border-default, #e8e6dc);
     }
 
     .row:last-child {
@@ -124,7 +124,7 @@ export class LkInfiniteList extends LitElement {
       position: relative;
       overflow: hidden;
       flex: none;
-      background-color: var(--color-skeleton, var(--color-surface-raised, #e8edef));
+      background-color: var(--color-skeleton, var(--color-surface-raised, #f0eee6));
     }
 
     .disc {
@@ -207,22 +207,22 @@ export class LkInfiniteList extends LitElement {
       gap: var(--space-3, 0.75rem);
       min-height: var(--size-touch, 44px);
       padding: var(--space-2, 0.5rem) var(--space-4, 1rem);
-      color: var(--color-text-secondary, #46565e);
+      color: var(--color-text-secondary, #5e5d59);
       text-align: center;
     }
 
     .note.error {
-      color: var(--color-text-primary, #0f1a1f);
+      color: var(--color-text-primary, #141413);
     }
 
     button {
       min-width: var(--size-touch, 44px);
       min-height: var(--size-touch, 44px);
       padding: 0 var(--space-4, 1rem);
-      border: 1px solid var(--color-border-default, #d9e0e3);
+      border: 1px solid var(--color-border-default, #e8e6dc);
       border-radius: var(--radius-md, 0);
       background: var(--color-surface-card, #ffffff);
-      color: var(--color-accent-default, #175a6d);
+      color: var(--color-accent-default, #a64c2b);
       font: inherit;
       font-weight: 500;
       cursor: pointer;
@@ -231,11 +231,11 @@ export class LkInfiniteList extends LitElement {
     }
 
     button:hover {
-      background: var(--color-surface-hover, #dce3e6);
+      background: var(--color-surface-hover, #e8e5da);
     }
 
     button:focus-visible {
-      outline: 2px solid var(--color-border-focus, #1d6f85);
+      outline: 2px solid var(--color-border-focus, #c15f3b);
       outline-offset: 2px;
     }
 

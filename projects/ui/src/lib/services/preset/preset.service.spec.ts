@@ -10,7 +10,7 @@ import {
   provideDesignPresets,
 } from './preset.service';
 
-const CARBON: DesignPresetOption = {id: 'carbon', label: 'Carbon'};
+const CALM: DesignPresetOption = {id: 'calm', label: 'Calm'};
 const BRAND: DesignPresetOption = {id: 'brand', label: 'Brand'};
 const SOFT: DesignPresetOption = {id: 'soft', label: 'Soft'};
 
@@ -80,10 +80,10 @@ const attribute = (): string | null => document.documentElement.getAttribute('da
 describe('PresetService', () => {
   afterEach(() => document.documentElement.removeAttribute('data-preset'));
 
-  it('is Lifekit with no attribute and nothing stored by default', () => {
+  it('is Warm with no attribute and nothing stored by default', () => {
     const {service, storage} = build({});
     expect(service.preset()).toBe(DEFAULT_PRESET);
-    expect(DEFAULT_PRESET).toBe('lifekit');
+    expect(DEFAULT_PRESET).toBe('warm');
     expect(attribute()).toBeNull();
     expect(storage.getItem('cmn-preset')).toBeNull();
   });
@@ -91,99 +91,82 @@ describe('PresetService', () => {
   it('offers every preset the library ships with no configuration', () => {
     const {service} = build({});
     expect(service.available).toEqual([
-      {id: 'lifekit', label: 'Lifekit'},
-      {id: 'carbon', label: 'Carbon'},
-      {id: 'linear', label: 'Linear'},
+      {id: 'warm', label: 'Warm'},
+      {id: 'calm', label: 'Calm'},
     ]);
   });
 
   it('keeps the shipped presets first and ignores a repeat of any among the provided presets', () => {
     const {service} = build({
-      offered: [
-        BRAND,
-        {id: 'lifekit', label: 'Other'},
-        {id: 'carbon', label: 'Other'},
-        {id: 'linear', label: 'Other'},
-        SOFT,
-      ],
+      offered: [BRAND, {id: 'warm', label: 'Other'}, {id: 'calm', label: 'Other'}, SOFT],
     });
-    expect(service.available.map(p => p.id)).toEqual([
-      'lifekit',
-      'carbon',
-      'linear',
-      'brand',
-      'soft',
-    ]);
-    expect(service.available.map(p => p.label).slice(0, 3)).toEqual([
-      'Lifekit',
-      'Carbon',
-      'Linear',
-    ]);
+    expect(service.available.map(p => p.id)).toEqual(['warm', 'calm', 'brand', 'soft']);
+    expect(service.available.map(p => p.label).slice(0, 2)).toEqual(['Warm', 'Calm']);
   });
 
-  it('applies Linear with nothing provided, as the app has no way to offer it otherwise', () => {
+  it('applies Calm with nothing provided, as the app has no way to offer it otherwise', () => {
     const {service} = build({});
-    service.setPreset('linear');
-    expect(attribute()).toBe('linear');
+    service.setPreset('calm');
+    expect(attribute()).toBe('calm');
   });
 
   it('sets data-preset, publishes the signal and persists a chosen preset', () => {
     const {service, storage} = build({});
-    service.setPreset('carbon');
-    expect(attribute()).toBe('carbon');
-    expect(service.preset()).toBe('carbon');
-    expect(service.getPreset()).toBe('carbon');
-    expect(storage.getItem('cmn-preset')).toBe('carbon');
+    service.setPreset('calm');
+    expect(attribute()).toBe('calm');
+    expect(service.preset()).toBe('calm');
+    expect(service.getPreset()).toBe('calm');
+    expect(storage.getItem('cmn-preset')).toBe('calm');
   });
 
-  it('goes back to Lifekit by removing the attribute and storing lifekit as the choice', () => {
+  it('goes back to Warm by removing the attribute and storing warm as the choice', () => {
     const {service, storage} = build({});
-    service.setPreset('carbon');
-    service.setPreset('lifekit');
+    service.setPreset('calm');
+    service.setPreset('warm');
     expect(attribute()).toBeNull();
-    expect(service.preset()).toBe('lifekit');
-    expect(storage.getItem('cmn-preset')).toBe('lifekit');
+    expect(service.preset()).toBe('warm');
+    expect(storage.getItem('cmn-preset')).toBe('warm');
   });
 
-  it('stores an explicit Lifekit pick even when nothing was stored before', () => {
+  it('stores an explicit Warm pick even when nothing was stored before', () => {
     const {service, storage} = build({});
     expect(storage.getItem('cmn-preset')).toBeNull();
-    service.setPreset('lifekit');
-    expect(storage.getItem('cmn-preset')).toBe('lifekit');
+    service.setPreset('warm');
+    expect(storage.getItem('cmn-preset')).toBe('warm');
   });
 
-  it('keeps a Lifekit pick across a reload on an app whose index.html ships another preset', () => {
-    document.documentElement.setAttribute('data-preset', 'carbon');
+  it('keeps a Warm pick across a reload on an app whose index.html ships another preset', () => {
+    document.documentElement.setAttribute('data-preset', 'calm');
     const first = build({});
-    expect(first.service.preset()).toBe('carbon');
-    first.service.setPreset('lifekit');
+    expect(first.service.preset()).toBe('calm');
+    first.service.setPreset('warm');
     expect(attribute()).toBeNull();
 
     // reload: the page ships its default again, the stored choice is all that survives
-    document.documentElement.setAttribute('data-preset', 'carbon');
+    document.documentElement.setAttribute('data-preset', 'calm');
     const second = build({storage: first.storage});
-    expect(second.service.preset()).toBe('lifekit');
+    expect(second.service.preset()).toBe('warm');
     expect(attribute()).toBeNull();
   });
 
-  it('reads a stored lifekit as a choice that beats the page default', () => {
-    document.documentElement.setAttribute('data-preset', 'carbon');
-    const {service} = build({stored: 'lifekit'});
-    expect(service.preset()).toBe('lifekit');
+  it('reads a stored warm as a choice that beats the page default', () => {
+    document.documentElement.setAttribute('data-preset', 'calm');
+    const {service} = build({stored: 'warm'});
+    expect(service.preset()).toBe('warm');
     expect(attribute()).toBeNull();
   });
 
-  it('keeps a Carbon pick made before Lifekit became the default', () => {
-    const {service} = build({stored: 'carbon'});
-    expect(service.preset()).toBe('carbon');
-    expect(attribute()).toBe('carbon');
+  it('keeps a Calm pick made before Warm became the default', () => {
+    const {service} = build({stored: 'calm'});
+    expect(service.preset()).toBe('calm');
+    expect(attribute()).toBe('calm');
   });
 
   it('reads the absent key as no choice, so the page default stands', () => {
-    document.documentElement.setAttribute('data-preset', 'carbon');
+    document.documentElement.setAttribute('data-preset', 'calm');
     const {service} = build({});
-    expect(service.preset()).toBe('carbon');
-    expect(attribute()).toBe('carbon');
+    expect(service.preset()).toBe('calm');
+    expect(attribute()).toBe('calm');
   });
 
   it('restores a stored preset the app offers', () => {
@@ -192,10 +175,10 @@ describe('PresetService', () => {
     expect(attribute()).toBe('soft');
   });
 
-  it('falls back to Lifekit, and clears the attribute the pre-paint script set, for a stored preset the app does not offer', () => {
+  it('falls back to Warm, and clears the attribute the pre-paint script set, for a stored preset the app does not offer', () => {
     document.documentElement.setAttribute('data-preset', 'gone');
     const {service} = build({stored: 'gone', offered: [BRAND]});
-    expect(service.preset()).toBe('lifekit');
+    expect(service.preset()).toBe('warm');
     expect(attribute()).toBeNull();
   });
 
@@ -217,36 +200,31 @@ describe('PresetService', () => {
   it('rejects a preset the app does not offer and changes nothing', () => {
     const {service, storage} = build({});
     expect(() => service.setPreset('soft')).toThrow(TypeError);
-    expect(service.preset()).toBe('lifekit');
+    expect(service.preset()).toBe('warm');
     expect(attribute()).toBeNull();
     expect(storage.getItem('cmn-preset')).toBeNull();
   });
 
   it('still applies the choice for the session when storage is blocked', () => {
     const {service} = build({storage: new BlockedStorage()});
-    expect(service.preset()).toBe('lifekit');
-    service.setPreset('carbon');
-    expect(attribute()).toBe('carbon');
-    service.setPreset('lifekit');
+    expect(service.preset()).toBe('warm');
+    service.setPreset('calm');
+    expect(attribute()).toBe('calm');
+    service.setPreset('warm');
     expect(attribute()).toBeNull();
   });
 
   it('is independent of the theme attribute', () => {
     document.documentElement.setAttribute('data-theme', 'dark');
     const {service} = build({});
-    service.setPreset('carbon');
+    service.setPreset('calm');
     expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
     document.documentElement.removeAttribute('data-theme');
   });
 
   it('reads DESIGN_PRESETS as the offered list', () => {
     build({offered: [BRAND]});
-    expect(TestBed.inject(DESIGN_PRESETS).map(p => p.id)).toEqual([
-      'lifekit',
-      'carbon',
-      'linear',
-      'brand',
-    ]);
-    expect(TestBed.inject(DESIGN_PRESETS)).toContainEqual(CARBON);
+    expect(TestBed.inject(DESIGN_PRESETS).map(p => p.id)).toEqual(['warm', 'calm', 'brand']);
+    expect(TestBed.inject(DESIGN_PRESETS)).toContainEqual(CALM);
   });
 });

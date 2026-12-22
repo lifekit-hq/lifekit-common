@@ -10,7 +10,7 @@ describe('motion helpers', () => {
   });
 
   describe('motionDurationMs', () => {
-    it("falls back to Carbon's value where the stylesheet is not loaded", () => {
+    it('falls back to the default duration where the stylesheet is not loaded', () => {
       expect(motionDurationMs('short')).toBe(150);
       expect(motionDurationMs('medium')).toBe(240);
       expect(motionDurationMs('long')).toBe(400);

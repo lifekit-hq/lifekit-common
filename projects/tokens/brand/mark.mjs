@@ -12,7 +12,6 @@
  * Browser-safe: no Node imports, so `@lifekit-hq/tokens/brand/mark` can be imported by app code.
  */
 import {derive} from '../engine/derive.mjs';
-import {DEFAULT_INTENSITY} from '../engine/presets.mjs';
 
 /** Tile corner radius on the 32-unit grid. */
 export const TILE_RADIUS = 7;
@@ -93,10 +92,9 @@ export function fullBleedSvg({app, tile, ink}) {
  * follows the theme and a user's chosen colour by itself.
  *
  * @param {string} seed `#rgb` / `#rrggbb`
- * @param {number} [intensity] how far the seed tints surfaces; the accent does not depend on it
  * @returns {{tile: string, ink: string}}
  */
-export function seedMarkColors(seed, intensity = DEFAULT_INTENSITY) {
-  const {tokens} = derive({seed, intensity, mode: 'light', contrast: 'standard'});
+export function seedMarkColors(seed) {
+  const {tokens} = derive({seed, mode: 'light', contrast: 'standard'});
   return {tile: tokens['accent-default'], ink: tokens['text-inverse']};
 }

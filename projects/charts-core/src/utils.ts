@@ -12,15 +12,15 @@ export const CHART_FONT_SIZE = 12;
 
 /** `--color-chart-series-N` with its light-theme value as the fallback, read when the token is unavailable. */
 const SERIES_COLORS: readonly (() => string)[] = [
-  () => cssVar('--color-chart-series-1', '#175a6d'),
-  () => cssVar('--color-chart-series-2', '#cc6184'),
-  () => cssVar('--color-chart-series-3', '#745fbc'),
-  () => cssVar('--color-chart-series-4', '#8d9000'),
-  () => cssVar('--color-chart-series-5', '#3471c1'),
-  () => cssVar('--color-chart-series-6', '#b67c00'),
-  () => cssVar('--color-chart-series-7', '#9a509c'),
-  () => cssVar('--color-chart-series-8', '#009e93'),
-  () => cssVar('--color-chart-series-9', '#636a6d'),
+  () => cssVar('--color-chart-series-1', '#a64c2b'),
+  () => cssVar('--color-chart-series-2', '#0095bb'),
+  () => cssVar('--color-chart-series-3', '#717900'),
+  () => cssVar('--color-chart-series-4', '#8f76d5'),
+  () => cssVar('--color-chart-series-5', '#956800'),
+  () => cssVar('--color-chart-series-6', '#5388dd'),
+  () => cssVar('--color-chart-series-7', '#00837d'),
+  () => cssVar('--color-chart-series-8', '#b767b2'),
+  () => cssVar('--color-chart-series-9', '#6b6a63'),
 ];
 
 /**
@@ -69,7 +69,7 @@ export function seriesColor(step: number): string {
   return SERIES_COLORS[step - 1]();
 }
 
-const FALLBACK_FONT_FAMILY = "'IBM Plex Sans Variable', 'IBM Plex Sans', system-ui, sans-serif";
+const FALLBACK_FONT_FAMILY = "'Instrument Sans Variable', 'Instrument Sans', system-ui, sans-serif";
 
 /** Canvas text cannot inherit CSS, so charts read the token font stack explicitly. */
 export function chartFontFamily(): string {

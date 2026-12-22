@@ -54,7 +54,7 @@ describe('TagComponent', () => {
   it.each<[TagSize, string]>([
     ['md', 'min-h-cmn-size-xs'],
     ['lg', 'min-h-cmn-size-sm'],
-  ])('draws the "%s" tag at Carbon\'s layout size', (size, expected) => {
+  ])('draws the "%s" tag at its layout size', (size, expected) => {
     fixture.componentRef.setInput('size', size);
     fixture.detectChanges();
     const span: HTMLSpanElement = fixture.nativeElement.querySelector('span');

@@ -83,7 +83,7 @@ export const TypeRamp: Story = {
         <header class="flex flex-col gap-cmn-1">
           <h1 class="text-cmn-2xl font-semibold">Type ramp</h1>
           <p class="max-w-md text-cmn-sm text-text-secondary">
-            One family, IBM Plex Sans, carries every role including money. Sizes and line heights below are read from the rendered elements,
+            Source Serif 4 carries page titles and big figures, Instrument Sans everything else (Inter for both under Calm). Sizes and line heights below are read from the rendered elements,
             so they cannot drift from the Tailwind preset. 12px (<code>cmn-xs</code>) is the floor: nothing smaller ships.
           </p>
         </header>

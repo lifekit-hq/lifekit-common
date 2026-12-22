@@ -42,9 +42,9 @@ export const SyncedToAccount: Story = {
 export const DeviceOnly: Story = {};
 
 /**
- * Every app gets a Design control above the colour with no configuration: Lifekit, chosen, Carbon
- * and Linear. The choice is kept on this device whatever the caption below says about the rest: it is not
- * part of the account appearance. Picking Carbon applies `data-preset="carbon"`.
+ * Every app gets a Design control above the colour with no configuration: Warm, chosen,
+ * and Calm. The choice is kept on this device whatever the caption below says about the rest: it is not
+ * part of the account appearance. Picking Calm applies `data-preset="calm"`.
  */
 export const DesignDefault: Story = {};
 

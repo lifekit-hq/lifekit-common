@@ -6,7 +6,7 @@ import {IconComponent, type LucideIconName} from '../icon/icon.component';
 
 export type AlertVariant = 'info' | 'success' | 'warning' | 'error' | 'accent';
 
-// Carbon's inline notification: the kind's tinted background, a 3px stripe in the kind's colour on
+// An inline notification: the kind's tinted background, a stripe (`--cmn-alert-stripe`) in the kind's colour on
 // the leading edge and a 1px hairline of it on the others. Colour from the status roles.
 const VARIANT_CONTAINER_CLASSES: Record<AlertVariant, string> = {
   info: 'bg-status-info-subtle border-status-info/40 border-l-status-info text-text-primary',

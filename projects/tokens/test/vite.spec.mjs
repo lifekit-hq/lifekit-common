@@ -35,7 +35,7 @@ describe('lifekitBrand (Vite plugin)', () => {
     const files = emitted(lifekitBrand({app: 'lk', manifest: {name: 'Lifekit'}}));
     const manifest = JSON.parse(files.get('manifest.webmanifest'));
     assert.equal(manifest.name, 'Lifekit');
-    assert.equal(manifest.background_color, '#f3f5f6');
+    assert.equal(manifest.background_color, '#faf9f5');
   });
 
   it('scopes the emitted manifest to a base path', () => {

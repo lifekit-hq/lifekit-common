@@ -51,7 +51,7 @@ describe('checkHead', () => {
     const head = headMarkup({title: APP_NAME})
       .replace('href="/favicon.svg" type="image/svg+xml"', "type='image/svg+xml' href=favicon.svg")
       .replace('href="/manifest.webmanifest"', 'href="./manifest.webmanifest"')
-      .replace('content="#0c1113"', 'content="#0C1113"');
+      .replace('content="#faf9f5"', 'content="#FAF9F5"');
     assert.deepEqual(checkHead(indexHtml(head), {appName: APP_NAME}), []);
   });
 
@@ -66,7 +66,7 @@ describe('checkHead', () => {
     ['no title', h => h.replace(/<title>.*<\/title>/, ''), 'title'],
     [
       'brand-petrol theme-color',
-      h => h.replace('content="#f3f5f6"', 'content="#175a6d"'),
+      h => h.replace('content="#faf9f5"', 'content="#175a6d"'),
       'theme-color',
     ],
     [
@@ -76,7 +76,7 @@ describe('checkHead', () => {
     ],
     [
       'extra theme-color',
-      h => `${h}\n<meta name="theme-color" content="#f3f5f6" />`,
+      h => `${h}\n<meta name="theme-color" content="#faf9f5" />`,
       'theme-color',
     ],
     ['missing color-scheme', h => h.replace(/<meta name="color-scheme"[^>]*>/, ''), 'color-scheme'],

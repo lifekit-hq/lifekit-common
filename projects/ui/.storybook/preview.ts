@@ -8,11 +8,10 @@ import {type Decorator, type Preview} from '@storybook/angular';
  * `theme.css`, so a story is drawn as an app that configures nothing draws it.
  */
 const PRESETS = [
-  {value: 'lifekit', title: 'Lifekit'},
-  {value: 'carbon', title: 'Carbon'},
-  {value: 'linear', title: 'Linear'},
+  {value: 'warm', title: 'Warm'},
+  {value: 'calm', title: 'Calm'},
 ];
-const DEFAULT_PRESET = 'lifekit';
+const DEFAULT_PRESET = 'warm';
 
 function activePreset(context: {globals: Record<string, unknown>}): string {
   return (context.globals['preset'] as string) ?? DEFAULT_PRESET;

@@ -146,7 +146,7 @@ describe('provideLifekitApp', () => {
 
     expect(composed).toEqual(byHand);
     expect(composed).toMatchObject({
-      presets: ['lifekit', 'carbon', 'linear'],
+      presets: ['warm', 'calm'],
       syncedToAccount: true,
       accountMode: 'dark',
       accountSeed: '#112233',
@@ -167,7 +167,7 @@ describe('provideLifekitApp', () => {
 
   it('offers a preset the app brings next to the shipped ones', async () => {
     const app = await observe(provideLifekitApp({...options, presets: [BRAND_PRESET]}));
-    expect(app.presets).toEqual(['lifekit', 'carbon', 'linear', 'brand']);
+    expect(app.presets).toEqual(['warm', 'calm', 'brand']);
   });
 
   it('uses the store the app passes for appearance and sign-out', async () => {

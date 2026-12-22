@@ -86,7 +86,7 @@ export class LkInstallHint extends LitElement {
       justify-content: space-between;
       gap: var(--space-2, 0.5rem);
       border-radius: var(--radius-lg);
-      border: 1px solid var(--color-border-default, #d9e0e3);
+      border: 1px solid var(--color-border-default, #e8e6dc);
       background: var(--color-surface-card, #ffffff);
       color: var(--color-text-primary);
       padding: var(--space-1, 0.25rem) var(--space-2, 0.5rem) var(--space-1, 0.25rem)
@@ -107,7 +107,7 @@ export class LkInstallHint extends LitElement {
     }
 
     button {
-      border: 1px solid var(--color-border-default, #d9e0e3);
+      border: 1px solid var(--color-border-default, #e8e6dc);
       border-radius: var(--radius-md);
       background: transparent;
       color: inherit;
@@ -120,7 +120,7 @@ export class LkInstallHint extends LitElement {
 
     button.install {
       border-color: transparent;
-      background: var(--color-accent-default, #175a6d);
+      background: var(--color-accent-default, #a64c2b);
       color: var(--color-text-inverse, #ffffff);
       font-weight: 600;
     }

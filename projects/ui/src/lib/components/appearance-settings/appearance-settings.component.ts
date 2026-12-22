@@ -9,7 +9,6 @@ import {
 } from '@angular/core';
 import {type ThemeMode} from '@lifekit-hq/core/preferences';
 import {type LkThemeChoice, LkThemePicker} from '@lifekit-hq/elements';
-import {DEFAULT_INTENSITY} from '@lifekit-hq/tokens/engine';
 
 import {AppearanceService, THEME_MODES} from '../../services/appearance/appearance.service';
 import {PresetService} from '../../services/preset/preset.service';
@@ -56,8 +55,8 @@ const DEVICE_CAPTION = 'On this device';
  * when the account loads. The caption says where the choice lives: "Synced to your account" when the
  * app has called `provideAppearanceSync`, "On this device" when it has not.
  *
- * A Design control lists the design presets above the colour: Lifekit, which an app gets with no
- * configuration, Carbon and Linear, plus any other the app brings with `provideDesignPresets`. The choice goes
+ * A Design control lists the design presets above the colour: Warm, which an app gets with no
+ * configuration, and Calm, plus any other the app brings with `provideDesignPresets`. The choice goes
  * through `PresetService` and stays on this device: it is not part of the account appearance.
  *
  * `appSeed` is the app's own colour (an `APP_SEEDS` entry): the picker's first swatch, and what a
@@ -103,7 +102,6 @@ const DEVICE_CAPTION = 'On this device';
       <lk-theme-picker
         [attr.app-seed]="effectiveSeed() || null"
         [seed]="seed()?.seed ?? ''"
-        [intensity]="seed()?.intensity ?? defaultIntensity"
         (lk-theme-picker-change)="onSeed($event)"
       />
 
@@ -122,7 +120,6 @@ export class AppearanceSettingsComponent {
   protected readonly effectiveSeed = computed(() => this.appSeed() || this.themeSeed);
 
   protected readonly modeOptions = MODE_OPTIONS;
-  protected readonly defaultIntensity = DEFAULT_INTENSITY;
 
   protected readonly mode: Signal<ThemeMode> = this.appearance.mode;
   protected readonly seed = this.appearance.seed;
@@ -152,11 +149,11 @@ export class AppearanceSettingsComponent {
   }
 
   protected onSeed(event: Event): void {
-    const {seed, intensity} = (event as CustomEvent<LkThemeChoice>).detail;
+    const {seed} = (event as CustomEvent<LkThemeChoice>).detail;
     if (seed === null) {
       this.appearance.resetSeed();
     } else {
-      this.appearance.setSeed(seed, intensity);
+      this.appearance.setSeed(seed);
     }
   }
 }

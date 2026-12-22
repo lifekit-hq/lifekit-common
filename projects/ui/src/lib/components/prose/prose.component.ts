@@ -4,12 +4,11 @@ import {ChangeDetectionStrategy, Component, computed, input} from '@angular/core
  * The longest a line of body copy runs, in `ch` (the width of a "0" in the copy's own font and
  * size, so the cap follows the text size instead of a fixed width).
  *
- * Plex Sans sets about 1.5 characters per `ch`, so 56ch wraps body copy at 70 to 78 characters,
- * inside the screen check's `line-length` aim of under 80. The browser default of 65ch
- * (`max-w-prose`) wraps the same copy at 82 to 86 and fails it, and a page column
- * (640px at `text-cmn-sm`) leaves it at about 95.
+ * Instrument Sans is narrow enough that 54ch wraps body copy at under 80 characters, the screen
+ * check's `line-length` aim; 56ch already reaches 83, and the browser default of 65ch
+ * (`max-w-prose`) passes 90.
  */
-const PROSE_MEASURE = 'max-w-[56ch]';
+const PROSE_MEASURE = 'max-w-[54ch]';
 
 const PROSE_CLASSES = `block ${PROSE_MEASURE} text-text-secondary text-pretty break-words`;
 /** The type size sets the line, and the measure above follows it because `ch` is the copy's own. */

@@ -23,7 +23,7 @@ const clean = (file, text) => assert.deepEqual(scanSource(file, text), []);
 describe('contract', () => {
   it('reads the ramp and the radius scale from the package', () => {
     assert.deepEqual(TEXT_RAMP_PX, [12, 14, 16, 20, 28, 32, 42]);
-    assert.deepEqual(RADIUS_SCALE_PX, [0, 9999]);
+    assert.deepEqual(RADIUS_SCALE_PX, [4, 8, 12, 9999]);
     assert.deepEqual(SPACING_SCALE_PX, [0, 1, 2, 4, 8, 12, 16, 20, 24, 28, 32, 40, 48, 64]);
   });
 });
@@ -80,10 +80,10 @@ describe('color', () => {
   it('flags hex and colour functions that match no token', () => {
     assert.deepEqual(scan('a.css', 'a {\n  color: #123456;\n}'), ['color:2']);
     assert.deepEqual(scan('a.css', 'a { background: rgb(0 0 0 / 0.5); }'), ['color:1']);
-    assert.deepEqual(scan('a.css', 'a { color: var(--color-text-primary, #123456); }'), [
+    assert.deepEqual(scan('a.css', 'a { color: var(--color-text-primary, #5e5d59); }'), [
       'color:1',
     ]);
-    assert.deepEqual(scan('a.css', 'a { color: var(--color-nope, #175a6d); }'), ['color:1']);
+    assert.deepEqual(scan('a.css', 'a { color: var(--color-nope, #a64c2b); }'), ['color:1']);
     assert.deepEqual(
       scan('a.css', 'a { background: linear-gradient(#abcdef, hsl(10 20% 30%)); }'),
       ['color:1', 'color:1']
@@ -98,18 +98,18 @@ describe('color', () => {
   });
 
   it('flags a token value used bare, and a fallback that mirrors another token', () => {
-    assert.deepEqual(scan('a.css', 'a { color: #175a6d; background: #FFF; }'), [
+    assert.deepEqual(scan('a.css', 'a { color: #a64c2b; background: #FFF; }'), [
       'color:1',
       'color:1',
     ]);
-    assert.deepEqual(scan('a.css', 'a { color: var(--color-text-primary, #175a6d); }'), [
+    assert.deepEqual(scan('a.css', 'a { color: var(--color-text-primary, #5e5d59); }'), [
       'color:1',
     ]);
-    assert.deepEqual(scan('a.ts', "const o = {color: '#175a6d'};"), ['color:1']);
-    assert.deepEqual(scan('a.ts', "const c = cssVar('--color-text-primary', '#175a6d');"), [
+    assert.deepEqual(scan('a.ts', "const o = {color: '#a64c2b'};"), ['color:1']);
+    assert.deepEqual(scan('a.ts', "const c = cssVar('--color-text-primary', '#a64c2b');"), [
       'color:1',
     ]);
-    assert.deepEqual(scan('a.ts', "const c = [cssVar('--color-accent-default'), '#175a6d'];"), [
+    assert.deepEqual(scan('a.ts', "const c = [cssVar('--color-accent-default'), '#a64c2b'];"), [
       'color:1',
     ]);
   });
@@ -117,14 +117,14 @@ describe('color', () => {
   it('accepts a fallback that mirrors its own token, tokens, definitions and non-colours', () => {
     clean(
       'a.css',
-      'a { color: var(--color-accent-default, #175a6d); border-color: var(--color-border-default); }'
+      'a { color: var(--color-accent-default, #a64c2b); border-color: var(--color-border-default); }'
     );
     clean('a.css', 'a { background: var(--color-surface-card, #FFFFFF); }');
-    clean('a.css', 'a { color: var(--color-accent-default, #5aa9bb); }');
-    clean('a.css', 'a { border: 1px solid var( --color-border-default , #d9e0e3 ); }');
-    clean('a.ts', 'const s = css`a { color: var(--color-accent-default, #175a6d); }`;');
-    clean('a.ts', "const c = cssVar('--color-chart-series-2', '#cc6184');");
-    clean('a.ts', 'const c = this.readToken(\n  "--color-surface-bg",\n  "#f3f5f6"\n);');
+    clean('a.css', 'a { color: var(--color-accent-default, #a64c2b); }');
+    clean('a.css', 'a { border: 1px solid var( --color-border-default , #e8e6dc ); }');
+    clean('a.ts', 'const s = css`a { color: var(--color-accent-default, #a64c2b); }`;');
+    clean('a.ts', "const c = cssVar('--color-chart-series-2', '#0095bb');");
+    clean('a.ts', 'const c = this.readToken(\n  "--color-surface-bg",\n  "#faf9f5"\n);');
     clean(
       'a.css',
       'a { color: rgb(var(--rgb) / 0.5); box-shadow: 0 0 0 1px var(--color-border-focus); }'
@@ -206,24 +206,27 @@ describe('radius', () => {
   it('flags a radius off the scale', () => {
     assert.deepEqual(scan('a.css', 'a { border-radius: 10px; }'), ['radius:1']);
     assert.deepEqual(scan('a.css', 'a { border-top-left-radius: 0.375rem 5px; }'), ['radius:1']);
-    assert.deepEqual(scan('a.css', 'a { border-start-end-radius: 12px; }'), ['radius:1']);
-    assert.deepEqual(scan('a.html', '<i class="rounded-[10px] rounded-t-[4px]"></i>'), [
+    assert.deepEqual(scan('a.css', 'a { border-start-end-radius: 14px; }'), ['radius:1']);
+    assert.deepEqual(scan('a.html', '<i class="rounded-[10px] rounded-t-[5px]"></i>'), [
       'radius:1',
       'radius:1',
     ]);
     assert.deepEqual(scan('a.ts', "const o = {borderRadius: '10px'};"), ['radius:1']);
   });
 
-  it('flags the old 3, 6 and 8px radii: the controls are square', () => {
+  it('flags the old 3 and 6px radii: the steps are 4, 8 and 12px', () => {
     assert.deepEqual(scan('a.css', 'a { border-radius: 3px; } b { border-radius: 6px 8px; }'), [
       'radius:1',
       'radius:1',
     ]);
-    assert.deepEqual(scan('a.html', '<i class="rounded-[8px]"></i>'), ['radius:1']);
+    assert.deepEqual(scan('a.html', '<i class="rounded-[6px]"></i>'), ['radius:1']);
   });
 
   it('accepts the scale, pills, circles, none and tokens', () => {
-    clean('a.css', 'a { border-radius: 0 0px 0 0; } c { border-radius: 9999px; }');
+    clean(
+      'a.css',
+      'a { border-radius: 0 0px 0 0; } c { border-radius: 9999px; } d { border-radius: 8px; }'
+    );
     clean('a.css', 'a { border-radius: 50%; } b { border-radius: 100%; } c { border-radius: 0; }');
     clean(
       'a.css',

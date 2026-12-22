@@ -13,12 +13,11 @@ import {IconComponent} from '../icon/icon.component';
 
 export type SearchInputSize = 'sm' | 'md' | 'lg';
 
-// Carbon's search is the filled field (the same --cmn-field-* tokens as `cmn-input`): a tinted
-// fill, a 1px bottom border only, a 2px inset outline on focus, a hover fill, greyed when disabled.
-// The text starts 48px in, after the 16px glyph and its padding, and stops short of the clear
+// The same outlined field as `cmn-input`: a 2px inset outline on focus, a hover fill, greyed when
+// disabled. The text starts after the 16px glyph and its padding, and stops short of the clear
 // button.
 const BASE_CLASSES =
-  'block w-full rounded-cmn-role-field border-solid border-cmn-field-frame border-cmn-field-border bg-cmn-field font-base ' +
+  'block w-full rounded-cmn-role-field border-solid border border-cmn-field-border bg-cmn-field font-base ' +
   'text-text-primary placeholder:text-text-placeholder pl-cmn-12 pr-cmn-12 ' +
   'hover:bg-surface-hover focus:outline focus:outline-2 focus:-outline-offset-2 ' +
   'focus:outline-border-focus disabled:cursor-not-allowed disabled:border-border-default ' +
@@ -28,7 +27,7 @@ const BASE_CLASSES =
 
 // Below md every size keeps 16px text (iOS zooms the page into a focused field set smaller) and
 // presses as at least --size-touch tall. md is the control height (`--cmn-control-h`) that a button
-// beside it shares: Carbon's 48px at every width; sm and lg are Carbon's 32 and 64px.
+// beside it shares; sm and lg are the layout sizes.
 const SIZE_CLASSES: Record<SearchInputSize, string> = {
   sm: 'h-cmn-size-sm text-cmn-md md:text-cmn-sm',
   md: 'h-cmn-control-h text-cmn-md',

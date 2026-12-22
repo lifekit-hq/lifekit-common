@@ -17,11 +17,10 @@ const TAB_ITEMS: NavItem[] = NAV_ITEMS.slice(0, 4);
 const MORE: NavItem = {label: 'More', icon: 'Ellipsis', route: '/more'};
 
 /**
- * The golden shell screen: the desktop chrome of Carbon step 4 (epic #279) drawn once, so a change
- * to a token or to the sidebar, the top bar or the tab bar moves a pixel here. Not an app screen
- * (`cmn-app-layout` is `fixed` to the window), so it lays the pieces side by side the way Carbon's
- * UI Shell page does: the 48px header over a 256px side nav, the same side nav as its 48px rail,
- * and the phone's tab bar, which keeps its structure and takes Carbon's square geometry. Hover and
+ * The golden shell screen: the desktop chrome drawn once, so a change to a token or to the
+ * sidebar, the top bar or the tab bar moves a pixel here. Not an app screen (`cmn-app-layout` is
+ * `fixed` to the window), so it lays the pieces side by side: the header over the side nav, the
+ * same side nav as its rail, and the phone's tab bar. Hover and
  * focus cannot be reached by a still page; `e2e/screens/shell.spec.ts` forces them on the controls
  * inside a frame marked `data-shell-states`. Only fake data.
  */

@@ -1,8 +1,8 @@
 /**
- * The seed engine: one colour in, the whole `--color-*` palette out.
+ * The seed engine: one colour in, the accent and chart `--color-*` roles out.
  *
- *   derive({seed: '#4f46e5', intensity: 0.12, mode: 'dark', contrast: 'standard'})
- *     -> {tokens: {'surface-bg': '#…', 'accent-default': '#…', …}, warnings: [], seed: {…}}
+ *   derive({seed: '#4f46e5', mode: 'dark', contrast: 'standard'})
+ *     -> {tokens: {'accent-default': '#…', 'chart-series-1': '#…', …}, warnings: [], seed: {…}}
  *
  * Every foreground is placed by an OKLCH lightness solver against explicit contrast floors, so
  * WCAG AA holds by construction; `test/seed-aa.spec.mjs` verifies it independently over a sweep of
@@ -10,11 +10,11 @@
  * component changes when a seed is applied. Structure (radii, spacing, type, motion, shadows) is
  * never derived.
  *
- * Borrowed: Discord's one colour + intensity, Material's seed-tinted neutrals with roles solved to
- * contrast floors, Apple's single accent, grouped surfaces and increased-contrast variant.
+ * Borrowed: Discord's one colour, Material's roles solved to contrast floors, Apple's
+ * single accent and increased-contrast variant. Neutral surfaces, text and borders belong to the look.
  */
-import {contrastRatio, hexToOklch, hueDistance, mix, normalizeHex, oklchToHex} from './colour.mjs';
-import {DEFAULT_INTENSITY} from './presets.mjs';
+import {contrastRatio, hexToOklch, hueDistance, normalizeHex, oklchToHex} from './colour.mjs';
+import {LOOK_SURFACES} from './looks.mjs';
 
 /** Fixed semantic hues (OKLCH degrees), so red always means loss whatever the seed. */
 export const STATUS_HUES = Object.freeze({info: 255, success: 150, warning: 70, error: 25});
@@ -29,6 +29,9 @@ export const NEAR_HUE_DEGREES = 25;
 const ACHROMATIC_CHROMA = 0.04;
 /** The least chroma the accent is derived with, so a grey seed still yields a visible accent. */
 const MIN_SEED_CHROMA = 0.02;
+
+/** How strongly the seed colours the soft fill and the scale ends, 0-1: a quiet tint. */
+const TINT = 0.12;
 
 /** Contrast floors per level. Apple asks 7:1 for small text; WCAG 1.4.11 asks 3:1 for UI parts. */
 const FLOORS = {
@@ -86,18 +89,11 @@ function walkHue(from, degrees) {
  *
  * @param {object} options
  * @param {string} options.seed the brand colour, `#rgb` or `#rrggbb`
- * @param {number} [options.intensity] 0 (Apple grey surfaces) to 1 (Discord-strength tint); the
- *   default is the quiet 0.12
  * @param {'light' | 'dark'} [options.mode]
  * @param {'standard' | 'more'} [options.contrast] `more` is the `prefers-contrast: more` palette
  * @returns {{tokens: Record<string, string>, warnings: {code: string, status: string, message: string}[], seed: {hex: string, L: number, C: number, H: number}}}
  */
-export function derive({
-  seed,
-  intensity = DEFAULT_INTENSITY,
-  mode = 'light',
-  contrast = 'standard',
-}) {
+export function derive({seed, mode = 'light', contrast = 'standard'}) {
   const hex = normalizeHex(seed);
   if (!hex) throw new TypeError(`seed engine: not a hex colour: ${seed}`);
   const source = hexToOklch(hex);
@@ -107,45 +103,14 @@ export function derive({
   const floor = contrast === 'more' ? FLOORS.more : FLOORS.standard;
   /** The direction that raises a foreground's contrast against the surfaces. */
   const fg = dark ? +1 : -1;
-  const t = Math.min(1, Math.max(0, Number.isFinite(intensity) ? intensity : DEFAULT_INTENSITY));
-  /** Neutral chroma: 0.003 is an Apple grey with a hint of the hue; 0.04 is a Discord tint. */
-  const neutralChroma = 0.003 + t * 0.037;
   const warnings = [];
   const T = {};
 
-  // Surfaces: Apple's grouped ground, content and raised. In dark, elevation gets lighter.
-  const surfaces = dark
-    ? {bg: [0.17, 1], card: [0.215, 1], raised: [0.255, 1.05], hover: [0.295, 1.1]}
-    : {
-        bg: [0.965, 0.8],
-        card: [1 - Math.max(0, t - 0.3) * 0.03, 0.3],
-        raised: [0.935, 1],
-        hover: [0.905, 1.1],
-      };
-  for (const [name, [L, factor]] of Object.entries(surfaces)) {
-    T[`surface-${name}`] = oklchToHex({L, C: neutralChroma * factor, H});
-  }
-  const S = [T['surface-bg'], T['surface-card'], T['surface-raised'], T['surface-hover']];
-  const S3 = S.slice(0, 3);
+  // The look owns neutral surfaces, text and borders (theme.css, presets/calm.css); the seed solves
+  // its accent against both looks' surfaces so it reads on whichever one is worn.
+  const S = LOOK_SURFACES[mode];
   const on = (surfaces, min) => surfaces.map(surface => [surface, min]);
-  const textChroma = Math.min(neutralChroma * 1.4, 0.03);
-
-  // Text tiers: Apple's label / secondary / tertiary. Primary is held to 7:1, the rest to AA.
-  const text = (L, surfaces, min) => solve({L, C: textChroma, H}, on(surfaces, min), fg);
-  T['text-primary'] = text(dark ? 0.94 : 0.2, S, floor.primary);
-  T['text-secondary'] = text(dark ? 0.79 : 0.42, S, floor.text);
-  T['text-disabled'] = text(dark ? 0.7 : 0.52, S3, floor.text);
-  T['text-placeholder'] = text(dark ? 0.7 : 0.5, S3, floor.text);
-
-  // Borders: default is a decorative hairline; strong bounds inputs (WCAG 1.4.11).
-  const more = contrast === 'more';
-  const hairline = dark ? (more ? 0.42 : 0.32) : more ? 0.7 : 0.885;
-  T['border-default'] = oklchToHex({L: hairline, C: neutralChroma * 1.2, H});
-  T['border-strong'] = solve(
-    {L: dark ? 0.5 : 0.62, C: neutralChroma * 1.5, H},
-    on(S3, floor.ui),
-    fg
-  );
+  const neutralChroma = 0.003 + TINT * 0.037;
 
   // Accent: the seed's hue and chroma, lightness solved so it reads as text on every surface and
   // carries the inverse label as a fill.
@@ -155,11 +120,11 @@ export function derive({
     : '#ffffff';
   T['accent-subtle'] = oklchToHex(
     dark
-      ? {L: 0.3, C: Math.min(accentChroma * 0.45, 0.02 + t * 0.05), H}
-      : {L: 0.94, C: Math.min(accentChroma * 0.3, 0.02 + t * 0.03), H}
+      ? {L: 0.3, C: Math.min(accentChroma * 0.45, 0.02 + TINT * 0.05), H}
+      : {L: 0.94, C: Math.min(accentChroma * 0.3, 0.02 + TINT * 0.03), H}
   );
   const accentFloors = [
-    ...on([...S3, T['accent-subtle']], floor.text),
+    ...on([...S, T['accent-subtle']], floor.text),
     [T['text-inverse'], floor.text],
   ];
   const accentStart = dark
@@ -179,7 +144,7 @@ export function derive({
   );
   T['border-focus'] = solve(
     {L: accentL + (dark ? 0 : 0.06), C: accentChroma, H},
-    on(S3, NON_TEXT_FLOOR),
+    on(S, NON_TEXT_FLOOR),
     fg
   );
   // The 100-1000 ramp for components that index the scale; dark mirrors it, as theme.css does.
@@ -190,10 +155,8 @@ export function derive({
     T[`accent-${(i + 1) * 100}`] = oklchToHex({L: lightness, C: accentChroma * bell, H});
   });
 
-  // Status: fixed hues; only lightness moves. Info folds into the accent when the seed is itself
-  // that blue, so it never reads as a second accent.
-  const statusHues = {...STATUS_HUES};
-  if (hueDistance(H, statusHues.info) < NEAR_HUE_DEGREES) statusHues.info = H;
+  // Status colours are fixed under every look and seed (theme.css); the engine only warns when the
+  // accent sits close to one.
   if (source.C >= ACHROMATIC_CHROMA) {
     for (const status of ['success', 'warning', 'error']) {
       if (hueDistance(H, STATUS_HUES[status]) < NEAR_HUE_DEGREES) {
@@ -205,23 +168,6 @@ export function derive({
       }
     }
   }
-  for (const [status, hue] of Object.entries(statusHues)) {
-    const C = dark ? 0.13 : 0.17;
-    // The tint is made from the colour itself, so it is recomputed on every step until both the
-    // surfaces and the tint clear the floor (computing it once from the start colour fails `more`).
-    let colour;
-    for (let i = 0, L = dark ? 0.78 : 0.5; i < SOLVER_LIMIT; i++, L += fg * SOLVER_STEP) {
-      const candidate = oklchToHex({L, C, H: hue});
-      const tint = mix(candidate, T['surface-card'], STATUS_TINT_ALPHA);
-      if ([...S3, tint].every(against => contrastRatio(candidate, against) >= floor.text)) {
-        colour = candidate;
-        break;
-      }
-    }
-    if (!colour) throw new Error(`seed engine: no lightness clears status ${status}`);
-    T[`status-${status}`] = colour;
-    T[`status-${status}-subtle`] = mix(colour, T['surface-card'], STATUS_TINT_ALPHA);
-  }
   // Chart series: 1 is the accent; 2-8 walk the wheel from the seed, clear of red and green.
   T['chart-series-1'] = T['accent-default'];
   CHART_ORDER.forEach((eighth, i) => {
@@ -229,12 +175,10 @@ export function derive({
     const L = (dark ? 0.74 : 0.6) + (i % 2 ? 0.05 : -0.03) * (dark ? 1 : -1);
     T[`chart-series-${i + 2}`] = solve(
       {L, C: dark ? 0.12 : 0.14, H: hue},
-      on([T['surface-card'], T['surface-bg']], NON_TEXT_FLOOR),
+      on(S, NON_TEXT_FLOOR),
       fg
     );
   });
-  T['chart-series-9'] = T['text-disabled'];
-  T['chart-grid'] = T['border-default'];
 
   // Ends of a generated accent ramp, kept for the token API.
   T['accent-scale-light'] = oklchToHex({L: 0.975, C: neutralChroma * 0.5, H});
