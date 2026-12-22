@@ -1,3 +1,8 @@
+// Deep Chat's bundle is the component's lazy chunk. Imported here, it loads with this file,
+// before any test's clock starts: run alone on a busy machine, its first load took 2 to 5
+// seconds, longer than the font test's one-second wait for the element's first render.
+import 'deep-chat/dist/deepChat.bundle.js';
+
 import {type ComponentRef} from '@angular/core';
 import {type ComponentFixture, TestBed} from '@angular/core/testing';
 import {EMPTY, of, Subject, throwError} from 'rxjs';
@@ -22,6 +27,7 @@ function fakeSignals() {
 
 const BODY: Body = {messages: [{role: 'user', text: 'hi'}]};
 
+// Intent: the host's stream function drives each Deep Chat turn, as ChatComponent's docs state.
 describe('ChatComponent — streaming adapter', () => {
   let fixture: ComponentFixture<ChatComponent>;
   let ref: ComponentRef<ChatComponent>;
@@ -96,13 +102,15 @@ describe('ChatComponent — streaming adapter', () => {
 
 const GOOGLE_FONTS_LINK = 'link[href^="https://fonts.googleapis.com"]';
 
+// Intent: the defect fixed in #444, where Deep Chat fetched Inter from Google Fonts and drew in it.
 describe('ChatComponent — font', () => {
   it('draws Deep Chat in the page font and never appends the Google Fonts stylesheet', async () => {
     document.head.querySelectorAll(GOOGLE_FONTS_LINK).forEach(link => link.remove());
     const fixture = TestBed.createComponent(ChatComponent);
     fixture.componentRef.setInput('stream', () => EMPTY);
 
-    // The element mounts once its lazy chunk has loaded, and Deep Chat renders on a later tick.
+    // The element mounts once the component's import of the chunk resolves, and Deep Chat renders
+    // on a later timer.
     const element = await vi.waitFor(() => {
       fixture.detectChanges();
       const rendered = (fixture.nativeElement as HTMLElement).querySelector<
