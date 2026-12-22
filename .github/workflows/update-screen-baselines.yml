@@ -9,14 +9,15 @@ name: Update screen baselines
 on:
   workflow_dispatch:
 
-permissions:
-  contents: write
-  actions: write
-  pull-requests: write
-  packages: read
+permissions: {}
 
 jobs:
   update:
+    permissions:
+      contents: write
+      actions: write
+      pull-requests: write
+      packages: read
     uses: ./.github/workflows/screen-baselines.yml
     with:
       command: npm run test:screens:update

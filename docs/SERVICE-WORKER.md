@@ -60,4 +60,4 @@ only, never a feed.**
 
 Copy it to the app's `ngsw-config.json`; the only expected edits are those navigation exclusions
 and extra files the app adds to the shell. Serve `ngsw-worker.js` with `Cache-Control: no-cache`.
-See the PWA checklist in the [README](../README.md).
+See the PWA checklist in [PWA.md](PWA.md).

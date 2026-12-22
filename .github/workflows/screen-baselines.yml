@@ -78,13 +78,7 @@ on:
           App token). Optional: without it the workflow token pushes and `ci-workflow` is dispatched.
         required: false
 
-# A called workflow cannot be granted more than it declares, so `packages: read` is declared here for
-# the install step (the app's @lifekit-hq/* packages come from GitHub Packages); the caller grants it too.
-permissions:
-  contents: write
-  actions: write
-  pull-requests: write
-  packages: read
+permissions: {}
 
 # @carbon/styles (a tokens devDependency) runs IBM's telemetry postinstall; keep it off in CI.
 env:
@@ -92,6 +86,13 @@ env:
 
 jobs:
   render:
+    # A called workflow cannot be granted more than it declares, so `packages: read` is declared here for
+    # the install step (the app's @lifekit-hq/* packages come from GitHub Packages); the caller grants it too.
+    permissions:
+      contents: write
+      actions: write
+      pull-requests: write
+      packages: read
     # A pull request run (the `labeled` event) is the caller's own branch; a fork's token cannot push.
     if: >-
       github.ref != 'refs/heads/main' &&
@@ -105,13 +106,13 @@ jobs:
       # workflow token, never `secrets.token`: that one only has to push, and a caller needs no extra secret.
       NODE_AUTH_TOKEN: ${{ github.token }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           # The branch itself, not the pull request's merge commit: the baselines are committed to it.
           ref: ${{ env.BRANCH }}
           fetch-depth: 0
           token: ${{ secrets.token || github.token }}
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: ${{ inputs.node-version }}
       - name: Install
@@ -170,7 +171,7 @@ jobs:
           echo "base=$(jq -r .baseRefOid <<<"$pr")" >> "$GITHUB_OUTPUT"
       - name: Take the report action
         if: steps.pr.outputs.number != ''
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           repository: lifekit-hq/lifekit-common
           ref: ${{ inputs.lifekit-common-ref }}

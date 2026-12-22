@@ -9,10 +9,7 @@ on:
   push:
     branches: [main]
 
-permissions:
-  contents: write
-  pull-requests: write
-  packages: write
+permissions: {}
 
 concurrency:
   group: release-please-${{ github.repository }}
@@ -27,7 +24,7 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
-    uses: lifekit-hq/.github/.github/workflows/release-please.yml@v2
+    uses: lifekit-hq/.github/.github/workflows/release-please.yml@v4
     with:
       app-id: ${{ vars.RELEASE_APP_ID }}
     secrets:
@@ -41,8 +38,8 @@ jobs:
       contents: read
       packages: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
           cache: npm
