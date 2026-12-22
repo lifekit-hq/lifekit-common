@@ -8,6 +8,12 @@
       "reason": "The frosted bar's median contrast is above 8:1; the low tail is content scrolling under the blur."
     },
     {
+      "rule": "layout-transition",
+      "stories": ["foundations-angular-material--controls"],
+      "match": "transition: width, height, margin",
+      "reason": "Angular Material's switch handle grows for 75ms when pressed. It is absolutely positioned inside the switch track, so no other element reflows; the detector reads Material's own rule and the bridge's override does not clear it."
+    },
+    {
       "rule": "marquee",
       "stories": ["*"],
       "match": ".cmn-skeleton-sweep::after",
