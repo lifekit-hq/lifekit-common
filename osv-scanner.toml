@@ -1,0 +1,49 @@
+# Advisories that no release inside the dependents' declared ranges fixes. Each entry is
+# revisited by its ignoreUntil date: rescan, and drop the entry once the upstream
+# dependent allows a fixed version. Everything with an in-range fix is bumped instead.
+
+# css-what 6.2.2: renderkid -> css-select ^6 pins the 6.x line; the fix ships only in 8.1.0.
+# Dev-only (Storybook's terminal renderer); it parses selectors from our own source.
+[[IgnoredVulns]]
+id = "GHSA-2xp8-p559-r942"
+ignoreUntil = 2027-03-21
+reason = "css-what 6.2.2 is pinned to 6.x by renderkid; fixed only in 8.1.0. Dev-only Storybook tooling parsing our own selectors."
+
+[[IgnoredVulns]]
+id = "GHSA-4x64-245j-54h4"
+ignoreUntil = 2027-03-21
+reason = "css-what 6.2.2 is pinned to 6.x by renderkid; fixed only in 8.1.0. Dev-only Storybook tooling parsing our own selectors."
+
+[[IgnoredVulns]]
+id = "GHSA-9j36-46c5-8qff"
+ignoreUntil = 2027-03-21
+reason = "css-what 6.2.2 is pinned to 6.x by renderkid; fixed only in 8.1.0. Dev-only Storybook tooling parsing our own selectors."
+
+# http-proxy-middleware 4.2.1: @angular-devkit/build-angular 22.3.2 pins it exactly; 4.2.2 is not yet reachable.
+[[IgnoredVulns]]
+id = "GHSA-hvp5-3mrg-q5hg"
+ignoreUntil = 2027-03-21
+reason = "@angular-devkit/build-angular pins http-proxy-middleware 4.2.1 exactly; fixed in 4.2.2. Dev-only dev-server proxy, never run on untrusted networks or shipped."
+
+# minimatch 10.2.6 and 9.0.9: fixed only in 11.x, a major beyond ^10 (typescript-estree) and ^9 (fork-ts-checker-webpack-plugin).
+[[IgnoredVulns]]
+id = "GHSA-c859-jr93-m5j4"
+ignoreUntil = 2027-03-21
+reason = "minimatch 10.2.6 (typescript-estree ^10) and 9.0.9 (fork-ts-checker ^9) cannot reach the 11.x fix. Used only for lint and type-check globbing of our own repository; not in any published package."
+
+[[IgnoredVulns]]
+id = "GHSA-g3hv-75wg-m249"
+ignoreUntil = 2027-03-21
+reason = "minimatch 10.2.6 (typescript-estree ^10) and 9.0.9 (fork-ts-checker ^9) cannot reach the 11.x fix. Used only for lint and type-check globbing of our own repository; not in any published package."
+
+# terser 5.51.2: @angular-devkit/build-angular 22.3.2 pins it exactly; fix is 5.51.3.
+[[IgnoredVulns]]
+id = "GHSA-6jpm-p5cq-9q44"
+ignoreUntil = 2027-03-21
+reason = "@angular-devkit/build-angular pins terser 5.51.2 exactly; fixed in 5.51.3. Dev-only minifier run on our own Storybook build output."
+
+# webpack-dev-middleware 6.1.3: @storybook/builder-webpack5 10.6.11 requires ^6.1.2; fixed only in 7.4.6.
+[[IgnoredVulns]]
+id = "GHSA-g84c-rxfj-3j2c"
+ignoreUntil = 2027-03-21
+reason = "@storybook/builder-webpack5 requires webpack-dev-middleware ^6.1.2; fixed only in 7.4.6. Dev-only Storybook dev server, not shipped."
