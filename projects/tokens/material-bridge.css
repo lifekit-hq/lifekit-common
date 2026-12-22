@@ -203,11 +203,12 @@
 }
 
 /* The switch handle and the tab body animate width, height and margin, which reflows the page on
-   every toggle; the design scan fails any layout transition. */
-.mdc-switch__handle,
-.mdc-switch__handle::before,
-.mdc-switch__handle::after,
-.mat-mdc-tab-body-wrapper {
+   every toggle; the design scan fails any layout transition. The :root prefix outranks the
+   component's own rule, which Angular injects after this stylesheet. */
+:root .mat-mdc-slide-toggle .mdc-switch__handle,
+:root .mat-mdc-slide-toggle .mdc-switch__handle::before,
+:root .mat-mdc-slide-toggle .mdc-switch__handle::after,
+:root .mat-mdc-tab-body-wrapper {
   transition: none;
 }
 
