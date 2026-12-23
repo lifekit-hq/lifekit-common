@@ -263,10 +263,12 @@ describe('CmnListMotionDirective', () => {
     const belowRows = (): HTMLElement[] =>
       Array.from(below.nativeElement.querySelectorAll('p.row'));
 
+    // A list that began empty is drawn after a microtask has passed on Angular 22.3, so the
+    // observer's batch is waited for a frame instead of one microtask.
     async function setBelow(ids: number[]): Promise<void> {
       below.componentInstance.ids.set(ids);
       below.detectChanges();
-      await Promise.resolve();
+      await new Promise<void>(r => requestAnimationFrame(() => r()));
     }
 
     beforeEach(async () => {
