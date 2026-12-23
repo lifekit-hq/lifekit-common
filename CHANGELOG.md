@@ -1,5 +1,21 @@
 # Changelog
 
+## [7.0.0](https://github.com/lifekit-hq/lifekit-common/compare/v6.0.2...v7.0.0) (2026-12-23)
+
+
+### ⚠ BREAKING CHANGES
+
+* **tokens:** the Carbon base, its bridge and the Intensity setting are removed. Design choices are Warm and Calm; a stored Linear choice reads as Calm. See docs/MIGRATING-TO-7.md.
+
+### Features
+
+* **tokens:** Warm base, no Intensity setting, and Angular Material for new controls ([75c967c](https://github.com/lifekit-hq/lifekit-common/commit/75c967c8ea7ab5f56d80d325734643c6ac152665))
+
+
+### Bug Fixes
+
+* **deps:** clear known-vulnerable npm advisories ([af2ec83](https://github.com/lifekit-hq/lifekit-common/commit/af2ec832969f09eb074efd5053e6762edabe4c85))
+
 ## [6.0.2](https://github.com/lifekit-hq/lifekit-common/compare/v6.0.1...v6.0.2) (2026-12-18)
 
 
