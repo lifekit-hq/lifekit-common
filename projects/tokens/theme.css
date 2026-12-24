@@ -457,6 +457,22 @@ html {
   background-color: var(--color-surface-bg);
   color: var(--color-text-primary);
   font-family: var(--font-sans);
+
+  /* Equal-width digits in every look, so a column of amounts lines up wherever it is drawn, with or
+     without a component's `tabular-nums` (DESIGN.md). Instrument Sans and Inter draw proportional
+     digits unless asked. Text that wants proportional digits takes `proportional-nums`. */
+  font-variant-numeric: tabular-nums;
+}
+
+/* Browsers give form controls their own font, which resets the figures, and Tailwind 3's preflight
+   inherits back only the family, size and font features; without this an amount typed into a
+   field goes back to proportional digits. */
+button,
+input,
+optgroup,
+select,
+textarea {
+  font-variant-numeric: inherit;
 }
 
 /* ─── Reduced motion ─────────────────────────────────────────────────────── */

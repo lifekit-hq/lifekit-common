@@ -5,7 +5,7 @@
    it opts in with data-preset="calm" and boots with data-theme="dark".
    - Type: Inter, the variable file with its optical-size axis, so a heading is drawn in the Display
      cut and body text in the text cut (font-optical-sizing is auto). Tabular figures come from the
-     `tabular-nums` the figures already carry.
+     base, which sets them on the whole document in every look (theme.css).
    - Density: a desktop row and a compact control are 32px. Below 768px nothing here applies, so a
      phone keeps Warm's 44px touch floor.
    - Surfaces: a 1px low-contrast hairline holds a card, never a shadow; a fill marks a selected row.
