@@ -7,7 +7,7 @@ import eslintConfigPrettier from 'eslint-config-prettier';
 import eslintPluginPrettier from 'eslint-plugin-prettier/recommended';
 
 import simpleImportSort from 'eslint-plugin-simple-import-sort';
-import importPlugin from 'eslint-plugin-import';
+import importX from 'eslint-plugin-import-x';
 import unusedImports from 'eslint-plugin-unused-imports';
 
 import rxjs from '@smarttools/eslint-plugin-rxjs';
@@ -20,6 +20,10 @@ const require = createRequire(import.meta.url);
 const noUnsanitized = require('eslint-plugin-no-unsanitized');
 
 const DEFAULT_IGNORES = ['.angular/**', 'coverage/**', 'dist/**', 'codegen.ts'];
+
+// import-x resolves only the extensions it is told about, and its default is JavaScript. Without
+// these, `./x` in a `.ts` file does not resolve, so `import-x/no-cycle` silently checks nothing.
+const TS_IMPORT_EXTENSIONS = ['.ts', '.js', '.mjs', '.cjs'];
 
 // `no-inline-styles` accepts `'dynamic'` (allow a style bound to a run-time value, report a constant
 // one) from angular-eslint 22.4. An older angular-eslint rejects the value and `ng lint` does not
@@ -105,8 +109,12 @@ export function createEslintConfig({
         eslintPluginPrettier,
       ],
       processor: angular.processInlineTemplates,
+      settings: {
+        'import-x/extensions': TS_IMPORT_EXTENSIONS,
+        'import-x/resolver': {node: {extensions: TS_IMPORT_EXTENSIONS}},
+      },
       plugins: {
-        import: importPlugin,
+        'import-x': importX,
         rxjs,
         'unused-imports': unusedImports,
         'simple-import-sort': simpleImportSort,
@@ -118,7 +126,7 @@ export function createEslintConfig({
         'lifekit/no-local-currency-format': 'error',
         'lifekit/require-disable-reason': 'error',
 
-        'import/no-cycle': [
+        'import-x/no-cycle': [
           'error',
           {
             ignoreExternal: true,
