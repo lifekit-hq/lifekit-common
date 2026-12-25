@@ -19,6 +19,9 @@ updates:
         patterns:
           - "@angular/*"
           - "@angular-devkit/*"
+          - "@angular-eslint/*"
+          - "angular-eslint"
+          - "ng-packagr"
       storybook:
         patterns:
           - "storybook"
