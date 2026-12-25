@@ -14,6 +14,19 @@ updates:
       - dependency-name: "tailwindcss"
         update-types: ["version-update:semver-major"]
     groups:
+      # A family that must move together is one pull request across every update type (G4).
+      angular:
+        patterns:
+          - "@angular/*"
+          - "@angular-devkit/*"
+      storybook:
+        patterns:
+          - "storybook"
+          - "@storybook/*"
+      vitest:
+        patterns:
+          - "vitest"
+          - "@vitest/*"
       npm-minor-and-patch:
         update-types:
           - minor
