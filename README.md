@@ -42,6 +42,19 @@ npm run build       # build the packages, in order
 [Testing](docs/TESTING.md) explains the browser-based unit and end-to-end suites. The PWA pieces
 the packages share, and the checklist for shipping an app as one, are in [PWA](docs/PWA.md).
 
+## Next builds
+
+Stable releases are the Monday release on the npm tag `latest`. Every push to `main` that changes a
+package also publishes an experimental build of all six packages on the tag `next`, named for the
+patch after the current stable plus a run counter, such as `7.1.1-next.42`. GitHub Packages keeps the
+newest 10 per package. Ranges such as `^7.1.0` never match a prerelease, so an app gets a next build
+only when it names one.
+
+To wait on a fix without a release, pin the exact version in the app's `package.json` for every
+`@lifekit-hq` package it uses, with no `^` or `~`, for example `"@lifekit-hq/ui": "7.1.1-next.42"`.
+Dependabot moves the app back to the next stable release when one ships. A manual release now is kept
+for a fix that people using an app are hit by; anything that can wait goes out in the Monday release.
+
 ## Status
 
 | Capability                | Tier       |

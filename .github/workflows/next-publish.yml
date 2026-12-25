@@ -1,0 +1,115 @@
+name: Next publish
+
+# The next channel: after CI passes on a push to main that changes a package, publish all six
+# @lifekit-hq packages as `<next patch>-next.<run number>` on the npm tag `next`. `latest` stays on
+# the Monday release (README "Next builds"). Every publish passes `--tag next`: without it npm tags
+# a prerelease `latest`. scripts/next-build.mjs guard fails the job on a publish that lacks it.
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+
+permissions: {}
+
+# One publish at a time so the cleanup of old versions never races a publish.
+concurrency:
+  group: next-publish
+  cancel-in-progress: false
+
+jobs:
+  next:
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          fetch-depth: 2
+      - name: Does the push change a package?
+        id: changed
+        run: |
+          if git diff --name-only HEAD^ HEAD | grep -qE '^(projects/|package-lock\.json$|package\.json$)'; then
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Guard - every publish carries --tag next
+        if: steps.changed.outputs.publish == 'true'
+        run: node scripts/next-build.mjs guard .github/workflows/next-publish.yml
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        if: steps.changed.outputs.publish == 'true'
+        with:
+          node-version: 22
+          cache: npm
+          registry-url: https://npm.pkg.github.com
+          scope: "@lifekit-hq"
+      - name: Set the next version
+        if: steps.changed.outputs.publish == 'true'
+        id: version
+        run: echo "version=$(node scripts/next-build.mjs set "$GITHUB_RUN_NUMBER")" >> "$GITHUB_OUTPUT"
+      - if: steps.changed.outputs.publish == 'true'
+        run: npm ci
+      - name: Build Angular packages
+        if: steps.changed.outputs.publish == 'true'
+        run: npm run build
+      - name: Read latest before publishing
+        if: steps.changed.outputs.publish == 'true'
+        id: before
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: echo "latest=$(npm view @lifekit-hq/charts-core dist-tags.latest)" >> "$GITHUB_OUTPUT"
+      - name: Publish the first package, then confirm latest did not move
+        if: steps.changed.outputs.publish == 'true'
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          npm publish ./dist/lifekit-hq/charts-core --tag next
+          npm view @lifekit-hq/charts-core dist-tags --json
+          after=$(npm view @lifekit-hq/charts-core dist-tags.latest)
+          next=$(npm view @lifekit-hq/charts-core dist-tags.next)
+          if [ "$after" != "${{ steps.before.outputs.latest }}" ] || [ "$next" != "${{ steps.version.outputs.version }}" ]; then
+            echo "::error::GitHub Packages moved latest or did not keep the next tag; stopping."
+            exit 1
+          fi
+      - name: Publish the other packages
+        if: steps.changed.outputs.publish == 'true'
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          npm publish ./dist/lifekit-hq/elements --tag next
+          npm publish ./dist/lifekit-hq/core --tag next
+          npm publish ./dist/lifekit-hq/ui --tag next
+          npm publish ./projects/tokens --tag next
+          npm publish ./projects/config --tag next
+      - name: Report the dist-tags
+        if: steps.changed.outputs.publish == 'true'
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          for package in tokens charts-core elements ui core config; do
+            echo "@lifekit-hq/$package $(npm view "@lifekit-hq/$package" dist-tags --json | tr -d '\n ')" | tee -a "$GITHUB_STEP_SUMMARY"
+          done
+
+  # Keep the newest 10 next versions per package. delete-only-pre-release-versions leaves every
+  # stable release alone.
+  prune:
+    needs: next
+    if: needs.next.result == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      packages: write
+    strategy:
+      matrix:
+        package: [tokens, charts-core, elements, ui, core, config]
+    steps:
+      - uses: actions/delete-package-versions@e5bc658cc4c965c472efe991f8beea3981499c55 # v5.0.0
+        with:
+          package-name: ${{ matrix.package }}
+          package-type: npm
+          min-versions-to-keep: 10
+          delete-only-pre-release-versions: "true"
