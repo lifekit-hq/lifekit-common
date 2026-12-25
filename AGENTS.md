@@ -57,6 +57,12 @@ node_modules/.bin/ng run "@lifekit-hq/ui:build-storybook"
 - Releases: release-please keeps the release pull request (lockstep version bump across all packages, `CHANGELOG.md`) through the shared workflow; the weekly release merges it on Mondays. Merging the release tags it and publishes all six packages to GitHub Packages.
 - Further reading: `docs/BROWSER-CHROME.md` (brand mark, icon set, theme-color, head and manifest standard), `docs/PHONE-CONTRACT.md` (what the app shell guarantees on a phone), `docs/CONSUMER-GAP-AUDIT.md`, `projects/elements/README.md` (Lit element conventions).
 
+## Deprecate first
+
+A change that would make an app change its code, config or checks ships first as a `feat` (a minor): the old way keeps working, is marked deprecated naming its replacement, and gets a row in `docs/NEXT-MAJOR.md` in the same pull request (the deprecation, the minor that added it, its replacement). Mark TypeScript with `@deprecated`, a token or CSS name with a `Deprecated:` comment saying it goes in the next major, and a lint rule that would start failing apps by shipping it at `warn`, with a row for its move to `error`. Whether a change is a patch, minor or major follows the "what counts as what" table in the shared standard (`REPO-STANDARD.md` in `lifekit-hq/.github`); it is not restated here.
+
+The next major (8.0.0) comes no earlier than 90 days after 7.0.0, so not before Mar 24, 2027. It removes everything listed in `docs/NEXT-MAJOR.md` in one breaking change, with one `docs/MIGRATING-TO-8.md`. Do not mark a commit breaking before then; an exception needs the owner's approval before merge.
+
 ## Held paths
 
 Changes to these wait for the owner's click before merge, because they decide what is published or which credentials run:
