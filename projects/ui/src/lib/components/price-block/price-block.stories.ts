@@ -102,9 +102,10 @@ const FIVE_MONTHS = {...RISING, points: RISING.points.slice(-107)};
 /**
  * A narrow column, as in a card inside a phone layout, on a five-month history. The last date lands
  * a few weeks after a round tick; the chart drops that tick rather than draw the two dates over each other.
+ * Three periods keep each tab a full-size target in a column this narrow.
  */
 export const NarrowColumn: Story = {
-  args: {series: [FIVE_MONTHS]},
+  args: {series: [FIVE_MONTHS], periods: ['1M', '1Y', 'MAX'], period: '1Y'},
   decorators: [componentWrapperDecorator(story => `<div style="max-width:15rem">${story}</div>`)],
 };
 
