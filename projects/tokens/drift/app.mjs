@@ -6,7 +6,8 @@
  *   design-presets   the app overrides the default design: a `data-preset` on `<html>` other than
  *                    `lifekit`, or its own `DESIGN_PRESETS` provider in place of `provideDesignPresets`
  *   version-lag      a `@lifekit-hq/*` package resolves to more than one minor behind the latest
- *                    release (or a major behind)
+ *                    release (or a major behind, once the new major is `MAJOR_GRACE_DAYS` old; until
+ *                    then the previous major is measured against its own newest release)
  *   theme-service    `ThemeService` is imported: appearance goes through `AppearanceService`
  *   account-service  a class named exactly `AccountService`, or `GATEWAY_ACCOUNT` provided by hand
  *                    instead of `provideGatewayAccount`
@@ -30,6 +31,8 @@ export const MAX_WAIVER_DAYS = 90;
 export const RELEASE_PACKAGE = '@lifekit-hq/tokens';
 /** The newest release an app may trail by, in minors. */
 export const MAX_MINORS_BEHIND = 1;
+/** How long an app may stay on the previous major, counted from the new major's first release. */
+export const MAJOR_GRACE_DAYS = 90;
 
 const SCOPE = '@lifekit-hq/';
 const DEFAULT_PRESET = 'warm';
@@ -95,6 +98,54 @@ export function resolveLatest({
   return version;
 }
 
+/**
+ * The grace window a new major gives the previous one: `{previous, until}`, where `previous` is the
+ * newest release of the previous major and `until` is the millisecond timestamp
+ * `MAJOR_GRACE_DAYS` after the new major's first release was published. `null` when there is no
+ * previous major or the publish dates cannot be read: the strict rule then holds, so a registry
+ * failure never loosens the check. An explicit `--latest` or `LIFEKIT_LATEST` (`latestGiven`) pins
+ * the strict rule without reading the registry.
+ */
+export function resolveGrace(
+  latest,
+  {latestGiven = false, cwd = process.cwd(), exec = execFileSync} = {}
+) {
+  if (latestGiven || latest.major < 1) return null;
+  let times;
+  try {
+    times = JSON.parse(
+      String(
+        exec('npm', ['view', RELEASE_PACKAGE, 'time', '--json'], {
+          cwd,
+          encoding: 'utf8',
+          timeout: REGISTRY_TIMEOUT_MS,
+          stdio: ['ignore', 'pipe', 'pipe'],
+        })
+      )
+    );
+  } catch {
+    return null;
+  }
+  let previous = null;
+  let published = Infinity;
+  for (const [key, date] of Object.entries(times ?? {})) {
+    if (!/^\d+\.\d+\.\d+$/.test(key)) continue;
+    const version = parseVersion(key);
+    const at = Date.parse(date);
+    if (Number.isNaN(at)) continue;
+    if (version.major === latest.major) published = Math.min(published, at);
+    else if (version.major === latest.major - 1) {
+      const newer =
+        !previous ||
+        version.minor > previous.minor ||
+        (version.minor === previous.minor && version.patch > previous.patch);
+      if (newer) previous = version;
+    }
+  }
+  if (!previous || published === Infinity) return null;
+  return {previous, until: published + MAJOR_GRACE_DAYS * DAY_MS};
+}
+
 function readJson(path) {
   return existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : null;
 }
@@ -129,13 +180,16 @@ function resolvedVersion(root, name, range) {
   return parseVersion(locked) ?? parseVersion(installed()) ?? parseVersion(range);
 }
 
-function versionFindings(root, latest) {
+function versionFindings(root, latest, grace, now) {
   const text = readFileSync(join(root, 'package.json'), 'utf8');
   const lines = text.split('\n');
   const findings = [];
   for (const [name, range] of Object.entries(lifekitDependencies(JSON.parse(text)))) {
     const current = resolvedVersion(root, name, range);
-    if (!current || minorsBehind(current, latest) <= MAX_MINORS_BEHIND) continue;
+    if (!current) continue;
+    const inGrace = grace && now < grace.until && current.major === grace.previous.major;
+    const target = inGrace ? grace.previous : latest;
+    if (minorsBehind(current, target) <= MAX_MINORS_BEHIND) continue;
     const index = lines.findIndex(line => line.includes(`"${name}"`));
     findings.push({
       file: 'package.json',
@@ -143,7 +197,7 @@ function versionFindings(root, latest) {
       rule: 'version-lag',
       message:
         `${name} resolves to ${current.major}.${current.minor}.${current.patch}, more than ${MAX_MINORS_BEHIND} minor behind ` +
-        `the latest release ${latest.major}.${latest.minor}.${latest.patch}; upgrade it`,
+        `the latest release ${target.major}.${target.minor}.${target.patch}; upgrade it`,
     });
   }
   return findings;
@@ -271,8 +325,8 @@ const covers = (waiver, finding) =>
  * a live waiver covers, which is not a finding. `latest` is `{major, minor, patch}`; `now` is a
  * millisecond timestamp.
  */
-export function checkApp(paths, {root = process.cwd(), latest, now = Date.now()} = {}) {
-  const found = versionFindings(root, latest);
+export function checkApp(paths, {root = process.cwd(), latest, grace = null, now = Date.now()} = {}) {
+  const found = versionFindings(root, latest, grace, now);
   let files = 0;
   for (const path of paths) {
     for (const file of sourceFiles(path)) {
