@@ -1,5 +1,12 @@
 # Changelog
 
+## [7.0.1](https://github.com/lifekit-hq/lifekit-common/compare/v7.0.0...v7.0.1) (2026-12-25)
+
+
+### Bug Fixes
+
+* **tokens:** draw every amount in tabular figures ([5adf02a](https://github.com/lifekit-hq/lifekit-common/commit/5adf02a9b8ebab423a34fbf64d3d88554e3351dd))
+
 ## [7.0.0](https://github.com/lifekit-hq/lifekit-common/compare/v6.0.2...v7.0.0) (2026-12-23)
 
 
