@@ -9,7 +9,7 @@
  * Angular Material or Angular Aria, each used by at least two apps.
  */
 import {existsSync, readdirSync, readFileSync} from 'node:fs';
-import {dirname, join, relative} from 'node:path';
+import {dirname, join, relative, sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
 const REPO = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -44,7 +44,8 @@ export function declarations(root = REPO) {
   const unnamed = [];
   for (const file of SOURCE_DIRS.flatMap(dir => sources(join(root, dir)))) {
     const text = readFileSync(file, 'utf8');
-    const path = relative(root, file);
+    // Forward slashes on every platform: the rules below and the roster's messages read them.
+    const path = relative(root, file).split(sep).join('/');
     const names = [...text.matchAll(DECLARATION)].map(([, , name]) => name);
     for (const name of names) {
       declared.set(name, [...(declared.get(name) ?? []), path]);
