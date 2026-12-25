@@ -53,6 +53,30 @@ jobs:
       - name: Consumer type-check (skipLibCheck:false against packed types)
         run: npm run consumer-type-check
 
+  # Gate: the unit suites and the script tests on Windows. A test or script that assumes a POSIX
+  # host, such as a `/` in a path, an npm `.cmd` shim started by name or a `#!/bin/sh` launcher,
+  # passes on Linux and fails only on a Windows PC; this job fails it before merge. It runs Node 24,
+  # the current LTS a Windows PC set up today has, while the Linux jobs stay on 22.
+  windows:
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Strategy coverage check
+        run: npm run check-strategy
+      - name: Unit suites, token and config tests
+        run: npm run test
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ~/.impeccable
+          key: impeccable-${{ runner.os }}-${{ hashFiles('.claude/skills/impeccable/scripts/VERSION') }}
+      - name: Design scan of the source (the Windows launcher)
+        run: npm run design:scan
+
   # Gate: the design detector over source and every story (light + dark). Any finding not justified
   # in docs/design-baseline.json fails the build; the summary lands in the job summary.
   design-scan:
