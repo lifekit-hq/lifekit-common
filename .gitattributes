@@ -1,0 +1,8 @@
+# Every checkout gets LF line endings, a Windows one included (Git for Windows and its CI images
+# default to core.autocrlf=true): Prettier writes LF, and the token tests compare generated files
+# with the checked-in ones and parse the docs line by line.
+* text=auto eol=lf
+
+# cmd.exe can miss a label in a batch file with LF endings, so the Windows launchers keep CRLF.
+*.cmd text eol=crlf
+*.bat text eol=crlf
