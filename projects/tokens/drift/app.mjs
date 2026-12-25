@@ -23,7 +23,7 @@
  * rule, a reason and an expiry date at most `MAX_WAIVER_DAYS` days out. Past its date it stops
  * waiving, and a waiver that matches nothing is itself a finding, so exceptions cannot linger.
  */
-import {execFileSync} from 'node:child_process';
+import {execSync} from 'node:child_process';
 import {existsSync, readFileSync} from 'node:fs';
 import {join, relative, sep} from 'node:path';
 
@@ -96,7 +96,7 @@ export function resolveLatest({
   latest,
   env = process.env,
   cwd = process.cwd(),
-  exec = execFileSync,
+  exec = execSync,
 } = {}) {
   const given = latest ?? env.LIFEKIT_LATEST;
   if (given) {
@@ -105,7 +105,8 @@ export function resolveLatest({
   }
   let out;
   try {
-    out = exec('npm', ['view', RELEASE_PACKAGE, 'version'], {
+    // Through a shell: on Windows npm is a .cmd shim, which only cmd.exe can start.
+    out = exec(`npm view ${RELEASE_PACKAGE} version`, {
       cwd,
       encoding: 'utf8',
       timeout: REGISTRY_TIMEOUT_MS,
