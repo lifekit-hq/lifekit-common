@@ -10,6 +10,8 @@ import {dirname, join} from 'node:path';
 import {after, describe, it} from 'node:test';
 import {fileURLToPath} from 'node:url';
 
+import {parse} from 'yaml';
+
 import {PACKAGE_DIRS, applyNext, guardErrors, nextVersion} from '../next-build.mjs';
 
 const REPO = join(dirname(fileURLToPath(import.meta.url)), '../..');
@@ -55,9 +57,26 @@ describe('guardErrors', () => {
     const text = 'a\nnpm publish ./dist/ui\nnpm publish ./x --access public\n# npm publish ./c\n';
     assert.equal(guardErrors(text).length, 2);
   });
-  it('holds for the real next-publish workflow', () => {
-    const text = readFileSync(join(REPO, '.github/workflows/next-publish.yml'), 'utf8');
+  it('holds for CI, which runs the next publish', () => {
+    const text = readFileSync(join(REPO, '.github/workflows/ci.yml'), 'utf8');
     assert.deepEqual(guardErrors(text), []);
     assert.ok(/npm publish/.test(text));
+  });
+});
+
+// Intent: a push to main publishes a next build only after CI passes (README "Next builds"). The
+// publish is a CI job, so a CI job missing from its `needs` would no longer hold the publish back, and
+// a pull-request-only job in it would skip every publish.
+describe('the next-publish job in CI', () => {
+  it('needs every other job that runs on a push, and no job that runs only on a pull request', () => {
+    const {jobs} = parse(readFileSync(join(REPO, '.github/workflows/ci.yml'), 'utf8'));
+    assert.ok(jobs['next-publish'], 'CI has no next-publish job');
+    const pullRequestOnly = /^github\.event_name == 'pull_request'( &&|$)/;
+    const afterPublish = (job) => [job.needs ?? []].flat().includes('next-publish');
+    const runsBefore = ([id, job]) => id !== 'next-publish' && !afterPublish(job);
+    const onPush = Object.entries(jobs)
+      .filter((entry) => runsBefore(entry) && !pullRequestOnly.test(entry[1].if ?? ''))
+      .map(([id]) => id);
+    assert.deepEqual([...jobs['next-publish'].needs].sort(), onPush.sort());
   });
 });

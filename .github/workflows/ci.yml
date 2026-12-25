@@ -6,6 +6,8 @@ on:
   # The baseline update workflow starts CI on the branch it commits to (a push made with the
   # workflow token does not).
   workflow_dispatch:
+# Runs on main go one at a time and are never cancelled once started: a push's run may be publishing
+# a next build, which must not stop halfway or race another publish or its cleanup.
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -188,3 +190,112 @@ jobs:
           pr: ${{ github.event.pull_request.number }}
           base: ${{ github.event.pull_request.base.sha }}
           head: ${{ github.event.pull_request.head.sha }}
+
+  # The next channel (README "Next builds"): after CI passes on a push to main that changes a package,
+  # publish all six @lifekit-hq packages as `<next patch>-next.<run number>` on the npm tag `next`.
+  # `latest` stays on the Monday release. Every publish passes `--tag next`: without it npm tags a
+  # prerelease `latest`. scripts/next-build.mjs guard fails the job on a publish that lacks it.
+  #
+  # `needs` lists every job above that runs on a push; baseline-report runs only on a pull request,
+  # and a skipped job in `needs` would skip the publish. scripts/test/next-build.spec.mjs fails when
+  # the list and the jobs differ. The publish is a job of CI itself, for two reasons. A workflow
+  # started by `workflow_run` has to check out the tested commit by its event ref, which OpenSSF
+  # Scorecard's Dangerous-Workflow check scores 0, failing Health's Scorecard threshold (A9). A called
+  # workflow's `packages: write` is checked against the run's token when any CI run starts, before an
+  # `if` is read, and a fork's pull request gets a read-only token.
+  next-publish:
+    needs: [ci, design-scan, phone-conformance, a11y, screens, routes]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      published: ${{ steps.changed.outputs.publish }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 2
+      - name: Does the push change a package?
+        id: changed
+        run: |
+          if git diff --name-only HEAD^ HEAD | grep -qE '^(projects/|package-lock\.json$|package\.json$)'; then
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Guard - every publish carries --tag next
+        if: steps.changed.outputs.publish == 'true'
+        run: node scripts/next-build.mjs guard .github/workflows/ci.yml
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        if: steps.changed.outputs.publish == 'true'
+        with:
+          node-version: 22
+          cache: npm
+          registry-url: https://npm.pkg.github.com
+          scope: "@lifekit-hq"
+      - name: Set the next version
+        if: steps.changed.outputs.publish == 'true'
+        id: version
+        run: echo "version=$(node scripts/next-build.mjs set "$GITHUB_RUN_NUMBER")" >> "$GITHUB_OUTPUT"
+      - if: steps.changed.outputs.publish == 'true'
+        run: npm ci
+      - name: Build Angular packages
+        if: steps.changed.outputs.publish == 'true'
+        run: npm run build
+      - name: Read latest before publishing
+        if: steps.changed.outputs.publish == 'true'
+        id: before
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: echo "latest=$(npm view @lifekit-hq/charts-core dist-tags.latest)" >> "$GITHUB_OUTPUT"
+      - name: Publish the first package, then confirm latest did not move
+        if: steps.changed.outputs.publish == 'true'
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          npm publish ./dist/lifekit-hq/charts-core --tag next
+          npm view @lifekit-hq/charts-core dist-tags --json
+          after=$(npm view @lifekit-hq/charts-core dist-tags.latest)
+          next=$(npm view @lifekit-hq/charts-core dist-tags.next)
+          if [ "$after" != "${{ steps.before.outputs.latest }}" ] || [ "$next" != "${{ steps.version.outputs.version }}" ]; then
+            echo "::error::GitHub Packages moved latest or did not keep the next tag; stopping."
+            exit 1
+          fi
+      - name: Publish the other packages
+        if: steps.changed.outputs.publish == 'true'
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          npm publish ./dist/lifekit-hq/elements --tag next
+          npm publish ./dist/lifekit-hq/core --tag next
+          npm publish ./dist/lifekit-hq/ui --tag next
+          npm publish ./projects/tokens --tag next
+          npm publish ./projects/config --tag next
+      - name: Report the dist-tags
+        if: steps.changed.outputs.publish == 'true'
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          for package in tokens charts-core elements ui core config; do
+            echo "@lifekit-hq/$package $(npm view "@lifekit-hq/$package" dist-tags --json | tr -d '\n ')" | tee -a "$GITHUB_STEP_SUMMARY"
+          done
+
+  # Keep the newest 10 next versions per package. delete-only-pre-release-versions leaves every
+  # stable release alone. Only a publish adds a version, so a push that published nothing prunes nothing.
+  next-prune:
+    needs: next-publish
+    if: needs.next-publish.outputs.published == 'true'
+    runs-on: ubuntu-24.04
+    permissions:
+      packages: write
+    strategy:
+      matrix:
+        package: [tokens, charts-core, elements, ui, core, config]
+    steps:
+      - uses: actions/delete-package-versions@e5bc658cc4c965c472efe991f8beea3981499c55 # v5.0.0
+        with:
+          package-name: ${{ matrix.package }}
+          package-type: npm
+          min-versions-to-keep: 10
+          delete-only-pre-release-versions: "true"
