@@ -28,6 +28,10 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # Node 22's npm 10 installs a lockfile that npm 11 (Node 24) refuses, such as one missing an
+      # optional dependency's entry, so this job's own install cannot catch it.
+      - name: Lockfile installs under npm 11 too
+        run: npm run check:lockfile
       - name: Strategy coverage check
         run: npm run check-strategy
       - name: Component roster (the library has stopped growing)

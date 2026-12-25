@@ -34,7 +34,8 @@
     "check:story-states": "node scripts/check-story-states.mjs",
     "generate:icons": "node scripts/generate-icon-set.mjs",
     "check:icons": "node scripts/generate-icon-set.mjs --check",
-    "check:roster": "node scripts/check-component-roster.mjs"
+    "check:roster": "node scripts/check-component-roster.mjs",
+    "check:lockfile": "npx --yes npm@11 ci --dry-run --ignore-scripts --no-audit --no-fund"
   },
   "workspaces": [
     "projects/*"

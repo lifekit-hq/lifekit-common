@@ -20,8 +20,6 @@ export class TilePanelDirective {
 
   public static ngTemplateContextGuard(
     _dir: TilePanelDirective,
-    // Referenced only by the `ctx is …` type predicate, which typescript-eslint >=8.58 counts as unused.
-    // eslint-disable-next-line unused-imports/no-unused-vars
     ctx: unknown
   ): ctx is CmnTilePanelContext {
     return true;
