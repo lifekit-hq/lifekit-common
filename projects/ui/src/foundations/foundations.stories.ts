@@ -413,7 +413,7 @@ export const MoneySpecimen: Story = {
         <header class="flex flex-col gap-cmn-1">
           <h1 class="text-cmn-2xl font-semibold">Money specimen</h1>
           <p class="max-w-md text-cmn-sm text-text-secondary">
-            Money is set in the text face with <code>tabular-nums</code>, right-aligned, so columns of amounts line up in any currency.
+            Money is set in the text face, right-aligned. The base draws every figure tabular, so columns of amounts line up in any currency with no class on the cell.
             Sign is carried by the glyph (+ / −) as well as colour; amounts are never mono, never colour-only, and each currency keeps its own
             locale formatting. Descriptions are free-form Cyrillic and Latin.
           </p>
@@ -433,7 +433,7 @@ export const MoneySpecimen: Story = {
                 <tr class="border-t border-border-default">
                   <td class="p-cmn-3">{{ r.description }}</td>
                   <td class="p-cmn-3 text-cmn-sm text-text-secondary">{{ r.account }}</td>
-                  <td class="p-cmn-3 text-right font-medium tabular-nums whitespace-nowrap"
+                  <td class="p-cmn-3 text-right font-medium whitespace-nowrap"
                       [class.text-status-error]="r.negative"
                       [class.text-status-success]="!r.negative">{{ r.text }}</td>
                 </tr>
@@ -443,7 +443,7 @@ export const MoneySpecimen: Story = {
               @for (t of totals; track t.currency) {
                 <tr class="border-t border-border-strong">
                   <td class="p-cmn-3 text-cmn-sm font-medium" colspan="2">Net {{ t.currency }}</td>
-                  <td class="p-cmn-3 text-right font-semibold tabular-nums whitespace-nowrap">{{ t.text }}</td>
+                  <td class="p-cmn-3 text-right font-semibold whitespace-nowrap">{{ t.text }}</td>
                 </tr>
               }
             </tfoot>
