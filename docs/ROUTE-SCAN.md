@@ -92,6 +92,9 @@ lifekit-common's own design scan uses), which it downloads once into `~/.impecca
 x64 and arm64 are pinned; on another platform name an engine with `IMPECCABLE_BIN`. It needs network
 access the first time, so a CI job that caches `~/.impeccable` saves the download.
 
+An engine that is a Node script (`.js`, `.mjs` or `.cjs`), such as a stand-in judge in a test, runs
+under the scan's own Node, so the same script works on Windows, which starts no `#!` script.
+
 The engine renders in the Chromium of the page that is being scanned. A container that cannot build
 Chromium's sandbox sets `IMPECCABLE_BROWSER` to a wrapper that starts the browser with the sandbox
 off; a value already in the environment is never overridden.

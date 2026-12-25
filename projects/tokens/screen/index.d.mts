@@ -290,7 +290,10 @@ export interface DefineRouteScansOptions {
   /** Default both sizes. */
   sizes?: readonly ScanSize[];
   exceptions?: RouteScanExceptions;
-  /** The impeccable engine to run; default `$IMPECCABLE_BIN`, else the pinned release (downloaded and verified). */
+  /**
+   * The impeccable engine to run; default `$IMPECCABLE_BIN`, else the pinned release (downloaded and
+   * verified). A Node script (`.js`, `.mjs`, `.cjs`) runs under the scan's own Node.
+   */
   engine?: string;
   /** How long settling and freezing may take, in ms (default 30000). */
   timeout?: number;

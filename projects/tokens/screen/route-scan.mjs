@@ -36,6 +36,7 @@ export const BLOCKING_IMPACTS = Object.freeze(['serious', 'critical']);
 
 /** The engine's exit code for "scanned, and found something". */
 const FINDINGS_EXIT = 2;
+const NODE_SCRIPT = /\.[cm]?js$/i;
 /** One route, size and scheme: the freeze, the judge and axe. */
 export const ROUTE_SCAN_TIMEOUT_MS = 120_000;
 const SETTLE_TIMEOUT_MS = 30_000;
@@ -158,8 +159,14 @@ export async function judgeUrl({engine, url, viewport, browser, env = process.en
   const childEnv = {...env};
   const chosen = env.IMPECCABLE_BROWSER || browser;
   if (chosen) childEnv.IMPECCABLE_BROWSER = chosen;
+  // Windows starts only native executables, never a `#!` script, so an engine that is a Node script
+  // (a stand-in judge, a wrapper) runs under this Node, the same way on every platform.
+  const [command, leading] = NODE_SCRIPT.test(engine) ? [process.execPath, [engine]] : [engine, []];
   try {
-    const {stdout} = await run(engine, args, {env: childEnv, maxBuffer: 64 * 1024 * 1024});
+    const {stdout} = await run(command, [...leading, ...args], {
+      env: childEnv,
+      maxBuffer: 64 * 1024 * 1024,
+    });
     return JSON.parse(stdout);
   } catch (error) {
     if (error.code !== FINDINGS_EXIT) {

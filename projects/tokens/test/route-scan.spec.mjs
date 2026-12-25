@@ -7,15 +7,7 @@
  */
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import {
-  chmodSync,
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-} from 'node:fs';
+import {existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 import {createServer} from 'node:http';
 import {createRequire} from 'node:module';
 import {tmpdir} from 'node:os';
@@ -364,14 +356,22 @@ describe('the engine', () => {
   });
 });
 
-/** A stand-in for the engine: prints `json` and exits with `code`, recording its arguments. */
+/**
+ * A stand-in for the engine: prints `json` and exits with `code`, recording its arguments and the
+ * browser it was given. A Node script, which the scan runs under its own Node on every platform.
+ */
 function fakeEngine(name, json, code) {
-  const path = join(scratch, name);
+  const path = join(scratch, `${name}.mjs`);
   writeFileSync(
     path,
-    `#!/bin/sh\nprintf '%s\\n' "$*" > "${path}.args"\nprintf '%s\\n' "$IMPECCABLE_BROWSER" > "${path}.browser"\ncat <<'EOF'\n${JSON.stringify(json)}\nEOF\nexit ${code}\n`
+    [
+      "import {writeFileSync} from 'node:fs';",
+      `writeFileSync(${JSON.stringify(`${path}.args`)}, process.argv.slice(2).join(' '));`,
+      `writeFileSync(${JSON.stringify(`${path}.browser`)}, process.env.IMPECCABLE_BROWSER ?? '');`,
+      `process.stdout.write(${JSON.stringify(JSON.stringify(json))});`,
+      `process.exitCode = ${code};`,
+    ].join('\n')
   );
-  chmodSync(path, 0o755);
   return path;
 }
 
@@ -416,6 +416,14 @@ describe('judgeUrl', () => {
     await assert.rejects(
       judgeUrl({engine: fakeEngine('broken', [], 1), url: 'u', viewport, browser: 'b', env: {}}),
       /design judge failed on u \(exit 1\)/
+    );
+  });
+
+  it('runs an engine that is not a Node script as it is, with the verb first', async () => {
+    // Node itself, run as the engine, takes `detect` for the script it should load and exits 1.
+    await assert.rejects(
+      judgeUrl({engine: process.execPath, url: 'u', viewport, browser: 'b', env: {}}),
+      /design judge failed on u \(exit 1\): [\s\S]*Cannot find module '[^']*detect'/
     );
   });
 });
