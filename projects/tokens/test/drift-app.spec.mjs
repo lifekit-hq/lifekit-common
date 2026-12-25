@@ -5,9 +5,9 @@
  */
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
-import {mkdirSync, mkdtempSync, rmSync, writeFileSync} from 'node:fs';
+import {chmodSync, mkdirSync, mkdtempSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
-import {dirname, join} from 'node:path';
+import {delimiter, dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {after, describe, it} from 'node:test';
 
@@ -422,6 +422,25 @@ describe('lifekit-chrome-check drift in an app', () => {
       env: {...process.env, LIFEKIT_LATEST: ''},
     });
   };
+
+  it('asks npm for the latest release when none is given, on Windows too', () => {
+    // A stand-in npm first on the PATH, as a sh script and as the .cmd shim Windows has: a direct
+    // launch of `npm` cannot start a .cmd file, so on Windows the check failed with ENOENT.
+    const bin = write({npm: '#!/bin/sh\necho 5.11.0\n', 'npm.cmd': '@echo 5.11.0\r\n'});
+    chmodSync(join(bin, 'npm'), 0o755);
+    const pathKey = Object.keys(process.env).find(key => key.toUpperCase() === 'PATH') ?? 'PATH';
+    const {status, stderr} = spawnSync(process.execPath, [BIN, 'drift', 'src'], {
+      cwd: write(appTree()),
+      encoding: 'utf8',
+      env: {
+        ...process.env,
+        LIFEKIT_LATEST: '',
+        [pathKey]: `${bin}${delimiter}${process.env[pathKey]}`,
+      },
+    });
+    assert.equal(status, 1, stderr);
+    assert.match(stderr, /resolves to 5\.9\.0, .* the latest release 5\.11\.0/);
+  });
 
   it('exits 0 on a compliant app', () => {
     const {status, stdout} = run(appTree(), '--latest', '5.9.1', 'src');
