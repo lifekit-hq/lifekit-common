@@ -21,10 +21,13 @@ const ASSUMPTIONS =
 /** An overview page's main column on a desktop screen: the frame's width less the gutter. */
 const OVERVIEW_COLUMN_PX = 1136;
 
-const INSTRUMENT_SANS = new URL(
-  '../../../../../../node_modules/@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2',
-  import.meta.url
-);
+/**
+ * Root-relative, because the test server serves the workspace root at `/`. A path relative to this
+ * module breaks under coverage, where the spec runs from its bundle at the root of the build output:
+ * the climb out of `prose/` then leaves the workspace, and the font is not found.
+ */
+const INSTRUMENT_SANS =
+  '/node_modules/@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2';
 const SANS_FAMILY = 'Instrument Sans (prose spec)';
 
 /**
@@ -117,7 +120,7 @@ describe('ProseComponent', () => {
     (fixture.nativeElement as HTMLElement).querySelector('cmn-prose') as HTMLElement;
 
   beforeAll(async () => {
-    sans = new FontFace(SANS_FAMILY, `url(${INSTRUMENT_SANS.href})`, {weight: '400 700'});
+    sans = new FontFace(SANS_FAMILY, `url(${INSTRUMENT_SANS})`, {weight: '400 700'});
     document.fonts.add(await sans.load());
     style.textContent = UTILITY_RULES;
     document.head.append(style);
