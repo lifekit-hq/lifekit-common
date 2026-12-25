@@ -1,0 +1,26 @@
+name: Dependabot
+
+# REPO-STANDARD.md G4: a patch or minor update merges once the required checks pass; a major gets
+# the label `major`. The release bot's private key is a Dependabot secret too, because a
+# Dependabot pull request reads only those. Set auto-merge to false to label only.
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+  dependabot:
+    permissions:
+      contents: read
+      pull-requests: read
+    uses: lifekit-hq/.github/.github/workflows/dependabot-auto-merge.yml@v5
+    with:
+      app-id: ${{ vars.RELEASE_APP_ID }}
+    secrets:
+      app-private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}

@@ -8,6 +8,16 @@ updates:
       default-days: 7
     commit-message:
       prefix: "chore(deps)"
+    # Tailwind 4 waits for SCR-135's base part, which moves the library to Tailwind 4 with the
+    # new design base. Until then no major is proposed.
+    ignore:
+      - dependency-name: "tailwindcss"
+        update-types: ["version-update:semver-major"]
+    groups:
+      npm-minor-and-patch:
+        update-types:
+          - minor
+          - patch
   - package-ecosystem: github-actions
     directory: /
     schedule:
@@ -16,3 +26,8 @@ updates:
       default-days: 7
     commit-message:
       prefix: "chore(deps)"
+    groups:
+      actions-minor-and-patch:
+        update-types:
+          - minor
+          - patch
