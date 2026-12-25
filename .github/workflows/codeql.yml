@@ -4,6 +4,9 @@ name: CodeQL
 # it on every commit of main and every pull request). Runs on pull requests, on main and weekly.
 on:
   pull_request:
+  # A merge queue builds each pull request on a merge_group ref; every check the main ruleset requires
+  # must run there too, or the queue waits on it forever.
+  merge_group:
   push:
     branches: [main]
   schedule:
