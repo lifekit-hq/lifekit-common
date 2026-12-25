@@ -18,6 +18,7 @@ import {
   MAX_WAIVER_DAYS,
   minorsBehind,
   parseVersion,
+  resolveGrace,
   resolveLatest,
   WAIVER_FILE,
 } from '../drift/app.mjs';
@@ -183,6 +184,17 @@ describe('version-lag', () => {
       check(appTree({'package-lock.json': JSON.stringify({packages: {}})}, '5.9.0')).findings,
       []
     );
+  });
+
+  it('measures the previous major against its own newest release during the grace window', () => {
+    const latest = parseVersion('7.0.1');
+    const grace = {previous: parseVersion('6.0.2'), until: Date.parse('2027-03-01')};
+    const options = {latest, grace};
+    assert.deepEqual(check(appTree({}, '6.0.0'), options).findings, []);
+    assert.equal(check(appTree({}, '6.0.0'), {latest}).findings.length, PACKAGES.length);
+    assert.equal(check(appTree({}, '5.9.0'), options).findings.length, PACKAGES.length);
+    const after = {...options, now: Date.parse('2027-03-02')};
+    assert.equal(check(appTree({}, '6.0.0'), after).findings.length, PACKAGES.length);
   });
 
   it('compares versions by minor', () => {
@@ -372,6 +384,32 @@ describe('the latest release', () => {
     );
     assert.throws(() => resolveLatest({env: {}, exec: () => 'nonsense'}), /registry answered/);
     assert.throws(() => resolveLatest({latest: 'next', env: {}}), /is not x\.y\.z/);
+  });
+});
+
+describe('the major grace window', () => {
+  const time = {
+    '6.0.0': '2026-09-01T00:00:00Z',
+    '6.1.0': '2026-10-01T00:00:00Z',
+    '6.0.5': '2026-10-02T00:00:00Z',
+    '7.0.0': '2026-12-01T00:00:00Z',
+    '7.0.1': '2026-12-10T00:00:00Z',
+    modified: '2026-12-11T00:00:00Z',
+  };
+  const exec = () => JSON.stringify(time);
+
+  it('runs 90 days from the new major first publish, on the newest previous-major release', () => {
+    assert.deepEqual(resolveGrace(parseVersion('7.0.1'), {exec}), {
+      previous: parseVersion('6.1.0'),
+      until: Date.parse('2027-03-01T00:00:00Z'),
+    });
+  });
+
+  it('is absent when pinned, unreadable or without a previous major', () => {
+    assert.equal(resolveGrace(parseVersion('7.0.1'), {exec, latestGiven: true}), null);
+    assert.equal(resolveGrace(parseVersion('7.0.1'), {exec: () => 'nonsense'}), null);
+    const noPrevious = () => '{"7.0.0":"2026-12-01"}';
+    assert.equal(resolveGrace(parseVersion('7.0.1'), {exec: noPrevious}), null);
   });
 });
 

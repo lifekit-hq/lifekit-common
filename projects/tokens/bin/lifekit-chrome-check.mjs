@@ -26,6 +26,7 @@ import {
   APP_RULES,
   checkApp,
   isApp,
+  resolveGrace,
   resolveLatest,
   WAIVER_FILE,
   WAIVER_RULE,
@@ -103,7 +104,9 @@ function runDrift(args) {
   const root = process.cwd();
   if (isApp(root)) {
     try {
-      const app = checkApp(paths, {root, latest: resolveLatest({latest: parsed.values.latest})});
+      const latest = resolveLatest({latest: parsed.values.latest});
+      const latestGiven = Boolean(parsed.values.latest ?? process.env.LIFEKIT_LATEST);
+      const app = checkApp(paths, {root, latest, grace: resolveGrace(latest, {latestGiven})});
       findings = [...findings, ...app.findings];
       waived = app.waived;
     } catch (error) {
