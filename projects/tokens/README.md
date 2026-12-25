@@ -38,7 +38,10 @@ Design tokens for the lifekit ecosystem, framework-agnostic.
   border then falls back to Preflight's gray-200 in both themes; a test fails on that.) A utility with
   no modifier stays the plain custom property. Chosen over replacing the component classes with
   dedicated border tokens because it fixes the class for every consumer, not only the places the
-  library used it.
+  library used it. `max-w-prose` is 48ch, not Tailwind's 65ch: Instrument Sans fits about 1.55
+  characters of English in a `ch`, so 65ch runs lines of 91 to 102 characters and fails the route
+  scan's `line-length` aim of under 80, while 48ch keeps real copy at 75 or fewer. `cmn-prose`, the
+  empty state and an app's own `max-w-prose` all read this one value.
 - `fonts.css`: self-hosted Instrument Sans (`--font-sans`) and Source Serif 4 (`--font-display`, for display, headline and big figures), both variable, and IBM Plex Mono for code (`--font-mono`). No font CDN.
 - `brand`: the lifekit mark and the browser-chrome standard. That covers per-app icon sets under
   `brand/<app>/`, `brand/head.html`, `brand/manifest.fragment.json`, the pre-paint theme script

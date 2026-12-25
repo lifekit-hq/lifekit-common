@@ -43,8 +43,7 @@ const UTILITY_RULES = `
   .text-cmn-xs { font-size: 0.75rem; line-height: 1.5; }
   .leading-relaxed { line-height: 1.625; }
   .break-words { overflow-wrap: break-word; }
-  .max-w-\\[54ch\\] { max-width: 54ch; }
-  .max-w-prose { max-width: 65ch; }
+  .max-w-prose { max-width: 48ch; }
 `;
 
 /**
