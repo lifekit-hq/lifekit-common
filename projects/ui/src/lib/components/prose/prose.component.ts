@@ -1,14 +1,10 @@
 import {ChangeDetectionStrategy, Component, computed, input} from '@angular/core';
 
 /**
- * The longest a line of body copy runs, in `ch` (the width of a "0" in the copy's own font and
- * size, so the cap follows the text size instead of a fixed width).
- *
- * Instrument Sans is narrow enough that 54ch wraps body copy at under 80 characters, the screen
- * check's `line-length` aim; 56ch already reaches 83, and the browser default of 65ch
- * (`max-w-prose`) passes 90.
+ * The longest a line of body copy runs: the preset's `max-w-prose`, which is in `ch` so the cap
+ * follows the text size. The preset sizes it for Instrument Sans and says why.
  */
-const PROSE_MEASURE = 'max-w-[54ch]';
+const PROSE_MEASURE = 'max-w-prose';
 
 const PROSE_CLASSES = `block ${PROSE_MEASURE} text-text-secondary text-pretty break-words`;
 /** The type size sets the line, and the measure above follows it because `ch` is the copy's own. */

@@ -221,6 +221,17 @@ module.exports = {
         tight: '1.3',
       },
 
+      // The measure of body copy. `ch` is the width of a "0" in the text's own font and size, and
+      // Instrument Sans sets about 1.55 characters of English per `ch`, so Tailwind's 65ch runs
+      // lines of 91 to 102 characters, past the design judge's `line-length` aim of under 80. The
+      // longest line of real app copy is 75 characters at 48ch, 78 at 50ch and 85 at 54ch, so 48ch
+      // keeps a margin for copy with more narrow letters. Calm's Inter sets fewer characters per
+      // `ch` (68 at most at 48ch). `cmn-prose`, the empty state and an app's own `max-w-prose` all
+      // read this one value.
+      maxWidth: {
+        prose: '48ch',
+      },
+
       borderRadius: {
         'cmn-sm': 'var(--radius-sm)',
         'cmn-md': 'var(--radius-md)',
