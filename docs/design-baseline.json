@@ -46,11 +46,6 @@
     },
     {
       "rule": "nested-cards",
-      "stories": ["components-segmented--in-card-header", "services-preset--playground"],
-      "reason": "Both stories seat the outlined, rounded segmented frame inside a card on purpose (a view switch in a card header; the preset playground's control showcase); the frame is a control, not a second card, and Lifekit's radius makes the detector read it as one."
-    },
-    {
-      "rule": "nested-cards",
       "stories": ["components-secret-reveal--*"],
       "reason": "The secret sits in an outlined mono block (Carbon's code snippet) inside the warning alert on purpose; the block is a code field, not a card."
     },

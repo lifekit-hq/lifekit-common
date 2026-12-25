@@ -150,6 +150,17 @@ still a finding, and the rule is the only one the class excuses. An app needs no
 `Templates/Overview` has a state with a body of three screens (`desktop-with-long-body`) that the
 reference app scans.
 
+### What the judge reads as a card
+
+The judge's `nested-cards` rule reads an element as a card when it has a box shadow or a class that
+names `border` or `shadow` as a whole word, and a radius or a fill. The word test matches parts of
+utility names: `outline-border-default`, `[border-radius:…]` and `shadow-cmn-card` all count. A
+rounded control that carries such a class inside a card is a card inside a card, even when it draws
+no border at all. So `cmn-segmented` keeps those words off its rounded frame: it takes its radius
+from `rounded-cmn-segmented` and sets its disabled outline on its host, which has no radius. An
+app's own rounded control fixes the same finding the same way, without an exception.
+`Components/Segmented` has an `InCardHeader` story, and the design scan holds it to no findings.
+
 ## What it does not see
 
 The frozen document is the DOM, not the running page: scripts are gone, so a hover state, an open
