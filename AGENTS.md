@@ -59,9 +59,9 @@ node_modules/.bin/ng run "@lifekit-hq/ui:build-storybook"
 
 ## Deprecate first
 
-A change that would make an app change its code, config or checks ships first as a `feat` (a minor): the old way keeps working, is marked `@deprecated` naming its replacement, and is listed in `docs/NEXT-MAJOR.md` in the same pull request (the deprecation, the minor that added it, its replacement). Whether a change is a patch, minor or major follows the "what counts as what" table in the shared standard (`REPO-STANDARD.md` in `lifekit-hq/.github`); it is not restated here.
+A change that would make an app change its code, config or checks ships first as a `feat` (a minor): the old way keeps working, is marked deprecated naming its replacement, and gets a row in `docs/NEXT-MAJOR.md` in the same pull request (the deprecation, the minor that added it, its replacement). Mark TypeScript with `@deprecated`, a token or CSS name with a `Deprecated:` comment saying it goes in the next major, and a lint rule that would start failing apps by shipping it at `warn`, with a row for its move to `error`. Whether a change is a patch, minor or major follows the "what counts as what" table in the shared standard (`REPO-STANDARD.md` in `lifekit-hq/.github`); it is not restated here.
 
-The next major (8.0.0) comes no earlier than 90 days after 7.0.0, so not before Mar 24, 2027. It removes everything listed in `docs/NEXT-MAJOR.md` in one breaking change, with one `docs/MIGRATING-TO-8.md`. Do not mark a commit breaking before then; an exception goes through the merge card's rule skip.
+The next major (8.0.0) comes no earlier than 90 days after 7.0.0, so not before Mar 24, 2027. It removes everything listed in `docs/NEXT-MAJOR.md` in one breaking change, with one `docs/MIGRATING-TO-8.md`. Do not mark a commit breaking before then; an exception needs the owner's approval before merge.
 
 ## Held paths
 
