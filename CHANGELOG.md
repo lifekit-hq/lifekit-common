@@ -1,5 +1,24 @@
 # Changelog
 
+## [7.1.0](https://github.com/lifekit-hq/lifekit-common/compare/v7.0.1...v7.1.0) (2026-12-25)
+
+
+### Features
+
+* **tokens:** give the previous major a 90-day grace in the version-lag drift rule ([c76a32a](https://github.com/lifekit-hq/lifekit-common/commit/c76a32aa49d40c376e6a3a35b40158f279c42563))
+
+
+### Bug Fixes
+
+* **config:** report import cycles in TypeScript on eslint 10 ([84e40dd](https://github.com/lifekit-hq/lifekit-common/commit/84e40ddcc0ad61466b7e84158de12cc51b61e562))
+* **tokens:** cap max-w-prose at 48ch so Warm body copy stays under 80 characters a line ([1f0f79f](https://github.com/lifekit-hq/lifekit-common/commit/1f0f79fb8145d6fc27b79bb9695364e3065fddd6))
+* **tokens:** run a Node-script design judge under Node, so the tests pass on Windows ([0777951](https://github.com/lifekit-hq/lifekit-common/commit/077795148a01ccbb4e45b0d2b0b1428bb4006711))
+
+
+### Documentation
+
+* add the deprecate-first rule and seed docs/NEXT-MAJOR.md ([d189d77](https://github.com/lifekit-hq/lifekit-common/commit/d189d77f7eba96362ecccc5925bdd029aa5cd8e5))
+
 ## [7.0.1](https://github.com/lifekit-hq/lifekit-common/compare/v7.0.0...v7.0.1) (2026-12-25)
 
 
