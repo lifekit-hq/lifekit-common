@@ -75,7 +75,7 @@
     "@resvg/resvg-js": "^2.6.2",
     "@smarttools/eslint-plugin-rxjs": "^1.0.22",
     "@storybook/angular": "^10.6.2",
-    "@types/node": "^25.5.0",
+    "@types/node": "^26.6.12",
     "@vitest/browser-playwright": "^4.1.12",
     "@vitest/coverage-v8": "^4.1.12",
     "angular-eslint": "22.8.0",
