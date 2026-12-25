@@ -67,6 +67,15 @@ const GROUPS = {
   ],
 };
 
+// Inside double quotes cmd.exe still expands %NAME% and ends the quotes at a `"`, so an argument
+// holding either, or a line break, such as a story id the served catalog names, could run a
+// command of its own. Such an argument is refused, never passed.
+const CMD_UNSAFE = /["%\r\n]/;
+const cmdQuoted = arg => {
+  if (CMD_UNSAFE.test(arg)) throw new Error(`refusing to pass ${JSON.stringify(arg)} to cmd.exe`);
+  return `"${arg}"`;
+};
+
 /**
  * Starts the launcher. A .cmd file only starts through cmd.exe, which ends a command at a bare `&`,
  * as in every story URL, so on Windows each argument goes to it in double quotes, verbatim.
@@ -75,7 +84,7 @@ const launch = argv =>
   WINDOWS
     ? spawn(
         process.env.ComSpec ?? 'cmd.exe',
-        ['/d', '/s', '/c', `"${[DETECTOR, ...argv].map(arg => `"${arg}"`).join(' ')}"`],
+        ['/d', '/s', '/c', `"${[DETECTOR, ...argv].map(cmdQuoted).join(' ')}"`],
         {cwd: ROOT, windowsVerbatimArguments: true}
       )
     : spawn(DETECTOR, argv, {cwd: ROOT, env: {...process.env, TMPDIR: '/tmp'}});
