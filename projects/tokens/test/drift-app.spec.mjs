@@ -423,13 +423,19 @@ describe('lifekit-chrome-check drift in an app', () => {
     });
   };
 
-  it('asks npm for the latest release when none is given, on Windows too', () => {
+  it('asks npm for the latest release and the grace window when none is given, on Windows too', () => {
     // A stand-in npm first on the PATH, as a sh script and as the .cmd shim Windows has: a direct
-    // launch of `npm` cannot start a .cmd file, so on Windows the check failed with ENOENT.
-    const bin = write({npm: '#!/bin/sh\necho 5.11.0\n', 'npm.cmd': '@echo 5.11.0\r\n'});
+    // launch of `npm` cannot start a .cmd file, so on Windows the check failed with ENOENT. The
+    // app's 5.9.0 passes only if both reads answer: 6.0.1 is the latest and 6.0.0 is days old.
+    const daysAgo = days => new Date(Date.now() - days * 86_400_000).toISOString();
+    const time = JSON.stringify({'5.9.0': daysAgo(60), '6.0.0': daysAgo(10), '6.0.1': daysAgo(2)});
+    const bin = write({
+      npm: `#!/bin/sh\ncase "$*" in *time*) echo '${time}' ;; *) echo 6.0.1 ;; esac\n`,
+      'npm.cmd': `@if "%3"=="time" (echo ${time}) else (echo 6.0.1)\r\n`,
+    });
     chmodSync(join(bin, 'npm'), 0o755);
     const pathKey = Object.keys(process.env).find(key => key.toUpperCase() === 'PATH') ?? 'PATH';
-    const {status, stderr} = spawnSync(process.execPath, [BIN, 'drift', 'src'], {
+    const {status, stdout, stderr} = spawnSync(process.execPath, [BIN, 'drift', 'src'], {
       cwd: write(appTree()),
       encoding: 'utf8',
       env: {
@@ -438,8 +444,8 @@ describe('lifekit-chrome-check drift in an app', () => {
         [pathKey]: `${bin}${delimiter}${process.env[pathKey]}`,
       },
     });
-    assert.equal(status, 1, stderr);
-    assert.match(stderr, /resolves to 5\.9\.0, .* the latest release 5\.11\.0/);
+    assert.equal(status, 0, stderr);
+    assert.match(stdout, /no design drift/);
   });
 
   it('exits 0 on a compliant app', () => {
