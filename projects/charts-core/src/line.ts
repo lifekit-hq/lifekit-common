@@ -11,6 +11,7 @@ import {
   Tooltip,
 } from 'chart.js';
 
+import {dataEndTickPlugin} from './data-end-tick';
 import {scrubPlugin} from './scrub';
 import {
   type ChartDomain,
@@ -135,9 +136,13 @@ export function buildLineChartConfig(
   const xSpacing = scale.xSpacing ?? 'even';
   const timed = xSpacing === 'time';
   const drawn = drawnLinePoints(points, xSpacing);
+  const plugins = [
+    ...(scrubbing ? [scrubPlugin(scrub, tokens.textSecondary)] : []),
+    ...(timed && !compact ? [dataEndTickPlugin] : []),
+  ];
   return {
     type: 'line',
-    ...(scrubbing ? {plugins: [scrubPlugin(scrub, tokens.textSecondary)]} : {}),
+    ...(plugins.length > 0 ? {plugins} : {}),
     data: {
       // A time-spaced chart reads x from the data, so it has no category labels.
       ...(timed ? {} : {labels: drawn.map(p => p.label)}),

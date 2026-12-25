@@ -1,4 +1,4 @@
-import type {Meta, StoryObj} from '@storybook/angular';
+import {componentWrapperDecorator, type Meta, type StoryObj} from '@storybook/angular';
 
 import {SkeletonComponent} from '../skeleton/skeleton.component';
 import {PriceBlockComponent} from './price-block.component';
@@ -95,6 +95,18 @@ export const PercentMode: Story = {args: {mode: 'percent'}};
 
 /** A recent listing: the longer periods hold the whole (short) history instead of an empty chart. */
 export const ShortHistory: Story = {args: {series: [RECENT], period: '5Y'}};
+
+/** The last 107 trading days: a listing about five months old, which the 1Y period holds whole. */
+const FIVE_MONTHS = {...RISING, points: RISING.points.slice(-107)};
+
+/**
+ * A narrow column, as in a card inside a phone layout, on a five-month history. The last date lands
+ * a few weeks after a round tick; the chart drops that tick rather than draw the two dates over each other.
+ */
+export const NarrowColumn: Story = {
+  args: {series: [FIVE_MONTHS]},
+  decorators: [componentWrapperDecorator(story => `<div style="max-width:15rem">${story}</div>`)],
+};
 
 /** Opens on the table; the period tabs stay, so the rows follow the period. */
 export const TableOpen: Story = {args: {showDataTable: true, period: '1M'}};

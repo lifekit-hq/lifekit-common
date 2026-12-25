@@ -1,4 +1,4 @@
-import type {Meta, StoryObj} from '@storybook/angular';
+import {componentWrapperDecorator, type Meta, type StoryObj} from '@storybook/angular';
 
 import type {ChartPoint} from './line-chart.component';
 import {LineChartComponent} from './line-chart.component';
@@ -147,6 +147,33 @@ export const FixedDomainTimeSpaced: Story = {
     yDomain: {min: 0, max: 4},
     xSpacing: 'time',
   },
+};
+
+const WEEK_MS = 7 * DAY_MS;
+const LAST_READING = Date.UTC(2026, 7, 24);
+const READING_WEEKS = 38;
+const READING_DATE = new Intl.DateTimeFormat('en-US', {
+  month: 'short',
+  day: 'numeric',
+  timeZone: 'UTC',
+});
+const WEEKLY_READINGS: ChartPoint[] = Array.from({length: READING_WEEKS + 1}, (_, i) => {
+  const time = LAST_READING - (READING_WEEKS - i) * WEEK_MS;
+  return {label: READING_DATE.format(time), value: 61 + Math.round(2 * Math.sin(i / 3)), time};
+});
+
+/**
+ * Nine months of weekly readings placed by date, in a phone-width card. The last date lands a few
+ * weeks after a round tick; the chart drops that tick rather than draw the two dates over each other.
+ */
+export const TimeSpacedNarrow: Story = {
+  args: {
+    data: WEEKLY_READINGS,
+    label: 'Resting heart rate',
+    valueFormat: 'number',
+    xSpacing: 'time',
+  },
+  decorators: [componentWrapperDecorator(story => `<div style="max-width:20rem">${story}</div>`)],
 };
 
 export const Empty: Story = {

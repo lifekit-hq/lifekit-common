@@ -11,6 +11,7 @@ import {
   Tooltip,
 } from 'chart.js';
 
+import {dataEndTickPlugin} from './data-end-tick';
 import {scrubPlugin} from './scrub';
 import {
   type ChartDelta,
@@ -613,6 +614,7 @@ export function buildPriceChartConfig(
       scrubPlugin(handlers, tokens.textSecondary),
       priceBaselinePlugin,
       priceAnnotationsPlugin,
+      dataEndTickPlugin,
     ],
     data: {datasets: model.series.map(datasetOf)},
     options: {
