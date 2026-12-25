@@ -18,7 +18,9 @@ npm ci
 ```
 
 The six packages are published to GitHub Packages under the `@lifekit-hq` scope. The lockfile pins
-every dependency, so `npm ci` installs the exact versions CI tests.
+every dependency, so `npm ci` installs the exact versions CI tests. It installs under npm 10 (Node
+22, which CI runs) and npm 11 (Node 24); `npm run check:lockfile` checks it with npm 11, and CI runs
+that check on every change.
 
 ## Usage
 
