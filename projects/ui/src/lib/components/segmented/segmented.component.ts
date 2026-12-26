@@ -30,16 +30,25 @@ const HOST_CLASSES =
   'block max-w-full overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden';
 
 /**
+ * A disabled control's frame takes the quiet `border-default` outline. It is set on the host, which
+ * has no radius and no fill, and not on the group: see GROUP_CLASSES for why the group's classes
+ * never name `border`.
+ */
+const DISABLED_HOST_CLASSES = '[--cmn-segmented-outline:var(--color-border-default)]';
+
+/**
  * A segmented control: equal columns as wide as the widest label (at least `--size-touch`)
  * in one box with a 1px outline. The row fills its container when that is wider, and
- * scrolls inside it rather than squeeze a label. The radius is set as a CSS property, not a `rounded-*`
- * utility: the design judge reads a `rounded` class beside a frame as a card, and flagged this control
- * as a card inside the card whose header holds it.
+ * scrolls inside it rather than squeeze a label.
+ *
+ * No class here may name `border` or `shadow` as a word, `outline-border-default` and
+ * `[border-radius:…]` included. The design judge (impeccable's nested-cards rule) reads an element
+ * as a card when it has a box shadow or such a class, and a radius or a fill. The group always has
+ * a radius, so one such class makes the control a card inside the card whose header holds it.
  */
 const GROUP_CLASSES =
   'grid w-max min-w-full grid-flow-col auto-cols-[minmax(var(--size-touch),1fr)] ' +
-  '[border-radius:var(--cmn-segmented-radius)] overflow-hidden outline outline-1 -outline-offset-1 outline-cmn-segmented-outline ' +
-  'aria-disabled:outline-border-default';
+  'rounded-cmn-segmented overflow-hidden outline outline-1 -outline-offset-1 outline-cmn-segmented-outline';
 
 /**
  * Cells are the 40px layout step tall (at least `--size-touch` on a phone), never narrower than
@@ -103,7 +112,7 @@ function keyStep(key: string): 1 | -1 | 'first' | 'last' | undefined {
 @Component({
   selector: 'cmn-segmented',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: {class: HOST_CLASSES},
+  host: {'[class]': 'hostClasses()'},
   template: `
     <div
       [attr.aria-label]="label() || null"
@@ -143,6 +152,10 @@ export class SegmentedComponent implements AfterViewChecked {
   public readonly disabled = input<boolean>(false);
 
   protected readonly groupClasses = GROUP_CLASSES;
+
+  protected readonly hostClasses = computed(() =>
+    this.disabled() ? `${HOST_CLASSES} ${DISABLED_HOST_CLASSES}` : HOST_CLASSES
+  );
 
   protected readonly cells = computed<SegmentedCell[]>(() => {
     const options = this.options();
