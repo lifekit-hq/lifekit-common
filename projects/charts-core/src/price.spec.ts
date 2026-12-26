@@ -377,9 +377,9 @@ describe('buildPriceChartConfig', () => {
     expect(config().options?.plugins?.priceBaseline).toMatchObject({value: 0, text: '0.00%'});
   });
 
-  it('registers the scrub, baseline and annotations plugins', () => {
+  it('registers the scrub, baseline, annotations and data-end tick plugins', () => {
     const ids = (config().plugins ?? []).map(p => p.id);
-    expect(ids).toEqual(['scrub', 'priceBaseline', 'priceAnnotations']);
+    expect(ids).toEqual(['scrub', 'priceBaseline', 'priceAnnotations', 'dataEndTick']);
   });
 
   it('formats y ticks with the view format', () => {
