@@ -1,5 +1,13 @@
 # Changelog
 
+## [7.1.1](https://github.com/lifekit-hq/lifekit-common/compare/v7.1.0...v7.1.1) (2026-12-26)
+
+
+### Bug Fixes
+
+* **charts-core:** drop a round date tick that would overlap the last date ([#494](https://github.com/lifekit-hq/lifekit-common/issues/494)) ([3ad3106](https://github.com/lifekit-hq/lifekit-common/commit/3ad310655be94b1aa10fcc35d0d4a5d775075d2d))
+* **ui:** keep cmn-segmented from reading as a card inside a card ([392fcba](https://github.com/lifekit-hq/lifekit-common/commit/392fcba6a0966e40f78785d4d435281037146f6d))
+
 ## [7.1.0](https://github.com/lifekit-hq/lifekit-common/compare/v7.0.1...v7.1.0) (2026-12-25)
 
 
