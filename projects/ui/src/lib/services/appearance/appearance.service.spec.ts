@@ -132,9 +132,9 @@ describe('AppearanceService without a preferences store', () => {
 });
 
 /**
- * The resolved theme apps read instead of `ThemeService.activeTheme$` (the finance-sentry price
- * chart repaints its canvas on it). The OS scheme is set through Chromium's own media emulation, so
- * the real `(prefers-color-scheme: dark)` query is what the service reads.
+ * The resolved theme apps read instead of `ThemeService.activeTheme$`, so a consumer's canvas price
+ * chart can repaint on it. The OS scheme is set through Chromium's own media emulation, so the real
+ * `(prefers-color-scheme: dark)` query is what the service reads.
  */
 describe('AppearanceService resolved theme', () => {
   function emulateOsScheme(scheme: 'light' | 'dark'): Promise<unknown> {
