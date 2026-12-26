@@ -1,6 +1,9 @@
 name: CI
 on:
   pull_request:
+  # A merge queue builds each pull request on a merge_group ref; every check the main ruleset requires
+  # must run there too, or the queue waits on it forever.
+  merge_group:
   push:
     branches: [main]
   # The baseline update workflow starts CI on the branch it commits to (a push made with the

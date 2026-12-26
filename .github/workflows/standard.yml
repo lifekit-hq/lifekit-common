@@ -1,9 +1,12 @@
 name: Standard
 
-# The machine-held items of the organization's repository standard, checked on every pull request
+# The machine-held items of the organization's repository standard, checked on every pull request, and on a merge queue's group
 # (lifekit-hq/.github, standard.yml). Waivers print on every run; each names its item and reason.
 on:
   pull_request:
+  # A merge queue builds each pull request on a merge_group ref; every check the main ruleset requires
+  # must run there too, or the queue waits on it forever.
+  merge_group:
 
 concurrency:
   group: standard-${{ github.ref }}
@@ -16,7 +19,7 @@ jobs:
     permissions:
       contents: read
       pull-requests: read
-    uses: lifekit-hq/.github/.github/workflows/standard.yml@v9.2.0
+    uses: lifekit-hq/.github/.github/workflows/standard.yml@v9.3.0
     with:
       # A user-interface repository: PRODUCT.md and DESIGN.md sit at the root (section 9).
       ui: true
