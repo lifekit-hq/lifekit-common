@@ -89,6 +89,13 @@ fields passes its own store, `provideAccountAppearance(MyPreferencesStore)`. An 
 preferences endpoint omits that and keeps working on the cache alone; `cmn-appearance-settings` then captions the control "On this
 device" instead of "Synced to your account".
 
+The same service is where an app reads appearance: `mode()` is the chosen mode (`system` while the
+OS decides), `resolvedTheme()` is the theme the page shows, always `light` or `dark` and following
+the OS live while the mode is `system`, and `seed()` is the user's colour or `null`. A component
+that paints with the theme itself, such as a canvas chart that reads colours from the tokens,
+repaints when `resolvedTheme()` changes; by then `data-theme` and the tokens have changed. An app
+never imports `ThemeService` (the `theme-service` drift rule, `docs/BROWSER-CHROME.md`).
+
 The page and the cache change at once on every input. A colour drag fires an input per step, so a
 change of colour is written to the account once it has been still for `SEED_SAVE_DELAY_MS`,
 or when the page is hidden or left, and the account mirror does not overwrite the cache while that

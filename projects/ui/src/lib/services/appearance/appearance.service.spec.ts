@@ -2,6 +2,7 @@ import {Injectable, signal} from '@angular/core';
 import {TestBed} from '@angular/core/testing';
 import {type AccountPreferences, type AppearancePreference} from '@lifekit-hq/core/preferences';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
+import {cdp} from 'vitest/browser';
 
 import {
   LOCAL_STORAGE,
@@ -127,6 +128,65 @@ describe('AppearanceService without a preferences store', () => {
   it('rejects a seed that is not a hex colour', () => {
     expect(() => service.setSeed('teal')).toThrow(TypeError);
     expect(service.seed()).toBeNull();
+  });
+});
+
+/**
+ * The resolved theme apps read instead of `ThemeService.activeTheme$` (the finance-sentry price
+ * chart repaints its canvas on it). The OS scheme is set through Chromium's own media emulation, so
+ * the real `(prefers-color-scheme: dark)` query is what the service reads.
+ */
+describe('AppearanceService resolved theme', () => {
+  function emulateOsScheme(scheme: 'light' | 'dark'): Promise<unknown> {
+    return cdp().send('Emulation.setEmulatedMedia', {
+      features: [{name: 'prefers-color-scheme', value: scheme}],
+    });
+  }
+
+  /**
+   * Chromium's media emulation changes what the query reads but sends the test frame no `change`
+   * event, so the test sends the one the OS would, on the service's own query.
+   */
+  async function osSchemeChangesTo(scheme: 'light' | 'dark'): Promise<void> {
+    await emulateOsScheme(scheme);
+    TestBed.inject(PREFERS_DARK)?.dispatchEvent(new Event('change'));
+  }
+
+  function startService(): AppearanceService {
+    TestBed.configureTestingModule({
+      providers: [
+        {provide: LOCAL_STORAGE, useValue: new MemoryStorage()},
+        {provide: PREFERS_MORE_CONTRAST, useValue: null},
+      ],
+    });
+    return TestBed.inject(AppearanceService);
+  }
+
+  afterEach(async () => {
+    await cdp().send('Emulation.setEmulatedMedia', {features: []});
+  });
+
+  it('is the OS theme while the mode is system, and follows it live in step with the page', async () => {
+    await emulateOsScheme('light');
+    const service = startService();
+    expect(service.mode()).toBe('system');
+    expect(service.resolvedTheme()).toBe('light');
+
+    await osSchemeChangesTo('dark');
+
+    expect(service.resolvedTheme()).toBe('dark');
+    expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
+  });
+
+  it('is the chosen mode once one is pinned, over the OS theme', async () => {
+    await emulateOsScheme('dark');
+    const service = startService();
+    expect(service.resolvedTheme()).toBe('dark');
+
+    service.setMode('light');
+
+    expect(service.resolvedTheme()).toBe('light');
+    expect(document.documentElement.getAttribute('data-theme')).toBe('light');
   });
 });
 

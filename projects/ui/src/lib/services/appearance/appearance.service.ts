@@ -20,7 +20,7 @@ import {
 } from '@lifekit-hq/core/preferences';
 import {normalizeSeedChoice} from '@lifekit-hq/tokens/engine';
 
-import {type ThemeSeed, ThemeService} from '../theme/theme.service';
+import {type Theme, type ThemeSeed, ThemeService} from '../theme/theme.service';
 
 /** The theme modes a user can choose, in the order a control lists them. */
 export const THEME_MODES: readonly ThemeMode[] = ['system', 'light', 'dark'];
@@ -59,7 +59,7 @@ function isThemeMode(value: unknown): value is ThemeMode {
  *
  * Without a store (`synced` is false) it is `ThemeService` alone: the choice stays on this device.
  * Components call `setMode`, `setSeed`, `resetSeed` and `toggle` and never touch both sides
- * themselves.
+ * themselves. They read `mode`, `resolvedTheme` and `seed` here, so an app needs no `ThemeService`.
  *
  * The mirror needs the service alive before the first change: add `provideAppearanceSync(Store)`
  * to the app's providers, which also supplies the store.
@@ -74,6 +74,14 @@ export class AppearanceService {
 
   /** The chosen mode, `system` while the OS decides. */
   public readonly mode: Signal<ThemeMode> = toSignal(this.themeService.preference$, {
+    requireSync: true,
+  });
+  /**
+   * The theme the page shows, always `light` or `dark`: the chosen mode, or the OS theme while the
+   * mode is `system`, followed live. By the time it changes, `data-theme` and the tokens have
+   * changed too, so a canvas that reads colours from the tokens can repaint from it.
+   */
+  public readonly resolvedTheme: Signal<Theme> = toSignal(this.themeService.activeTheme$, {
     requireSync: true,
   });
   /** The user's own colour, or `null` when the app's palette applies. */

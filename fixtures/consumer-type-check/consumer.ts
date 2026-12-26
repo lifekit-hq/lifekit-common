@@ -60,6 +60,12 @@ declare const whatsNew: api.CmnWhatsNewService;
 const unread: boolean = whatsNew.hasUnread();
 const whatsNewStatus: api.AsyncStateStatus = whatsNew.status();
 
+// The resolved theme reaches apps from AppearanceService, so a canvas chart repaints on it with no
+// ThemeService import (the theme-service drift rule): always light or dark, never system.
+declare const appearance: api.AppearanceService;
+const resolvedTheme: 'light' | 'dark' = appearance.resolvedTheme();
+
 // Silence "unused variable" without removing the checks
 void [api, a, b, c, d, e, f, g, icon, badgeLabel, stacked];
 void [whatsNewConfig, whatsNewData, whatsNewItem, unread, whatsNewStatus];
+void resolvedTheme;
