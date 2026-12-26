@@ -19,7 +19,13 @@ import {resolve, dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const DETECTOR = resolve(ROOT, '.claude/skills/impeccable/scripts/impeccable');
+const WINDOWS = process.platform === 'win32';
+// Windows cannot start the sh launcher; impeccable.cmd beside it is its Windows counterpart.
+const DETECTOR = resolve(
+  ROOT,
+  '.claude/skills/impeccable/scripts',
+  WINDOWS ? 'impeccable.cmd' : 'impeccable'
+);
 const BASELINE = resolve(ROOT, 'docs/design-baseline.json');
 const THEMES = ['light', 'dark'];
 const CONCURRENCY = 4;
@@ -61,17 +67,42 @@ const GROUPS = {
   ],
 };
 
+// Inside double quotes cmd.exe still expands %NAME% and ends the quotes at a `"`, so an argument
+// holding either, or a line break, such as a story id the served catalog names, could run a
+// command of its own. Such an argument is refused, never passed.
+const CMD_UNSAFE = /["%\r\n]/;
+const cmdQuoted = arg => {
+  if (CMD_UNSAFE.test(arg)) throw new Error(`refusing to pass ${JSON.stringify(arg)} to cmd.exe`);
+  return `"${arg}"`;
+};
+
+/**
+ * Starts the launcher. A .cmd file only starts through cmd.exe, which ends a command at a bare `&`,
+ * as in every story URL, so on Windows each argument goes to it in double quotes, verbatim.
+ */
+const launch = argv =>
+  WINDOWS
+    ? spawn(
+        process.env.ComSpec ?? 'cmd.exe',
+        ['/d', '/s', '/c', `"${[DETECTOR, ...argv].map(cmdQuoted).join(' ')}"`],
+        {cwd: ROOT, windowsVerbatimArguments: true}
+      )
+    : spawn(DETECTOR, argv, {cwd: ROOT, env: {...process.env, TMPDIR: '/tmp'}});
+
+// On Windows the engine runs as a child of cmd.exe, and killing cmd.exe alone leaves it running.
+const stop = child =>
+  WINDOWS
+    ? spawn('taskkill', ['/pid', String(child.pid), '/t', '/f'], {stdio: 'ignore'})
+    : child.kill('SIGKILL');
+
 const detect = (targets, extra) =>
   new Promise((done, fail) => {
-    const child = spawn(DETECTOR, ['detect', '--json', ...extra, ...targets], {
-      cwd: ROOT,
-      env: {...process.env, TMPDIR: '/tmp'},
-    });
+    const child = launch(['detect', '--json', ...extra, ...targets]);
     let out = '';
     let err = '';
     child.stdout.on('data', c => (out += c));
     child.stderr.on('data', c => (err += c));
-    const timer = setTimeout(() => child.kill('SIGKILL'), SCAN_TIMEOUT_MS);
+    const timer = setTimeout(() => stop(child), SCAN_TIMEOUT_MS);
     const label = `detect ${targets[0]}${targets.length > 1 ? ` (+${targets.length - 1})` : ''}`;
     child.on('error', e => {
       clearTimeout(timer);

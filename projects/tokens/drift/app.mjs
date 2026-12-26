@@ -16,7 +16,7 @@
  * rule, a reason and an expiry date at most `MAX_WAIVER_DAYS` days out. Past its date it stops
  * waiving, and a waiver that matches nothing is itself a finding, so exceptions cannot linger.
  */
-import {execFileSync} from 'node:child_process';
+import {execSync} from 'node:child_process';
 import {existsSync, readFileSync} from 'node:fs';
 import {join, relative, sep} from 'node:path';
 
@@ -61,6 +61,17 @@ export function minorsBehind(current, latest) {
   return Math.max(0, latest.minor - current.minor);
 }
 
+/** What `npm view` answers for `field` of the release package. */
+function npmView(field, {cwd, exec}) {
+  // Through a shell: on Windows npm is a .cmd shim, which only cmd.exe can start.
+  return exec(`npm view ${RELEASE_PACKAGE} ${field}`, {
+    cwd,
+    encoding: 'utf8',
+    timeout: REGISTRY_TIMEOUT_MS,
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
+}
+
 /**
  * The latest release: `latest` (the `--latest` option), then `env.LIFEKIT_LATEST`, then the registry
  * through npm, which an app's CI can already reach to install the packages.
@@ -71,7 +82,7 @@ export function resolveLatest({
   latest,
   env = process.env,
   cwd = process.cwd(),
-  exec = execFileSync,
+  exec = execSync,
 } = {}) {
   const given = latest ?? env.LIFEKIT_LATEST;
   if (given) {
@@ -80,12 +91,7 @@ export function resolveLatest({
   }
   let out;
   try {
-    out = exec('npm', ['view', RELEASE_PACKAGE, 'version'], {
-      cwd,
-      encoding: 'utf8',
-      timeout: REGISTRY_TIMEOUT_MS,
-      stdio: ['ignore', 'pipe', 'pipe'],
-    });
+    out = npmView('version', {cwd, exec});
   } catch (error) {
     throw new Error(
       `cannot read the latest ${RELEASE_PACKAGE} release from the registry (${error.message.split('\n')[0]}); ` +
@@ -108,21 +114,12 @@ export function resolveLatest({
  */
 export function resolveGrace(
   latest,
-  {latestGiven = false, cwd = process.cwd(), exec = execFileSync} = {}
+  {latestGiven = false, cwd = process.cwd(), exec = execSync} = {}
 ) {
   if (latestGiven || latest.major < 1) return null;
   let times;
   try {
-    times = JSON.parse(
-      String(
-        exec('npm', ['view', RELEASE_PACKAGE, 'time', '--json'], {
-          cwd,
-          encoding: 'utf8',
-          timeout: REGISTRY_TIMEOUT_MS,
-          stdio: ['ignore', 'pipe', 'pipe'],
-        })
-      )
-    );
+    times = JSON.parse(String(npmView('time --json', {cwd, exec})));
   } catch {
     return null;
   }
