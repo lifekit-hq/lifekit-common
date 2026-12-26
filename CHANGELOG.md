@@ -1,5 +1,12 @@
 # Changelog
 
+## [7.2.0](https://github.com/lifekit-hq/lifekit-common/compare/v7.1.1...v7.2.0) (2026-12-26)
+
+
+### Features
+
+* **ui:** expose the resolved light or dark theme on AppearanceService ([#501](https://github.com/lifekit-hq/lifekit-common/issues/501)) ([7f2ff32](https://github.com/lifekit-hq/lifekit-common/commit/7f2ff32929ac39a12421218bc91f10079be5a2e3))
+
 ## [7.1.1](https://github.com/lifekit-hq/lifekit-common/compare/v7.1.0...v7.1.1) (2026-12-26)
 
 
