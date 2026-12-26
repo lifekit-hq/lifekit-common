@@ -37,3 +37,38 @@ jobs:
       - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
         with:
           category: /language:javascript-typescript
+
+  # GitHub does not apply the ruleset's code_scanning rule to a merge queue's groups, so this job is
+  # the queue's gate: it fails on a medium or higher security alert that the queued commit adds to
+  # main's. It is required on the main ruleset (CodeQL queue gate). The pull request gate is the rule.
+  gate:
+    name: CodeQL queue gate
+    if: github.event_name == 'merge_group'
+    needs: analyze
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      security-events: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Read the queue commit's and main's open alerts
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/codeql-gate"
+          mkdir -p "$out"
+          gh api -X GET "repos/$GITHUB_REPOSITORY/code-scanning/analyses" \
+            -f ref="$GITHUB_REF" -f sha="$GITHUB_SHA" -f per_page=100 \
+            --paginate --jq '.[]' | jq -s '.' > "$out/analyses.json"
+          gh api -X GET "repos/$GITHUB_REPOSITORY/code-scanning/alerts" \
+            -f ref="$GITHUB_REF" -f state=open -f per_page=100 \
+            --paginate --jq '.[]' | jq -s '.' > "$out/queue-alerts.json"
+          gh api -X GET "repos/$GITHUB_REPOSITORY/code-scanning/alerts" \
+            -f ref=refs/heads/main -f state=open -f per_page=100 \
+            --paginate --jq '.[]' | jq -s '.' > "$out/main-alerts.json"
+          echo "OUT=$out" >> "$GITHUB_ENV"
+      - name: Fail on a new medium or higher alert
+        run: node scripts/codeql-queue-gate.mjs "$OUT/analyses.json" "$OUT/queue-alerts.json" "$OUT/main-alerts.json"
