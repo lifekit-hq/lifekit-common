@@ -79,7 +79,7 @@ const NAV_LINK_CLASSES =
             [attr.aria-label]="isCollapsed() ? 'Search' : null"
             (click)="searchClick.emit()"
             type="button"
-            class="mb-cmn-2 flex min-h-cmn-nav-item w-full items-center gap-cmn-4 rounded-cmn-role-field border border-cmn-field-border bg-surface-bg px-cmn-4 text-left text-cmn-sm text-text-secondary transition-colors hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-border-focus"
+            class="mb-cmn-2 flex min-h-cmn-touch w-full md:min-h-cmn-nav-item items-center gap-cmn-4 rounded-cmn-role-field border border-cmn-field-border bg-surface-bg px-cmn-4 text-left text-cmn-sm text-text-secondary transition-colors hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-border-focus"
             data-sidebar-search
           >
             <cmn-icon name="Search" size="sm" />
