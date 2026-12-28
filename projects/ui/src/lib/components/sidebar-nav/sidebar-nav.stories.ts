@@ -84,3 +84,25 @@ export const Collapsed: Story = {
     canvasElement.querySelector<HTMLButtonElement>('button[aria-expanded="true"]')?.click();
   },
 };
+
+const GROUPED_ITEMS: NavItem[] = [
+  ...NAV_ITEMS.slice(0, 3),
+  {label: 'Budgets', icon: 'Zap', route: '/budgets', group: 'More'},
+  {label: 'Subscriptions', icon: 'Repeat', route: '/subscriptions', group: 'More'},
+  {label: 'Watchlist', icon: 'Eye', route: '/watchlist', group: 'More'},
+];
+
+/** `group` puts a heading before a run of items: the PC sidebar lists the phone's More page as one. */
+export const Grouped: Story = {
+  args: {items: GROUPED_ITEMS, activeRoute: '/accounts'},
+};
+
+/** The rail has no room for a heading, so each run starts after a divider. */
+export const GroupedRail: Story = {
+  args: {items: GROUPED_ITEMS, activeRoute: '/accounts', rail: true},
+};
+
+/** `search` puts the search field at the top of the nav, where the PC title-bar option moves it. */
+export const WithSearch: Story = {
+  args: {items: GROUPED_ITEMS, activeRoute: '/accounts', search: true},
+};

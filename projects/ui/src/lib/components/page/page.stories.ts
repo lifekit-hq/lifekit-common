@@ -25,7 +25,15 @@ const meta: Meta<PageStoryArgs> = {
   argTypes: {
     kind: {
       control: 'select',
-      options: ['list', 'detail', 'form', 'settings', 'overview', 'chat'] satisfies PageKind[],
+      options: [
+        'list',
+        'detail',
+        'form',
+        'settings',
+        'overview',
+        'chat',
+        'split',
+      ] satisfies PageKind[],
     },
     fill: {control: 'boolean'},
   },

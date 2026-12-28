@@ -15,6 +15,7 @@ export class PageFrameService {
   private readonly owners = signal(0);
   private readonly element = signal<HTMLElement | null>(null);
   private readonly declared = signal('');
+  private readonly inBarSource = signal<() => boolean>(() => false);
 
   /** The large title the current route declares in its data, or ''. */
   public readonly routeTitle = computed(() => this.source()());
@@ -28,9 +29,16 @@ export class PageFrameService {
   /** The title a page template declares when the route data declares none. */
   public readonly declaredTitle = this.declared.asReadonly();
 
-  /** The shell: where the route's title comes from. */
-  public connect(routeTitle: () => string): void {
+  /**
+   * The top bar carries the page title as its heading (the PC title-bar option), so a page
+   * template draws none of its own and the content starts right under the bar.
+   */
+  public readonly titleInBar = computed(() => this.inBarSource()());
+
+  /** The shell: where the route's title comes from, and whether the top bar carries it. */
+  public connect(routeTitle: () => string, titleInBar?: () => boolean): void {
     this.source.set(routeTitle);
+    this.inBarSource.set(titleInBar ?? (() => false));
   }
 
   /** A page template took over the title; pair every call with `release`. */
@@ -46,6 +54,14 @@ export class PageFrameService {
   public setTitle(element: HTMLElement | null, declared = ''): void {
     this.element.set(element);
     this.declared.set(element ? declared : '');
+  }
+
+  /**
+   * The title a page declares while the top bar carries it: the page then draws no element for
+   * `setTitle` to hand over, but the bar still needs the words.
+   */
+  public declare(title: string): void {
+    this.declared.set(title);
   }
 
   /** Clears the title only if it is still `element`: the next page may have set its own already. */

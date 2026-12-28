@@ -226,3 +226,45 @@ describe('SegmentedComponent', () => {
     expect(chosen.right).toBeLessThanOrEqual(box.right + 0.5);
   });
 });
+
+describe('SegmentedComponent layout fit', () => {
+  const DAYS: SegmentedOption[] = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(label => ({
+    value: label,
+    label,
+  }));
+
+  function render(layout?: 'fit' | 'scroll'): HTMLElement {
+    const fixture = TestBed.createComponent(SegmentedComponent);
+    fixture.componentRef.setInput('options', DAYS);
+    fixture.componentRef.setInput('value', 'Wed');
+    fixture.componentRef.setInput('label', 'Day');
+    if (layout) {
+      fixture.componentRef.setInput('layout', layout);
+    }
+    fixture.detectChanges();
+    return fixture.nativeElement as HTMLElement;
+  }
+
+  beforeEach(() => TestBed.configureTestingModule({imports: [SegmentedComponent]}));
+
+  // The unit run loads no stylesheet, so the pixel fit at 390px is read in the Storybook story
+  // SevenFit; here only the class contract that story's layout rests on is pinned.
+  it('lets the seven cells shrink below their label and share the container', () => {
+    const host = render('fit');
+    const group = host.querySelector('[role="radiogroup"]') as HTMLElement;
+    const cell = host.querySelector('[role="radio"]') as HTMLElement;
+    expect(group.classList.contains('w-full')).toBe(true);
+    expect(group.classList.contains('auto-cols-[minmax(0,1fr)]')).toBe(true);
+    expect(cell.classList.contains('min-w-0')).toBe(true);
+    expect(cell.classList.contains('min-w-max')).toBe(false);
+  });
+
+  it('keeps the default layout: cells never narrower than their label, the row scrolls', () => {
+    const host = render();
+    const group = host.querySelector('[role="radiogroup"]') as HTMLElement;
+    const cell = host.querySelector('[role="radio"]') as HTMLElement;
+    expect(group.classList.contains('w-max')).toBe(true);
+    expect(cell.classList.contains('min-w-max')).toBe(true);
+    expect(cell.classList.contains('min-w-0')).toBe(false);
+  });
+});

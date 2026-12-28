@@ -16,6 +16,20 @@ export interface NavItem {
    * engages and there is no back chevron. Left off, a child is a pushed screen, as a detail page is.
    */
   childrenAreRoot?: boolean;
+  /**
+   * The heading this item sits under in the sidebar ("More"). A heading is drawn before the first
+   * item of each run of items that share one; items with no group sit as they always did, and the
+   * phone tab bar ignores it. The rail has no room for words, so it draws a divider in its place.
+   */
+  group?: string;
+}
+
+/** One line of the sidebar's nav: an item, and the group heading that starts a new run before it. */
+interface NavRow {
+  item: NavItem;
+  heading: string;
+  /** A run of grouped items follows items of another group (or none): there is a break to draw. */
+  breaksBefore: boolean;
 }
 
 const HEADER_BASE_CLASSES = 'flex h-cmn-size-lg shrink-0 items-center border-b border-cmn-shell';
@@ -58,8 +72,40 @@ const NAV_LINK_CLASSES =
       </div>
 
       <!-- Nav items -->
-      <nav class="flex flex-1 flex-col gap-cmn-nav-gap p-cmn-nav-inset">
-        @for (item of items(); track item.route) {
+      <nav class="flex flex-1 flex-col gap-cmn-nav-gap p-cmn-nav-inset" aria-label="Main">
+        @if (search()) {
+          <button
+            [title]="isCollapsed() ? 'Search' : ''"
+            [attr.aria-label]="isCollapsed() ? 'Search' : null"
+            (click)="searchClick.emit()"
+            type="button"
+            class="mb-cmn-2 flex min-h-cmn-nav-item w-full items-center gap-cmn-4 rounded-cmn-role-field border border-cmn-field-border bg-surface-bg px-cmn-4 text-left text-cmn-sm text-text-secondary transition-colors hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-border-focus"
+            data-sidebar-search
+          >
+            <cmn-icon name="Search" size="sm" />
+            @if (!isCollapsed()) {
+              <span class="flex-1 truncate">Search…</span>
+              <kbd
+                class="rounded-cmn-role-inset border border-border-default px-cmn-1 font-mono text-cmn-xs [@media(hover:none)]:hidden"
+                >⌘K</kbd
+              >
+            }
+          </button>
+        }
+        @for (row of rows(); track row.item.route) {
+          @if (row.breaksBefore) {
+            @if (isCollapsed()) {
+              <div class="my-cmn-2 border-t border-cmn-shell" role="separator"></div>
+            } @else if (row.heading) {
+              <p
+                class="mt-cmn-4 px-cmn-4 text-cmn-xs font-semibold text-text-secondary"
+                data-sidebar-heading
+              >
+                {{ row.heading }}
+              </p>
+            }
+          }
+          @let item = row.item;
           <button
             [ngClass]="navItemClass(item)"
             [title]="isCollapsed() ? item.label : ''"
@@ -140,7 +186,24 @@ export class SidebarNavComponent {
    */
   public readonly rail = input<boolean>(false);
 
+  /**
+   * Draws a search field at the top of the nav (an icon in the rail) that emits `searchClick`.
+   * Left off, search lives in the top bar.
+   */
+  public readonly search = input<boolean>(false);
+  public readonly searchClick = output<void>();
+
   public readonly collapsed = signal<boolean>(false);
+
+  protected readonly rows = computed<NavRow[]>(() => {
+    let previous = '';
+    return this.items().map(item => {
+      const heading = item.group ?? '';
+      const row = {item, heading, breaksBefore: heading !== '' && heading !== previous};
+      previous = heading;
+      return row;
+    });
+  });
 
   protected readonly isCollapsed = computed<boolean>(() => this.rail() || this.collapsed());
 

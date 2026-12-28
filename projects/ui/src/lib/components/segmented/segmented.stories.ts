@@ -94,3 +94,25 @@ export const InCardHeader: Story = {
     },
   }),
 };
+
+/**
+ * `layout="fit"`: seven short segments share a 390px phone's width with nothing to scroll, as a
+ * week of days or a month picker needs. The default layout scrolls such a row instead.
+ */
+export const SevenFit: Story = {
+  parameters: {viewport: {defaultViewport: 'mobile1'}},
+  render: () => ({
+    template: `
+      <div class="w-[358px]">
+        <cmn-segmented [options]="options" [(value)]="day" label="Day" layout="fit" />
+      </div>
+    `,
+    props: {
+      options: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(label => ({
+        value: label.toLowerCase(),
+        label,
+      })),
+      day: 'wed',
+    },
+  }),
+};

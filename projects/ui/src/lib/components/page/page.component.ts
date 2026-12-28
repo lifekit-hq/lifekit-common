@@ -1,3 +1,4 @@
+import {BreakpointObserver} from '@angular/cdk/layout';
 import {NgTemplateOutlet} from '@angular/common';
 import {
   booleanAttribute,
@@ -9,15 +10,21 @@ import {
   type ElementRef,
   inject,
   input,
+  model,
+  output,
   type TemplateRef,
+  untracked,
   viewChild,
 } from '@angular/core';
+import {toSignal} from '@angular/core/rxjs-interop';
+import {map} from 'rxjs';
 
 import {CmnDrawerService} from '../../services/drawer/drawer.service';
 import {
   CmnPullRefreshService,
   type CmnReloadHook,
 } from '../../services/pull-refresh/pull-refresh.service';
+import {CMN_MEDIA_LG} from '../../tokens/breakpoints';
 import {PageFrameService} from '../app-layout/page-frame';
 import {ButtonComponent} from '../button/button.component';
 import {CMN_DRAWER_DATA} from '../drawer/drawer-config';
@@ -27,7 +34,7 @@ import {CmnDrawerRef} from '../drawer/drawer-ref';
  * The page archetype a routed screen is built on. Each kind owns the composition: its reading
  * width and the columns content may start on. Every kind has an entry in `PAGE_TEMPLATES`.
  */
-export type PageKind = 'list' | 'detail' | 'form' | 'settings' | 'overview' | 'chat';
+export type PageKind = 'list' | 'detail' | 'form' | 'settings' | 'overview' | 'chat' | 'split';
 
 /** What one kind of page decides: how wide its main column runs, and whether a rail sits beside it. */
 interface PageTemplate {
@@ -46,6 +53,11 @@ interface PageTemplate {
    * button beside the title; the blocks the page marks `cmnPageSessions` fill it.
    */
   readonly sessions?: true;
+  /**
+   * The kind is a list with a detail pane: the main column is the list, and the blocks the page
+   * marks `cmnPageDetail` fill a pane beside it from `lg` (1024px) up and a drawer below that.
+   */
+  readonly split?: true;
 }
 
 /**
@@ -63,6 +75,9 @@ interface PageTemplate {
  * - Chat (the frame's width): one conversation filling the page, from under the title to the
  *   bottom of the screen. The list of earlier sessions is never a second column: it opens as a
  *   drawer (a bottom sheet on a phone, a side panel from md) from a button beside the title.
+ * - Split (420px list from lg): the list of a list-and-pane page. Below lg it is the list kind's
+ *   640px column and the detail opens in the drawer; from lg the 420px list and a pane that takes
+ *   the rest of the frame's width sit side by side.
  * - Overview (1200px): a dashboard. The main column takes the frame's whole width (the shell's
  *   1200px cap less the gutter), for a card grid or a chart, and a 320px rail of secondary blocks
  *   sits beside it from xl up. Below xl the rail stacks under the main column on the same edge.
@@ -74,6 +89,7 @@ export const PAGE_TEMPLATES: Readonly<Record<PageKind, PageTemplate>> = {
   settings: {column: 'max-w-[720px]'},
   overview: {column: 'xl:min-w-0 xl:flex-1', rail: 'xl:w-[320px] xl:shrink-0'},
   chat: {column: 'min-w-0', fill: true, sessions: true},
+  split: {column: 'max-w-[640px] lg:w-[420px] lg:max-w-none lg:shrink-0', split: true},
 };
 
 const HOST_CLASSES = 'block';
@@ -92,6 +108,18 @@ const TITLE_TEXT_CLASSES = 'font-headline text-cmn-3xl break-words font-semibold
 const TITLE_CLASSES = `mb-cmn-title-gap ${TITLE_TEXT_CLASSES}`;
 /** A page with a sessions drawer: the title and the button that opens it share one row. */
 const TITLE_ROW_CLASSES = 'mb-cmn-title-gap flex items-start justify-between gap-cmn-4';
+/** The detail drawer's width from md up; a phone gets the bottom sheet. */
+const DETAIL_DRAWER_WIDTH = '480px';
+/**
+ * The list and its pane: stacked never (the pane is not drawn below lg), side by side from there.
+ * `cmn-page-columns` names the row for the route scan, as the overview's does.
+ */
+const SPLIT_ROW_CLASSES = 'cmn-page-columns flex items-start gap-cmn-section-gap';
+/** The pane stays in view while a long list scrolls beside it. */
+const PANE_CLASSES =
+  'sticky top-cmn-page-gutter min-w-0 flex-1 rounded-cmn-role-surface bg-surface-card p-cmn-4';
+/** Keys that belong to a field, not to the list: the arrows move a caret or a value there. */
+const FIELD_SELECTOR = 'input, textarea, select, [contenteditable=""], [contenteditable="true"]';
 /** The sessions drawer's width from md up; a phone gets the bottom sheet, which spans the screen. */
 const SESSIONS_DRAWER_WIDTH = '360px';
 /** Top-level blocks stack a section apart; a tighter pair (a field and its chips) is one block. */
@@ -128,7 +156,8 @@ export class PageSessionsComponent {
 /**
  * The page template: the root of every routed page. It owns what no part can: the gutter (16px on a
  * phone, 32px from md), the reading width, the large title on the page's one left edge with the
- * title gap under it, and the section rhythm between top-level blocks (`--cmn-*` page rhythm
+ * title gap under it (none while the shell's `desktopTitleBar` option carries the title in the top
+ * bar), and the section rhythm between top-level blocks (`--cmn-*` page rhythm
  * tokens). The page sets no padding, margin or width of its own; it projects its blocks.
  *
  * Inside `cmn-app-layout` the title is the one the route declares (`data.title`): the page draws it
@@ -155,6 +184,14 @@ export class PageSessionsComponent {
  *   are not drawn in the page but in a drawer, which a "Sessions" button beside the title opens
  *   (`sessionsLabel` names it), so no second panel ever sits on the left. A block that picks a
  *   session calls `closeSessions()` (`<cmn-page #page>`, `exportAs: 'cmnPage'`).
+ *
+ * - `split`: a list with a detail pane. The list is the page's blocks, 420px wide from lg (1024px)
+ *   with the pane beside it; the pane holds the blocks marked `cmnPageDetail`, drawn once a record
+ *   is open (`[(detailOpen)]`, with `detailPlaceholder` saying what the pane is for until then).
+ *   Below lg there is no pane: the same blocks open in the drawer (a bottom sheet on a phone, a
+ *   side panel from md), and closing the drawer clears `detailOpen`. With focus in the list,
+ *   ArrowDown and ArrowUp emit `selectStep` (not while typing in a field), and Esc in the pane
+ *   closes it. The app owns the selection; the page owns where the detail is drawn.
  *
  * `reload` makes a tab root pull to refresh (Apple HIG, Refreshing content): hand it the function
  * that fetches the page's data again, usually a store method (`[reload]="store.load"`), and the
@@ -184,6 +221,7 @@ export class PageSessionsComponent {
     '[attr.data-cmn-page]': 'kind()',
     // The shell bounds its page frame to the space below the title when a fill page is showing
     '[attr.data-cmn-fill]': 'filled() ? "" : null',
+    '(keydown)': 'onKeydown($event)',
   },
   template: `
     <div [class]="frameClasses()">
@@ -204,7 +242,27 @@ export class PageSessionsComponent {
       } @else if (titleText(); as text) {
         <h1 #title [class]="titleClasses" data-cmn-page-title>{{ text }}</h1>
       }
-      @if (hasRail()) {
+      @if (isSplit()) {
+        <div [class]="splitRowClasses">
+          <div [class]="columnClasses()" data-cmn-page-column data-cmn-page-list>
+            <ng-container [ngTemplateOutlet]="main" />
+          </div>
+          @if (wide()) {
+            <section
+              [attr.aria-label]="detailLabel()"
+              [class]="paneClasses"
+              data-cmn-page-column="pane"
+              data-cmn-page-pane
+            >
+              @if (detailOpen()) {
+                <ng-container [ngTemplateOutlet]="detail" />
+              } @else if (detailPlaceholder(); as hint) {
+                <p class="text-cmn-sm text-text-secondary">{{ hint }}</p>
+              }
+            </section>
+          }
+        </div>
+      } @else if (hasRail()) {
         <div [class]="columnsClasses()">
           <div [class]="columnClasses()" data-cmn-page-column>
             <ng-container [ngTemplateOutlet]="main" />
@@ -221,6 +279,7 @@ export class PageSessionsComponent {
     </div>
     <ng-template #main><ng-content /></ng-template>
     <ng-template #sessions><ng-content select="[cmnPageSessions]" /></ng-template>
+    <ng-template #detail><ng-content select="[cmnPageDetail]" /></ng-template>
   `,
 })
 export class PageComponent {
@@ -228,6 +287,14 @@ export class PageComponent {
   private readonly drawer = inject(CmnDrawerService);
   private sessionsRef: CmnDrawerRef | null = null;
   private readonly sessionsTemplate = viewChild<TemplateRef<unknown>>('sessions');
+  private readonly detailTemplate = viewChild<TemplateRef<unknown>>('detail');
+  private readonly breakpoints = inject(BreakpointObserver);
+  private detailRef: CmnDrawerRef | null = null;
+  /**
+   * Drawers the page closed itself (the window grew to a pane). A drawer reports its close after
+   * its exit animation, so the reader's close is told apart by the ref, not by when it happens.
+   */
+  private readonly closedByPage = new WeakSet<CmnDrawerRef>();
   private readonly titleRef = viewChild<ElementRef<HTMLElement>>('title');
   private readonly template = computed(() => PAGE_TEMPLATES[this.kind()]);
 
@@ -237,17 +304,35 @@ export class PageComponent {
   public readonly fill = input(false, {transform: booleanAttribute});
   /** Names the button that opens the sessions drawer, and the drawer, on a kind that has one. */
   public readonly sessionsLabel = input<string>('Sessions');
+  /**
+   * On a `split` page: a record is open. `[(detailOpen)]` is two-way: the app sets it when a row
+   * is chosen, and the page clears it when the reader closes the drawer or presses Esc in the pane.
+   */
+  public readonly detailOpen = model(false);
+  /** Names the pane and the drawer on a `split` page. */
+  public readonly detailLabel = input<string>('Details');
+  /** What the pane says while no record is open, so the empty half explains itself. */
+  public readonly detailPlaceholder = input<string>('');
+  /**
+   * On a `split` page: ArrowDown (`1`) or ArrowUp (`-1`) was pressed with focus in the list, outside
+   * any field. The app moves its selection one row and sets `detailOpen`; the page never knows the rows.
+   */
+  public readonly selectStep = output<1 | -1>();
   /** Reloads the page's data when a tab root is pulled down (see above). */
   public readonly reload = input<CmnReloadHook | undefined>(undefined);
   /** The reload is still running; the pull's indicator stays up while it is. */
   public readonly reloading = input(false, {transform: booleanAttribute});
 
+  protected readonly splitRowClasses = SPLIT_ROW_CLASSES;
+  protected readonly paneClasses = PANE_CLASSES;
   protected readonly titleClasses = TITLE_CLASSES;
   protected readonly titleTextClasses = TITLE_TEXT_CLASSES;
   protected readonly titleRowClasses = TITLE_ROW_CLASSES;
 
   /** The route's title wins, so the top bar and the page always show the same one. */
-  protected readonly titleText = computed(() => this.frame?.routeTitle() || this.title());
+  protected readonly titleText = computed(() =>
+    this.frame?.titleInBar() ? '' : this.frame?.routeTitle() || this.title()
+  );
 
   protected readonly filled = computed(() => this.fill() || !!this.template().fill);
 
@@ -262,6 +347,14 @@ export class PageComponent {
 
   protected readonly frameClasses = computed(() =>
     this.filled() ? `${FRAME_CLASSES} ${FRAME_FILL_CLASSES}` : FRAME_CLASSES
+  );
+
+  protected readonly isSplit = computed(() => !!this.template().split);
+
+  /** The window is at least `lg` wide: the pane is beside the list, not in a drawer. */
+  protected readonly wide = toSignal(
+    this.breakpoints.observe(CMN_MEDIA_LG).pipe(map(state => state.matches)),
+    {initialValue: this.breakpoints.isMatched(CMN_MEDIA_LG)}
   );
 
   protected readonly hasRail = computed(() => !!this.template().rail);
@@ -283,7 +376,14 @@ export class PageComponent {
   );
 
   constructor() {
-    inject(DestroyRef).onDestroy(() => this.closeSessions());
+    inject(DestroyRef).onDestroy(() => {
+      this.closeSessions();
+      this.closeDetailDrawer();
+    });
+    effect(() => {
+      const inDrawer = this.isSplit() && !this.wide() && this.detailOpen();
+      untracked(() => (inDrawer ? this.openDetailDrawer() : this.closeDetailDrawer()));
+    });
     const pullRefresh = inject(CmnPullRefreshService);
     effect(onCleanup => {
       const reload = this.reload();
@@ -300,12 +400,71 @@ export class PageComponent {
     effect(onCleanup => {
       const element = this.titleRef()?.nativeElement ?? null;
       if (!element) {
+        if (frame.titleInBar() && this.title()) {
+          frame.declare(this.title());
+          onCleanup(() => frame.declare(''));
+        }
         return;
       }
       frame.setTitle(element, this.title());
       onCleanup(() => frame.clearTitle(element));
     });
     inject(DestroyRef).onDestroy(() => frame.release());
+  }
+
+  protected onKeydown(event: KeyboardEvent): void {
+    if (!this.isSplit() || event.defaultPrevented) {
+      return;
+    }
+    const target = event.target instanceof Element ? event.target : null;
+    if (event.key === 'Escape') {
+      if (this.wide() && this.detailOpen() && target?.closest('[data-cmn-page-pane]')) {
+        event.preventDefault();
+        this.detailOpen.set(false);
+      }
+      return;
+    }
+    const step = event.key === 'ArrowDown' ? 1 : event.key === 'ArrowUp' ? -1 : 0;
+    const plain = !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey;
+    if (
+      step &&
+      plain &&
+      target?.closest('[data-cmn-page-list]') &&
+      !target.closest(FIELD_SELECTOR)
+    ) {
+      event.preventDefault();
+      this.selectStep.emit(step);
+    }
+  }
+
+  private openDetailDrawer(): void {
+    const template = this.detailTemplate();
+    if (!template || this.detailRef) {
+      return;
+    }
+    const ref = this.drawer.open(PageSessionsComponent, {
+      title: this.detailLabel(),
+      data: template,
+      width: DETAIL_DRAWER_WIDTH,
+    });
+    this.detailRef = ref;
+    ref.afterClosed().subscribe(() => {
+      if (this.detailRef === ref) {
+        this.detailRef = null;
+      }
+      if (!this.closedByPage.has(ref)) {
+        this.detailOpen.set(false);
+      }
+    });
+  }
+
+  private closeDetailDrawer(): void {
+    const ref = this.detailRef;
+    if (ref) {
+      this.closedByPage.add(ref);
+      this.detailRef = null;
+      ref.close();
+    }
   }
 
   /** Opens the sessions list in a drawer: a bottom sheet on a phone, a side panel from md. */
