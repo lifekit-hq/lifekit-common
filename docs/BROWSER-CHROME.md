@@ -137,6 +137,25 @@ shell chrome. iOS picks the image by the device media query, so one link per dev
 `lifekit-chrome-check` reports a missing image per scheme; generating the images is the app's job, and the
 head template does not emit them.
 
+## Status bar
+
+Leave out `apple-mobile-web-app-status-bar-style`. On current iOS, a Home Screen icon added while the
+page asks for `black-translucent` opens with a viewport that starts under the status bar but ends a
+status bar's height short of the screen's bottom edge (62pt on a 402 × 874pt iPhone). Nothing on the
+page can paint in that band, so the tab bar floats above an empty strip, while the same page in Safari
+is right (WebKit bugs [313800](https://bugs.webkit.org/show_bug.cgi?id=313800) and
+[336512](https://bugs.webkit.org/show_bug.cgi?id=336512)). WebKit calls `black-translucent` deprecated
+and asks pages to remove the key ([317153](https://bugs.webkit.org/show_bug.cgi?id=317153#c2)).
+
+Without the meta, iOS lays the page out below the status bar, which takes the page's colour, and the
+viewport reaches the bottom edge, where the tab bar sits and pads its labels above the home indicator.
+
+- iOS fixes an icon's frame when the icon is added. An icon added under `black-translucent` keeps the
+  short viewport after the meta is gone; remove the icon and add it again after the deploy.
+- In an app, `lifekit-chrome-check drift` reports the meta with `content="black-translucent"` as the
+  `status-bar-style` rule (App conformance, below). It only warns until 8.0.0, which makes it fail
+  ([`NEXT-MAJOR.md`](NEXT-MAJOR.md)).
+
 ## Manifest (`manifest.webmanifest`)
 
 | Field                      | Value                                         |
@@ -402,6 +421,14 @@ The latest release comes from `--latest`, then `LIFEKIT_LATEST`, then `npm view 
 version` (the registry an app's CI already reaches to install the packages). When none gives one the
 command exits 2 rather than skip the rule, so a gate never passes unchecked. Source scanning skips the
 same files as the style rules (specs, stories, `node_modules`, `dist`) and reads comments as blank.
+
+A new app rule only warns at first, because a rule that starts failing apps is a major release. A
+warning prints as `⚠ file:line [rule] message` and leaves the exit code alone, so it needs no waiver.
+The next major makes it fail like the rules above ([`NEXT-MAJOR.md`](NEXT-MAJOR.md)).
+
+| Rule               | Warns on, until 8.0.0                                                                                                                                                                             |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `status-bar-style` | `<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">` in a scanned HTML file, outside a comment. It shortens an iPhone Home Screen app's viewport (Status bar, above) |
 
 #### Waivers
 

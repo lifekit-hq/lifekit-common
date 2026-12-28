@@ -15,6 +15,7 @@ the one `docs/MIGRATING-TO-8.md` are in `AGENTS.md`, "Deprecate first".
 | `SERIES` (`@lifekit-hq/charts-core`)                                                             | 3.0.0            | The step number (1 is the accent, 9 the neutral), or `CATEGORICAL_STEPS` for the default order |
 | `--cmn-ease-emphasized-decelerate` and `--cmn-ease-emphasized-accelerate` (`@lifekit-hq/tokens`) | 4.5.0            | `--cmn-ease-decelerate` and `--cmn-ease-accelerate`                                            |
 | `--color-delta-up` and `--color-delta-down` (`@lifekit-hq/tokens`)                               | 3.2.0            | `--color-gain` and `--color-loss`                                                              |
+| The `status-bar-style` app rule of `lifekit-chrome-check drift` warns (`@lifekit-hq/tokens`)     | 7.3.0            | It fails like the other app rules: it moves from `WARN_RULES` to `APP_RULES`                   |
 
 Note: "Added in" is the first release that contains the deprecation. The avatar inputs, `SERIES`
 and the `ThemeService` methods were marked in major releases, not in a minor that kept the old way

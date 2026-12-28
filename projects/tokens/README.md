@@ -78,7 +78,8 @@ Design tokens for the lifekit ecosystem, framework-agnostic.
   spacing) and error copy that says "please" or "invalid". In an app it also fails one that
   overrides the default design, trails the latest release by more than one minor, imports
   `ThemeService` or defines its own account service, with a time-limited waiver file for a
-  justified exception. Run it in CI; it exits 1 on any finding. Rules and options: the "Design drift check" section of
+  justified exception, and warns on a `black-translucent` iOS status bar until the next major makes
+  that fail too. Run it in CI; it exits 1 on any finding. Rules and options: the "Design drift check" section of
   [`docs/BROWSER-CHROME.md`](../../docs/BROWSER-CHROME.md). Rule logic adapted from impeccable
   (Apache-2.0), see [`NOTICE.md`](NOTICE.md).
 - `icons`: `lifekit-chrome-check icons <path>…`, a static scan of an app's source for Lucide icon
