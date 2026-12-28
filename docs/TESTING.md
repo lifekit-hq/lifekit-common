@@ -27,3 +27,12 @@ visual regression, `playwright.phone.config.ts` for the phone conformance suite 
 over every story in light and dark. A serious or critical violation fails CI unless
 `projects/ui/e2e/a11y/a11y-exceptions.json` lists it with a one-line reason. Fix violations in the
 component, not in the story.
+
+CI also runs `npm run test`, `npm run check-strategy` and the source half of `npm run design:scan`
+on Windows (the `windows` job in `.github/workflows/ci.yml`), so a test or script that only works
+on a POSIX host fails before merge. The usual causes: comparing a path from `relative()` or
+`join()` against forward slashes (convert it with `.split(sep).join('/')` first), starting `npm`
+or another `.cmd` shim by name with `execFile` or `spawn` (only a shell can start one), and
+starting a `#!/bin/sh` script (the impeccable launcher has `impeccable.cmd` beside it for Windows).
+A suite that cannot run there says so with a `skip` naming the platform, as
+`projects/tokens/test/baseline-flow.spec.mjs` does.

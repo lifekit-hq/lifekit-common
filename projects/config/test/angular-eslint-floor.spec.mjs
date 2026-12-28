@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {execFileSync} from 'node:child_process';
+import {execSync} from 'node:child_process';
 import {existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 import {createRequire, register} from 'node:module';
 import {tmpdir} from 'node:os';
@@ -28,11 +28,12 @@ function installFloor() {
   }
   mkdirSync(FLOOR_DIR, {recursive: true});
   writeFileSync(join(FLOOR_DIR, 'package.json'), '{"private": true}\n');
-  // `--legacy-peer-deps`: the peers (eslint, typescript-eslint, the Angular CLI) are the repo's.
-  execFileSync(
-    'npm',
+  // Through a shell: on Windows npm is a .cmd shim, which only cmd.exe can start. The words are
+  // fixed and need no quoting. `--legacy-peer-deps`: the peers (eslint, typescript-eslint, the
+  // Angular CLI) are the repo's.
+  execSync(
     [
-      'install',
+      'npm install',
       `angular-eslint@${FLOOR}`,
       '--no-save',
       '--no-package-lock',
@@ -40,7 +41,7 @@ function installFloor() {
       '--ignore-scripts',
       '--no-audit',
       '--no-fund',
-    ],
+    ].join(' '),
     {cwd: FLOOR_DIR, stdio: 'inherit', timeout: INSTALL_TIMEOUT_MS}
   );
 }

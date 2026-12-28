@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {mkdirSync, mkdtempSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
-import {join} from 'node:path';
+import {join, relative, sep} from 'node:path';
 import {test} from 'node:test';
 
 import templateParser from '@angular-eslint/template-parser';
@@ -9,6 +9,9 @@ import {Linter, RuleTester} from 'eslint';
 import tsEslint from 'typescript-eslint';
 
 import lifekit from '../eslint/lifekit-plugin.mjs';
+
+/** A linted file's name under `dir`, with forward slashes on Windows too. */
+const nameIn = (dir, file) => relative(dir, file).split(sep).join('/');
 
 const template = new RuleTester({languageOptions: {parser: templateParser}});
 const script = new RuleTester();
@@ -287,7 +290,7 @@ test('the preset fails a reasonless disable, a raw px class and an inline style'
     const results = await eslint.lintFiles(Object.keys(files));
     const found = Object.fromEntries(
       results.map(result => [
-        result.filePath.slice(dir.length + 1),
+        nameIn(dir, result.filePath),
         result.messages
           .filter(
             m =>
@@ -568,7 +571,7 @@ test('the preset applies page-root to page files and their inline templates only
     const results = await eslint.lintFiles(Object.keys(files));
     const pageRules = Object.fromEntries(
       results.map(result => [
-        result.filePath.slice(dir.length + 1),
+        nameIn(dir, result.filePath),
         result.messages.filter(m => m.ruleId === 'lifekit/page-root').map(m => m.messageId),
       ])
     );
@@ -619,7 +622,7 @@ test('naming-convention accepts API field names in object literals and Lit stati
     const results = await eslint.lintFiles(Object.keys(files));
     const naming = Object.fromEntries(
       results.map(result => [
-        result.filePath.slice(dir.length + 1),
+        nameIn(dir, result.filePath),
         result.messages
           .filter(m => m.ruleId === '@typescript-eslint/naming-convention')
           .map(m => m.line),
