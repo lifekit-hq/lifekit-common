@@ -1,6 +1,6 @@
 import {type ComponentFixture, TestBed} from '@angular/core/testing';
 
-import {SelectableCardComponent, type SelectableCardOrientation} from './selectable-card.component';
+import {SelectableCardComponent} from './selectable-card.component';
 
 describe('SelectableCardComponent', () => {
   let fixture: ComponentFixture<SelectableCardComponent>;
@@ -23,7 +23,7 @@ describe('SelectableCardComponent', () => {
   });
 
   it('applies vertical orientation classes when set', () => {
-    fixture.componentRef.setInput('orientation', 'vertical' as SelectableCardOrientation);
+    fixture.componentRef.setInput('orientation', 'vertical');
     fixture.detectChanges();
     const button: HTMLButtonElement = fixture.nativeElement.querySelector('button');
     expect(button.className).toContain('flex-col');

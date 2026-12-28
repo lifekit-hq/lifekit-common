@@ -19,7 +19,10 @@ export class TilePanelDirective {
   public readonly tileId = input.required<string>({alias: 'cmnTilePanel'});
 
   public static ngTemplateContextGuard(
-    _dir: TilePanelDirective,
+    _: TilePanelDirective,
+    // Angular's template type-checker reads the context type from this type predicate, so
+    // `ctx` is named for it and used nowhere else.
+    // eslint-disable-next-line unused-imports/no-unused-vars
     ctx: unknown
   ): ctx is CmnTilePanelContext {
     return true;

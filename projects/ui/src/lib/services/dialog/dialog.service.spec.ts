@@ -83,7 +83,7 @@ describe('CmnDialogService', () => {
   });
 
   it('confirm() opens an action sheet carrying the cancel label', () => {
-    openSpy.mockReturnValue({closed: of(true)} as never);
+    openSpy.mockReturnValue({closed: of(true)});
     service.confirm({message: 'Disconnect?', cancelLabel: 'Keep it'});
     const cfg = openSpy.mock.calls[0][1];
     expect(cfg.phone).toBe('action-sheet');

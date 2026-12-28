@@ -86,12 +86,9 @@ function mount(config: ChartConfiguration): Harness {
   };
 }
 
-const bars = () =>
-  mount(buildBarChartConfig(SERIES, BAR_TOKENS, 'USD', false, 'currency') as ChartConfiguration);
+const bars = () => mount(buildBarChartConfig(SERIES, BAR_TOKENS, 'USD', false, 'currency'));
 const donut = () =>
-  mount(
-    buildDonutChartConfig(SEGMENTS, {textSecondary: '#464555'}, 'USD', false) as ChartConfiguration
-  );
+  mount(buildDonutChartConfig(SEGMENTS, {textSecondary: '#464555'}, 'USD', false));
 
 afterEach(() => {
   mounted.splice(0).forEach(c => c.destroy());

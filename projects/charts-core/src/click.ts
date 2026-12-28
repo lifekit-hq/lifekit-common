@@ -26,12 +26,7 @@ function hitsAt(
   mode: 'index' | 'nearest',
   intersect: boolean
 ): Hit[] {
-  return chart.getElementsAtEventForMode(
-    event as unknown as Event,
-    mode,
-    {intersect},
-    false
-  ) as unknown as Hit[];
+  return chart.getElementsAtEventForMode(event as unknown as Event, mode, {intersect}, false);
 }
 
 function pointClick(chart: Chart, hit: Hit): ChartPointClick {
