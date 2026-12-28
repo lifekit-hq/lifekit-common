@@ -94,3 +94,24 @@ export const InCardHeader: Story = {
     },
   }),
 };
+
+/**
+ * Seven short period labels in the default layout: at least 44px each (308px), so the row fits a
+ * 390px phone's 358px content width with nothing to scroll.
+ */
+export const SevenPeriods: Story = {
+  render: () => ({
+    template: `
+      <div class="w-[358px]">
+        <cmn-segmented [options]="options" [(value)]="period" label="Period" />
+      </div>
+    `,
+    props: {
+      options: ['1W', '1M', '3M', '6M', 'YTD', '1Y', 'All'].map(label => ({
+        value: label,
+        label,
+      })),
+      period: '1M',
+    },
+  }),
+};

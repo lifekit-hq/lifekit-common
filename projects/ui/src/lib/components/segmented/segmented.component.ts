@@ -102,7 +102,7 @@ function keyStep(key: string): 1 | -1 | 'first' | 'last' | undefined {
  * chosen cell (or the first enabled one), the arrow keys move and choose, Home and End jump to the
  * ends, and disabled cells are skipped. Cells share the row equally, never wrap, are the 40px
  * layout step tall (at least 44px on a phone, so a thumb can hit them), and are never narrower
- * than their label; a row that needs more than its container scrolls inside it. Use it for five segments or fewer with short labels;
+ * than their label; a row that needs more than its container scrolls inside it. Use it for seven segments or fewer with short labels;
  * more belong in a menu or a chip row.
  *
  * `value` is a two-way model: `[(value)]="mode"`, or `[value]` with `(valueChange)`. Name the

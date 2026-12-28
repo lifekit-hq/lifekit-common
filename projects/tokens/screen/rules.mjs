@@ -79,7 +79,7 @@ export const SCREEN_RULES = [
  */
 export function inspectScreen(options = {}) {
   // The columns each template kind declares, by name: a page's column is `main` unless its
-  // `data-cmn-page-column` names another. The overview's `rail` is optional; every other column
+  // `data-cmn-page-column` names another. The overview's `rail` and a split page's `pane` are optional; every other column
   // is drawn whenever the page is. A kind not listed here is still checked against the columns its
   // page declares, only without a count or names to hold it to.
   const KIND_COLUMNS = {
@@ -88,10 +88,11 @@ export function inspectScreen(options = {}) {
     form: ['main'],
     settings: ['main'],
     overview: ['main', 'rail'],
+    split: ['main', 'pane'],
     chat: ['main'],
     status: ['main'],
   };
-  const OPTIONAL_COLUMNS = new Set(['rail']);
+  const OPTIONAL_COLUMNS = new Set(['rail', 'pane']);
   const TITLE_GAP_MIN = 16;
   const SURFACE_GAP_MIN = 8;
   const HEIGHT_TOLERANCE = 1;

@@ -1,5 +1,7 @@
+import {BreakpointObserver} from '@angular/cdk/layout';
 import {NgTemplateOutlet} from '@angular/common';
 import {
+  afterNextRender,
   booleanAttribute,
   ChangeDetectionStrategy,
   Component,
@@ -8,16 +10,23 @@ import {
   effect,
   type ElementRef,
   inject,
+  Injector,
   input,
+  model,
+  output,
   type TemplateRef,
+  untracked,
   viewChild,
 } from '@angular/core';
+import {toSignal} from '@angular/core/rxjs-interop';
+import {map} from 'rxjs';
 
 import {CmnDrawerService} from '../../services/drawer/drawer.service';
 import {
   CmnPullRefreshService,
   type CmnReloadHook,
 } from '../../services/pull-refresh/pull-refresh.service';
+import {CMN_MEDIA_XL} from '../../tokens/breakpoints';
 import {PageFrameService} from '../app-layout/page-frame';
 import {ButtonComponent} from '../button/button.component';
 import {CMN_DRAWER_DATA} from '../drawer/drawer-config';
@@ -27,7 +36,7 @@ import {CmnDrawerRef} from '../drawer/drawer-ref';
  * The page archetype a routed screen is built on. Each kind owns the composition: its reading
  * width and the columns content may start on. Every kind has an entry in `PAGE_TEMPLATES`.
  */
-export type PageKind = 'list' | 'detail' | 'form' | 'settings' | 'overview' | 'chat';
+export type PageKind = 'list' | 'detail' | 'form' | 'settings' | 'overview' | 'chat' | 'split';
 
 /** What one kind of page decides: how wide its main column runs, and whether a rail sits beside it. */
 interface PageTemplate {
@@ -46,11 +55,17 @@ interface PageTemplate {
    * button beside the title; the blocks the page marks `cmnPageSessions` fill it.
    */
   readonly sessions?: true;
+  /**
+   * The kind is a list with a detail pane: the main column is the list, and the blocks the page
+   * marks `cmnPageDetail` fill a pane beside it from `xl` (1280px) up and a drawer below that.
+   */
+  readonly split?: true;
 }
 
 /**
  * The single-column kinds are one column on the page's left edge; they differ in how wide it
- * reads. The overview is the one multi-column kind.
+ * reads. The overview (a main column and a rail) and the split page (a list and a pane) are the
+ * multi-column kinds.
  *
  * - List (640px): the HIG inset-grouped list. A text field at full column width stays inside the
  *   screen check's stretched-input limit.
@@ -63,6 +78,9 @@ interface PageTemplate {
  * - Chat (the frame's width): one conversation filling the page, from under the title to the
  *   bottom of the screen. The list of earlier sessions is never a second column: it opens as a
  *   drawer (a bottom sheet on a phone, a side panel from md) from a button beside the title.
+ * - Split (420px list from xl): the list of a list-and-pane page. Below xl it is the list kind's
+ *   640px column and the detail opens in the drawer; from xl the 420px list and a pane that takes
+ *   the rest of the frame's width sit side by side.
  * - Overview (1200px): a dashboard. The main column takes the frame's whole width (the shell's
  *   1200px cap less the gutter), for a card grid or a chart, and a 320px rail of secondary blocks
  *   sits beside it from xl up. Below xl the rail stacks under the main column on the same edge.
@@ -74,6 +92,7 @@ export const PAGE_TEMPLATES: Readonly<Record<PageKind, PageTemplate>> = {
   settings: {column: 'max-w-[720px]'},
   overview: {column: 'xl:min-w-0 xl:flex-1', rail: 'xl:w-[320px] xl:shrink-0'},
   chat: {column: 'min-w-0', fill: true, sessions: true},
+  split: {column: 'max-w-[640px] xl:w-[420px] xl:max-w-none xl:shrink-0', split: true},
 };
 
 const HOST_CLASSES = 'block';
@@ -92,6 +111,23 @@ const TITLE_TEXT_CLASSES = 'font-headline text-cmn-3xl break-words font-semibold
 const TITLE_CLASSES = `mb-cmn-title-gap ${TITLE_TEXT_CLASSES}`;
 /** A page with a sessions drawer: the title and the button that opens it share one row. */
 const TITLE_ROW_CLASSES = 'mb-cmn-title-gap flex items-start justify-between gap-cmn-4';
+/** The detail drawer's width from md up; a phone gets the bottom sheet. */
+const DETAIL_DRAWER_WIDTH = '480px';
+/**
+ * The list and its pane: stacked never (the pane is not drawn below xl), side by side from there.
+ * `cmn-page-columns` names the row for the route scan, as the overview's does.
+ */
+const SPLIT_ROW_CLASSES = 'cmn-page-columns flex items-start gap-cmn-section-gap';
+/**
+ * The pane stays in view while a long list scrolls beside it, and scrolls on its own when its
+ * record is taller than what the window shows below the top bar (the bar and two gutters are
+ * under 8rem), so the record's end never waits for the end of the list.
+ */
+const PANE_CLASSES =
+  'sticky top-cmn-page-gutter max-h-[calc(100dvh-8rem)] min-w-0 flex-1 overflow-y-auto ' +
+  'rounded-cmn-role-surface bg-surface-card p-cmn-4';
+/** Keys that belong to a field, not to the list: the arrows move a caret or a value there. */
+const FIELD_SELECTOR = 'input, textarea, select, [contenteditable=""], [contenteditable="true"]';
 /** The sessions drawer's width from md up; a phone gets the bottom sheet, which spans the screen. */
 const SESSIONS_DRAWER_WIDTH = '360px';
 /** Top-level blocks stack a section apart; a tighter pair (a field and its chips) is one block. */
@@ -114,7 +150,10 @@ const COLUMNS_ALIGN_STRETCH = 'xl:items-stretch';
 /** A rail the page puts nothing in takes no room, so the main column runs the frame's width. */
 const RAIL_CLASSES = 'empty:hidden';
 
-/** The sessions drawer's body: the page's `cmnPageSessions` blocks, projected into the overlay. */
+/**
+ * A drawer's body: the template it is given, projected into the overlay. The sessions drawer of a
+ * chat page and the detail drawer of a split page both use it.
+ */
 @Component({
   selector: 'cmn-page-sessions',
   imports: [NgTemplateOutlet],
@@ -128,7 +167,8 @@ export class PageSessionsComponent {
 /**
  * The page template: the root of every routed page. It owns what no part can: the gutter (16px on a
  * phone, 32px from md), the reading width, the large title on the page's one left edge with the
- * title gap under it, and the section rhythm between top-level blocks (`--cmn-*` page rhythm
+ * title gap under it (none while the shell's `desktopTitleBar` option carries the title in the top
+ * bar), and the section rhythm between top-level blocks (`--cmn-*` page rhythm
  * tokens). The page sets no padding, margin or width of its own; it projects its blocks.
  *
  * Inside `cmn-app-layout` the title is the one the route declares (`data.title`): the page draws it
@@ -156,6 +196,16 @@ export class PageSessionsComponent {
  *   (`sessionsLabel` names it), so no second panel ever sits on the left. A block that picks a
  *   session calls `closeSessions()` (`<cmn-page #page>`, `exportAs: 'cmnPage'`).
  *
+ * - `split`: a list with a detail pane. The list is the page's blocks, 420px wide from xl (1280px)
+ *   with the pane beside it; the pane holds the blocks marked `cmnPageDetail` once a record is open
+ *   (`[(detailOpen)]`), under a close button, and scrolls on its own when the record is taller than
+ *   the window. While none is open it holds the blocks marked `cmnPageDetailEmpty` (a summary, a
+ *   hint); those are drawn nowhere else.
+ *   Below xl there is no pane: the same blocks open in the drawer (a bottom sheet on a phone, a
+ *   side panel from md), and closing the drawer clears `detailOpen`. With focus in the list,
+ *   ArrowDown and ArrowUp emit `selectStep` (not while typing in a field), and Esc closes the
+ *   record from the list or the pane and puts focus back on the list row that had it. The app owns the selection; the page owns where the detail is drawn.
+ *
  * `reload` makes a tab root pull to refresh (Apple HIG, Refreshing content): hand it the function
  * that fetches the page's data again, usually a store method (`[reload]="store.load"`), and the
  * shell's pull gesture calls it and keeps its indicator up while it runs. `reloading` is the
@@ -163,15 +213,15 @@ export class PageSessionsComponent {
  * method that returns nothing cannot say itself. Only a tab root pulls; the page on a pushed
  * screen has no gesture to wire.
  *
- * Each kind has golden screens in Storybook (Templates/List, Detail, Form, Settings, Overview and
- * Chat).
+ * Each kind has golden screens in Storybook (Templates/List, Detail, Form, Settings, Overview, Chat
+ * and Split).
  *
  * `fill` makes it a full-height column whose content can take the remaining height (a
  * `cmn-page-scroll` list), as a fill page does. On an overview that holds from xl up
  * too, where the main column and the rail stretch to the row's height.
  *
- * The host carries `data-cmn-page="<kind>"`, the main column `data-cmn-page-column` and the rail
- * `data-cmn-page-column="rail"`, which the screen check (`@lifekit-hq/tokens/screen`) reads to know
+ * The host carries `data-cmn-page="<kind>"`, the main column `data-cmn-page-column`, the rail
+ * `data-cmn-page-column="rail"` and a split page's pane `data-cmn-page-column="pane"`, which the screen check (`@lifekit-hq/tokens/screen`) reads to know
  * the columns content may start on.
  */
 @Component({
@@ -184,6 +234,8 @@ export class PageSessionsComponent {
     '[attr.data-cmn-page]': 'kind()',
     // The shell bounds its page frame to the space below the title when a fill page is showing
     '[attr.data-cmn-fill]': 'filled() ? "" : null',
+    '(keydown)': 'onKeydown($event)',
+    '(focusin)': 'onFocusin($event)',
   },
   template: `
     <div [class]="frameClasses()">
@@ -204,7 +256,35 @@ export class PageSessionsComponent {
       } @else if (titleText(); as text) {
         <h1 #title [class]="titleClasses" data-cmn-page-title>{{ text }}</h1>
       }
-      @if (hasRail()) {
+      @if (isSplit()) {
+        <div [class]="splitRowClasses">
+          <div #list [class]="columnClasses()" data-cmn-page-column data-cmn-page-list>
+            <ng-container [ngTemplateOutlet]="main" />
+          </div>
+          @if (wide()) {
+            <section [attr.aria-label]="detailLabel()" [class]="paneClasses" data-cmn-page-pane>
+              <!-- The column is inside the padding, so its blocks start on the column's own edge -->
+              <div class="flex flex-col gap-cmn-group-gap" data-cmn-page-column="pane">
+                @if (detailOpen()) {
+                  <!-- A full-width row, so the button sits inside the column's edges -->
+                  <div class="flex justify-end">
+                    <cmn-button
+                      (clicked)="closeDetail()"
+                      aria-label="Close details"
+                      icon="X"
+                      size="sm"
+                      variant="ghost"
+                    />
+                  </div>
+                  <ng-container [ngTemplateOutlet]="detail" />
+                } @else {
+                  <ng-container [ngTemplateOutlet]="detailEmpty" />
+                }
+              </div>
+            </section>
+          }
+        </div>
+      } @else if (hasRail()) {
         <div [class]="columnsClasses()">
           <div [class]="columnClasses()" data-cmn-page-column>
             <ng-container [ngTemplateOutlet]="main" />
@@ -221,13 +301,32 @@ export class PageSessionsComponent {
     </div>
     <ng-template #main><ng-content /></ng-template>
     <ng-template #sessions><ng-content select="[cmnPageSessions]" /></ng-template>
+    <ng-template #detail><ng-content select="[cmnPageDetail]" /></ng-template>
+    <!-- The drawer draws no padding of its own around its body, so the record gets the title's inset -->
+    <ng-template #detailDrawer>
+      <div class="px-cmn-6 pt-cmn-4 pb-cmn-6" data-cmn-page-detail-drawer>
+        <ng-container [ngTemplateOutlet]="detail" />
+      </div>
+    </ng-template>
+    <ng-template #detailEmpty><ng-content select="[cmnPageDetailEmpty]" /></ng-template>
   `,
 })
 export class PageComponent {
   private readonly frame = inject(PageFrameService, {optional: true});
   private readonly drawer = inject(CmnDrawerService);
+  private readonly injector = inject(Injector);
   private sessionsRef: CmnDrawerRef | null = null;
   private readonly sessionsTemplate = viewChild<TemplateRef<unknown>>('sessions');
+  private readonly listColumn = viewChild<ElementRef<HTMLElement>>('list');
+  private lastListFocus: HTMLElement | null = null;
+  private readonly detailTemplate = viewChild<TemplateRef<unknown>>('detailDrawer');
+  private readonly breakpoints = inject(BreakpointObserver);
+  private detailRef: CmnDrawerRef | null = null;
+  /**
+   * Drawers the page closed itself (the window grew to a pane). A drawer reports its close after
+   * its exit animation, so the reader's close is told apart by the ref, not by when it happens.
+   */
+  private readonly closedByPage = new WeakSet<CmnDrawerRef>();
   private readonly titleRef = viewChild<ElementRef<HTMLElement>>('title');
   private readonly template = computed(() => PAGE_TEMPLATES[this.kind()]);
 
@@ -237,17 +336,33 @@ export class PageComponent {
   public readonly fill = input(false, {transform: booleanAttribute});
   /** Names the button that opens the sessions drawer, and the drawer, on a kind that has one. */
   public readonly sessionsLabel = input<string>('Sessions');
+  /**
+   * On a `split` page: a record is open. `[(detailOpen)]` is two-way: the app sets it when a row
+   * is chosen, and the page clears it when the reader closes the drawer or presses Esc.
+   */
+  public readonly detailOpen = model(false);
+  /** Names the pane and the drawer on a `split` page. */
+  public readonly detailLabel = input<string>('Details');
+  /**
+   * On a `split` page: ArrowDown (`1`) or ArrowUp (`-1`) was pressed with focus in the list, outside
+   * any field. The app moves its selection one row and sets `detailOpen`; the page never knows the rows.
+   */
+  public readonly selectStep = output<1 | -1>();
   /** Reloads the page's data when a tab root is pulled down (see above). */
   public readonly reload = input<CmnReloadHook | undefined>(undefined);
   /** The reload is still running; the pull's indicator stays up while it is. */
   public readonly reloading = input(false, {transform: booleanAttribute});
 
+  protected readonly splitRowClasses = SPLIT_ROW_CLASSES;
+  protected readonly paneClasses = PANE_CLASSES;
   protected readonly titleClasses = TITLE_CLASSES;
   protected readonly titleTextClasses = TITLE_TEXT_CLASSES;
   protected readonly titleRowClasses = TITLE_ROW_CLASSES;
 
   /** The route's title wins, so the top bar and the page always show the same one. */
-  protected readonly titleText = computed(() => this.frame?.routeTitle() || this.title());
+  protected readonly titleText = computed(() =>
+    this.frame?.titleInBar() ? '' : this.frame?.routeTitle() || this.title()
+  );
 
   protected readonly filled = computed(() => this.fill() || !!this.template().fill);
 
@@ -262,6 +377,14 @@ export class PageComponent {
 
   protected readonly frameClasses = computed(() =>
     this.filled() ? `${FRAME_CLASSES} ${FRAME_FILL_CLASSES}` : FRAME_CLASSES
+  );
+
+  protected readonly isSplit = computed(() => !!this.template().split);
+
+  /** The window is at least `xl` wide: the pane is beside the list, not in a drawer. */
+  protected readonly wide = toSignal(
+    this.breakpoints.observe(CMN_MEDIA_XL).pipe(map(state => state.matches)),
+    {initialValue: this.breakpoints.isMatched(CMN_MEDIA_XL)}
   );
 
   protected readonly hasRail = computed(() => !!this.template().rail);
@@ -283,7 +406,14 @@ export class PageComponent {
   );
 
   constructor() {
-    inject(DestroyRef).onDestroy(() => this.closeSessions());
+    inject(DestroyRef).onDestroy(() => {
+      this.closeSessions();
+      this.closeDetailDrawer();
+    });
+    effect(() => {
+      const inDrawer = this.isSplit() && !this.wide() && this.detailOpen();
+      untracked(() => (inDrawer ? this.openDetailDrawer() : this.closeDetailDrawer()));
+    });
     const pullRefresh = inject(CmnPullRefreshService);
     effect(onCleanup => {
       const reload = this.reload();
@@ -300,12 +430,104 @@ export class PageComponent {
     effect(onCleanup => {
       const element = this.titleRef()?.nativeElement ?? null;
       if (!element) {
+        if (frame.titleInBar() && this.title()) {
+          frame.declare(this.title());
+          onCleanup(() => frame.declare(''));
+        }
         return;
       }
       frame.setTitle(element, this.title());
       onCleanup(() => frame.clearTitle(element));
     });
     inject(DestroyRef).onDestroy(() => frame.release());
+  }
+
+  protected onKeydown(event: KeyboardEvent): void {
+    if (!this.isSplit() || event.defaultPrevented) {
+      return;
+    }
+    const target = event.target instanceof Element ? event.target : null;
+    if (event.key === 'Escape') {
+      const inPage = target?.closest('[data-cmn-page-pane], [data-cmn-page-list]');
+      if (this.wide() && this.detailOpen() && inPage && !target?.closest(FIELD_SELECTOR)) {
+        event.preventDefault();
+        this.closeDetail();
+      }
+      return;
+    }
+    const step = event.key === 'ArrowDown' ? 1 : event.key === 'ArrowUp' ? -1 : 0;
+    const plain = !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey;
+    if (
+      step &&
+      plain &&
+      this.wide() &&
+      target?.closest('[data-cmn-page-list]') &&
+      !target.closest(FIELD_SELECTOR)
+    ) {
+      event.preventDefault();
+      this.selectStep.emit(step);
+      // The parent moves the selection; focus follows it so the next arrow key steps again
+      afterNextRender(() => this.currentRow()?.focus(), {injector: this.injector});
+    }
+  }
+
+  /**
+   * Closes the pane's record and puts focus back in the list, on the row that last had it: the
+   * pane's content is removed, and focus left there would fall to the document and end the
+   * arrow keys until the reader clicked a row.
+   */
+  public closeDetail(): void {
+    const list = this.listColumn()?.nativeElement;
+    const back =
+      this.currentRow() ??
+      (this.lastListFocus?.isConnected && list?.contains(this.lastListFocus)
+        ? this.lastListFocus
+        : list?.querySelector<HTMLElement>('button, a[href], [tabindex]'));
+    this.detailOpen.set(false);
+    back?.focus();
+  }
+
+  private currentRow(): HTMLElement | null {
+    return (
+      this.listColumn()?.nativeElement.querySelector<HTMLElement>('[aria-current="true"]') ?? null
+    );
+  }
+
+  protected onFocusin(event: FocusEvent): void {
+    const target = event.target;
+    if (target instanceof HTMLElement && target.closest('[data-cmn-page-list]')) {
+      this.lastListFocus = target;
+    }
+  }
+
+  private openDetailDrawer(): void {
+    const template = this.detailTemplate();
+    if (!template || this.detailRef) {
+      return;
+    }
+    const ref = this.drawer.open(PageSessionsComponent, {
+      title: this.detailLabel(),
+      data: template,
+      width: DETAIL_DRAWER_WIDTH,
+    });
+    this.detailRef = ref;
+    ref.afterClosed().subscribe(() => {
+      if (this.detailRef === ref) {
+        this.detailRef = null;
+      }
+      if (!this.closedByPage.has(ref)) {
+        this.detailOpen.set(false);
+      }
+    });
+  }
+
+  private closeDetailDrawer(): void {
+    const ref = this.detailRef;
+    if (ref) {
+      this.closedByPage.add(ref);
+      this.detailRef = null;
+      ref.close();
+    }
   }
 
   /** Opens the sessions list in a drawer: a bottom sheet on a phone, a side panel from md. */

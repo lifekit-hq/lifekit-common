@@ -183,17 +183,19 @@ const HEADER_FADE_CLASSES =
         </ng-template>
       }
 
-      <!-- Search trigger: icon-only below md -->
-      <button
-        (click)="searchClick.emit()"
-        class="flex h-cmn-touch w-cmn-touch shrink-0 items-center justify-center gap-cmn-2 text-cmn-sm text-text-secondary transition-colors hover:bg-surface-hover hover:text-text-primary md:mr-cmn-2 md:h-cmn-size-sm md:w-auto md:rounded-cmn-role-field md:border md:border-cmn-field-border md:bg-surface-bg md:px-cmn-3 md:hover:bg-surface-hover"
-        type="button"
-        aria-label="Search"
-      >
-        <cmn-icon name="Search" size="sm" />
-        <span class="hidden md:inline">Search…</span>
-        <kbd [class]="keyHintClasses">⌘K</kbd>
-      </button>
+      <!-- Search trigger: icon-only below md; the PC shell option moves it into the sidebar -->
+      @if (showSearch()) {
+        <button
+          (click)="searchClick.emit()"
+          class="flex h-cmn-touch w-cmn-touch shrink-0 items-center justify-center gap-cmn-2 text-cmn-sm text-text-secondary transition-colors hover:bg-surface-hover hover:text-text-primary md:mr-cmn-2 md:h-cmn-size-sm md:w-auto md:rounded-cmn-role-field md:border md:border-cmn-field-border md:bg-surface-bg md:px-cmn-3 md:hover:bg-surface-hover"
+          type="button"
+          aria-label="Search"
+        >
+          <cmn-icon name="Search" size="sm" />
+          <span class="hidden md:inline">Search…</span>
+          <kbd [class]="keyHintClasses">⌘K</kbd>
+        </button>
+      }
 
       <!-- Theme toggle -->
       @if (showThemeToggle()) {
@@ -264,6 +266,8 @@ export class TopBarComponent {
    * initials in the avatar itself.
    */
   public readonly avatarIdentity = input<AccountIdentity | undefined>(undefined);
+  /** Renders the search trigger; false leaves it to the sidebar (`desktopTitleBar` on the shell). */
+  public readonly showSearch = input<boolean>(true);
   /** Renders the avatar and its menu; false drops it from the bar. */
   public readonly showAvatar = input<boolean>(true);
   /** The account has not resolved yet: the avatar slot draws a placeholder disc, with no menu. */

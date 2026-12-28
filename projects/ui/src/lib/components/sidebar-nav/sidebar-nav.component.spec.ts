@@ -241,3 +241,78 @@ describe('SidebarNavComponent', () => {
     });
   });
 });
+
+describe('SidebarNavComponent groups and search', () => {
+  const GROUPED: NavItem[] = [
+    {label: 'Home', icon: 'LayoutDashboard', route: '/home'},
+    {label: 'Accounts', icon: 'Building2', route: '/accounts'},
+    {label: 'Budgets', icon: 'Zap', route: '/budgets', group: 'More'},
+    {label: 'Watchlist', icon: 'Eye', route: '/watchlist', group: 'More'},
+    {label: 'Reports', icon: 'ChartBar', route: '/reports', group: 'Review'},
+  ];
+  let fixture: ComponentFixture<SidebarNavComponent>;
+  const root = (): HTMLElement => fixture.nativeElement as HTMLElement;
+  const headings = (): string[] =>
+    Array.from(root().querySelectorAll('[data-sidebar-heading]')).map(
+      h => h.textContent?.trim() ?? ''
+    );
+
+  function render(inputs: Record<string, unknown>): void {
+    fixture = TestBed.createComponent(SidebarNavComponent);
+    for (const [name, value] of Object.entries(inputs)) {
+      fixture.componentRef.setInput(name, value);
+    }
+    fixture.detectChanges();
+  }
+
+  beforeEach(() => TestBed.configureTestingModule({imports: [SidebarNavComponent]}));
+
+  it('draws one heading before each run of grouped items, in order', () => {
+    render({items: GROUPED});
+    expect(headings()).toEqual(['More', 'Review']);
+    const children = Array.from(root().querySelector('nav')?.children ?? []).map(el =>
+      el.tagName === 'P' ? `# ${el.textContent?.trim()}` : (el.textContent?.trim() ?? '')
+    );
+    expect(children).toEqual([
+      'Home',
+      'Accounts',
+      '# More',
+      'Budgets',
+      'Watchlist',
+      '# Review',
+      'Reports',
+    ]);
+  });
+
+  it('draws no heading for items without a group, as before', () => {
+    render({items: ITEMS});
+    expect(headings()).toEqual([]);
+    expect(root().querySelector('[role="separator"]')).toBeNull();
+  });
+
+  it('draws a divider, no words, in the rail', () => {
+    render({items: GROUPED, rail: true});
+    expect(headings()).toEqual([]);
+    expect(root().querySelectorAll('[role="separator"]')).toHaveLength(2);
+  });
+
+  it('draws the search field only when asked, and reports its press', () => {
+    render({items: ITEMS});
+    expect(root().querySelector('[data-sidebar-search]')).toBeNull();
+
+    fixture.componentRef.setInput('search', true);
+    fixture.detectChanges();
+    let presses = 0;
+    fixture.componentInstance.searchClick.subscribe(() => presses++);
+    const button = root().querySelector('[data-sidebar-search]') as HTMLButtonElement;
+    expect(button.textContent).toContain('Search');
+    button.click();
+    expect(presses).toBe(1);
+  });
+
+  it('names the search for a screen reader when the rail leaves only its icon', () => {
+    render({items: ITEMS, search: true, rail: true});
+    const button = root().querySelector('[data-sidebar-search]') as HTMLButtonElement;
+    expect(button.getAttribute('aria-label')).toBe('Search');
+  });
+});

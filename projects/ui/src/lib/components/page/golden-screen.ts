@@ -23,7 +23,7 @@ import {PageComponent} from './page.component';
 
 /*
  * The harness every golden screen (Templates/*) shares: one household app, its shell and its tabs,
- * so the templates are approved side by side in the same chrome. Only the golden stories import it.
+ * so the templates are approved side by side in the same chrome. The golden stories and the first-paint story import it.
  */
 
 defineAppChromeElements();
@@ -62,7 +62,13 @@ const ACCOUNT: AppLayoutAccount = {
   changeDetection: ChangeDetectionStrategy.OnPush,
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   template: `
-    <cmn-app-layout [navItems]="navItems()" [account]="account" [phoneOverlay]="true" brand="Tasks">
+    <cmn-app-layout
+      [navItems]="navItems()"
+      [account]="account"
+      [desktopTitleBar]="desktopTitleBar()"
+      [phoneOverlay]="true"
+      brand="Tasks"
+    >
       @if (notice()) {
         <lk-update-prompt cmnAppLayoutNotice ready />
       }
@@ -92,13 +98,20 @@ export class GoldenShellComponent implements OnInit {
    * prompt and install hint in the notices slot with none of them showing.
    */
   public readonly appChrome = input(false);
-  protected readonly navItems = computed(() =>
-    this.appChrome()
+  /** The PC title-bar option; it also lists People and Settings under a More heading, as a PC app would. */
+  public readonly desktopTitleBar = input(false);
+  protected readonly navItems = computed(() => {
+    const items = this.appChrome()
       ? NAV_ITEMS.map(item =>
           item.route === '/people' ? {...item, badge: () => PEOPLE_BADGE} : item
         )
-      : NAV_ITEMS
-  );
+      : NAV_ITEMS;
+    return this.desktopTitleBar()
+      ? items.map(item =>
+          item.route === '/people' || item.route === '/settings' ? {...item, group: 'More'} : item
+        )
+      : items;
+  });
   protected readonly account = ACCOUNT;
 
   public ngOnInit(): void {

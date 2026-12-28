@@ -1,6 +1,8 @@
+import {BreakpointObserver, type BreakpointState} from '@angular/cdk/layout';
 import {ChangeDetectionStrategy, Component, signal} from '@angular/core';
 import {type ComponentFixture, TestBed} from '@angular/core/testing';
 import {provideRouter, Router, RouterOutlet, type Routes} from '@angular/router';
+import {BehaviorSubject, map} from 'rxjs';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 
 import {CmnPullRefreshService} from '../../services/pull-refresh/pull-refresh.service';
@@ -615,5 +617,262 @@ describe('PageComponent chat', () => {
     ).toBeNull();
     expect(PAGE_TEMPLATES.list.sessions).toBeUndefined();
     expect(PAGE_TEMPLATES.chat.sessions).toBe(true);
+  });
+});
+
+describe('PageComponent split', () => {
+  const PHONE = 390;
+  const TABLET = 800;
+  const SMALL_LAPTOP = 1100;
+  const LAPTOP = 1280;
+
+  /** The window's width as the page reads it: min-width queries answered against one number. */
+  class WindowWidth {
+    public readonly width = new BehaviorSubject(LAPTOP);
+    public isMatched(query: string | string[]): boolean {
+      return [query]
+        .flat()
+        .every(q => this.width.value >= Number(/min-width: (\d+)px/.exec(q)?.[1]));
+    }
+    public observe(query: string | string[]) {
+      return this.width.pipe(
+        map((): BreakpointState => ({matches: this.isMatched(query), breakpoints: {}}))
+      );
+    }
+  }
+
+  @Component({
+    imports: [PageComponent],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    template: `
+      <cmn-page
+        [(detailOpen)]="open"
+        (selectStep)="move($event)"
+        detailLabel="Transaction"
+        kind="split"
+        title="Transactions"
+      >
+        <ul class="rows">
+          @for (name of names; track name; let i = $index) {
+            <li>
+              <button
+                [attr.aria-current]="i === current() ? 'true' : null"
+                class="row"
+                type="button"
+              >
+                {{ name }}
+              </button>
+            </li>
+          }
+          <li><input class="search" type="text" /></li>
+        </ul>
+        <div cmnPageDetailEmpty class="summary">November by category</div>
+        <div cmnPageDetail class="record">
+          Coffee, €3.20 <button class="in-pane" type="button">Edit</button>
+        </div>
+      </cmn-page>
+    `,
+  })
+  class SplitHostComponent {
+    public readonly open = signal(false);
+    public readonly steps: number[] = [];
+    public readonly names = ['Coffee', 'Rent', 'Train'];
+    public readonly current = signal(1);
+
+    public move(by: 1 | -1): void {
+      this.steps.push(by);
+      this.current.update(i => Math.min(this.names.length - 1, Math.max(0, i + by)));
+    }
+  }
+
+  let fixture: ComponentFixture<SplitHostComponent>;
+  let size: WindowWidth;
+  const root = (): HTMLElement => fixture.nativeElement as HTMLElement;
+  const pane = (): HTMLElement | null => root().querySelector('[data-cmn-page-pane]');
+  const list = (): HTMLElement => root().querySelector('[data-cmn-page-list]') as HTMLElement;
+  const drawer = (): HTMLElement | null => document.querySelector('.cmn-drawer-panel');
+  const settle = (): Promise<unknown> =>
+    new Promise(resolve => setTimeout(resolve, motionDurationMs('short') + 20));
+
+  function press(target: Element, name: string, init: KeyboardEventInit = {}): KeyboardEvent {
+    const event = new KeyboardEvent('keydown', {
+      key: name,
+      bubbles: true,
+      cancelable: true,
+      ...init,
+    });
+    target.dispatchEvent(event);
+    fixture.detectChanges();
+    return event;
+  }
+
+  function mount(width: number): void {
+    size = new WindowWidth();
+    size.width.next(width);
+    TestBed.configureTestingModule({providers: [{provide: BreakpointObserver, useValue: size}]});
+    fixture = TestBed.createComponent(SplitHostComponent);
+    fixture.detectChanges();
+  }
+
+  afterEach(() => {
+    fixture.destroy();
+    document.querySelectorAll('.cdk-overlay-container').forEach(el => (el.innerHTML = ''));
+  });
+
+  describe('from 1280px', () => {
+    beforeEach(() => mount(LAPTOP));
+
+    it('draws a 420px list and a pane beside it, and no drawer', () => {
+      fixture.componentInstance.open.set(true);
+      fixture.detectChanges();
+      expect(list().classList).toContain('xl:w-[420px]');
+      expect(pane()?.querySelector('.record')?.textContent).toContain('Coffee');
+      expect(pane()?.getAttribute('aria-label')).toBe('Transaction');
+      expect(list().nextElementSibling).toBe(pane());
+      expect(drawer()).toBeNull();
+    });
+
+    it('shows the empty-state blocks in the pane while nothing is open, and the record once one is', () => {
+      expect(pane()?.querySelector('.summary')?.textContent).toContain('November by category');
+      expect(pane()?.querySelector('.record')).toBeNull();
+      expect(pane()?.querySelector('[aria-label="Close details"]')).toBeNull();
+
+      fixture.componentInstance.open.set(true);
+      fixture.detectChanges();
+      expect(pane()?.querySelector('.summary')).toBeNull();
+      expect(pane()?.querySelector('.record')).not.toBeNull();
+    });
+
+    it('lets a tall record scroll inside the pane', () => {
+      expect(pane()?.classList).toContain('overflow-y-auto');
+      expect(pane()?.classList).toContain('sticky');
+      expect(pane()?.classList).toContain('max-h-[calc(100dvh-8rem)]');
+    });
+
+    it('puts the close button in a full-width row, so it sits inside the pane column', () => {
+      fixture.componentInstance.open.set(true);
+      fixture.detectChanges();
+      const button = pane()?.querySelector('[aria-label="Close details"]') as HTMLElement;
+      const row = button.closest('.justify-end') as HTMLElement;
+      expect(row.parentElement?.getAttribute('data-cmn-page-column')).toBe('pane');
+    });
+
+    it('closes the open record with the pane close button', () => {
+      fixture.componentInstance.open.set(true);
+      fixture.detectChanges();
+      (pane()?.querySelector('[aria-label="Close details"]') as HTMLElement).click();
+      fixture.detectChanges();
+      expect(fixture.componentInstance.open()).toBe(false);
+    });
+
+    it('closes the open record on Esc from the pane and from the list, but not from a field', () => {
+      fixture.componentInstance.open.set(true);
+      fixture.detectChanges();
+      press(root().querySelector('.search') as Element, 'Escape');
+      expect(fixture.componentInstance.open()).toBe(true);
+      press(root().querySelector('.row') as Element, 'Escape');
+      expect(fixture.componentInstance.open()).toBe(false);
+
+      fixture.componentInstance.open.set(true);
+      fixture.detectChanges();
+      press(pane()?.querySelector('.record') as Element, 'Escape');
+      expect(fixture.componentInstance.open()).toBe(false);
+    });
+
+    it('puts focus back on the chosen list row when Esc closes the record', () => {
+      const row = root().querySelector('.row[aria-current="true"]') as HTMLButtonElement;
+      (root().querySelector('.row') as HTMLButtonElement).focus();
+      fixture.componentInstance.open.set(true);
+      fixture.detectChanges();
+      const inPane = pane()?.querySelector('.in-pane') as HTMLButtonElement;
+      inPane.focus();
+      expect(document.activeElement).toBe(inPane);
+      press(inPane, 'Escape');
+      expect(document.activeElement).toBe(row);
+    });
+
+    it('turns ArrowDown and ArrowUp in the list into one step each, and stops the page scrolling', () => {
+      const down = press(root().querySelector('.row') as Element, 'ArrowDown');
+      press(root().querySelector('.row') as Element, 'ArrowUp');
+      expect(fixture.componentInstance.steps).toEqual([1, -1]);
+      expect(down.defaultPrevented).toBe(true);
+    });
+
+    it('moves focus to the newly chosen row after a step, so the next arrow steps again', async () => {
+      const first = root().querySelector('.row') as HTMLButtonElement;
+      first.focus();
+      press(first, 'ArrowDown');
+      fixture.detectChanges();
+      await fixture.whenStable();
+      const rows = root().querySelectorAll<HTMLElement>('.row');
+      expect(rows[2].getAttribute('aria-current')).toBe('true');
+      expect(document.activeElement).toBe(rows[2]);
+    });
+
+    it('leaves arrows alone in a field, with a modifier, and outside the list', () => {
+      press(root().querySelector('.search') as Element, 'ArrowDown');
+      press(root().querySelector('.row') as Element, 'ArrowDown', {shiftKey: true});
+      press(root().querySelector('.row') as Element, 'ArrowDown', {metaKey: true});
+      fixture.componentInstance.open.set(true);
+      fixture.detectChanges();
+      press(pane()?.querySelector('.record') as Element, 'ArrowDown');
+      expect(fixture.componentInstance.steps).toEqual([]);
+    });
+  });
+
+  describe('below 1280px', () => {
+    beforeEach(() => mount(TABLET));
+
+    it('does not step the selection with the arrow keys, which the drawer has no list beside it for', () => {
+      press(root().querySelector('.row') as Element, 'ArrowDown');
+      expect(fixture.componentInstance.steps).toEqual([]);
+    });
+
+    it('draws no pane and opens the record in the drawer', () => {
+      expect(pane()).toBeNull();
+      fixture.componentInstance.open.set(true);
+      fixture.detectChanges();
+      expect(drawer()?.querySelector('.record')).not.toBeNull();
+      expect(drawer()?.querySelector('h2')?.textContent?.trim()).toBe('Transaction');
+      expect(drawer()?.querySelector('[data-cmn-page-detail-drawer]')?.classList).toContain(
+        'px-cmn-6'
+      );
+      expect(root().querySelector('.record')).toBeNull();
+    });
+
+    it('clears the open record when the reader closes the drawer', async () => {
+      fixture.componentInstance.open.set(true);
+      fixture.detectChanges();
+      document.body.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape', bubbles: true}));
+      await settle();
+      expect(drawer()).toBeNull();
+      expect(fixture.componentInstance.open()).toBe(false);
+    });
+
+    it('keeps the drawer on a 1100px window, where a pane beside the sidebar would be too narrow', () => {
+      size.width.next(SMALL_LAPTOP);
+      fixture.componentInstance.open.set(true);
+      fixture.detectChanges();
+      expect(pane()).toBeNull();
+      expect(drawer()?.querySelector('.record')).not.toBeNull();
+    });
+
+    it('moves an open record into the pane when the window grows, and back when it shrinks', async () => {
+      fixture.componentInstance.open.set(true);
+      fixture.detectChanges();
+      expect(drawer()).not.toBeNull();
+
+      size.width.next(LAPTOP);
+      fixture.detectChanges();
+      await settle();
+      expect(drawer()).toBeNull();
+      expect(fixture.componentInstance.open()).toBe(true);
+      expect(pane()?.querySelector('.record')).not.toBeNull();
+
+      size.width.next(PHONE);
+      fixture.detectChanges();
+      expect(pane()).toBeNull();
+      expect(drawer()?.querySelector('.record')).not.toBeNull();
+    });
   });
 });

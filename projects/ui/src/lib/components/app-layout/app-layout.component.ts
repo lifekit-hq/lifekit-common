@@ -1,6 +1,7 @@
 import {Location} from '@angular/common';
 import {
   ApplicationRef,
+  booleanAttribute,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -18,7 +19,6 @@ import {
 } from '@angular/core';
 import {takeUntilDestroyed, toSignal} from '@angular/core/rxjs-interop';
 import {createUrlTreeFromSnapshot, NavigationEnd, Router} from '@angular/router';
-import {type ThemeMode} from '@lifekit-hq/core/preferences';
 import {AppUpdateService} from '@lifekit-hq/core/pwa';
 import {filter, map} from 'rxjs';
 
@@ -49,6 +49,15 @@ import {TopBarComponent, type TopBarLargeTitle} from '../top-bar/top-bar.compone
 import {ACCOUNT_SIGN_OUT_ID} from './account-menu';
 import {defineAppChromeElements} from './app-chrome-elements';
 import {AppLayoutContext} from './app-layout-context';
+import {
+  APPEARANCE_MODE_BY_ACTION,
+  APPEARANCE_PALETTE_ITEMS,
+  PALETTE_ACTIONS_GROUP,
+  PALETTE_FALLBACK_ICON,
+  PALETTE_PAGES_GROUP,
+  PALETTE_SIGN_OUT_ICON,
+  PALETTE_THEME_ACTION,
+} from './app-layout-palette';
 import {stackNotices} from './notice-stack';
 import {
   type BackTarget,
@@ -68,54 +77,17 @@ import {matchTab, ShellNavigationService} from './shell-navigation.service';
 export {type NavItem} from '../sidebar-nav/sidebar-nav.component';
 export * from './account-menu';
 export * from './app-layout-context';
+export {
+  APPEARANCE_PALETTE_ITEMS,
+  PALETTE_APPEARANCE_ACTIONS,
+  PALETTE_THEME_ACTION,
+} from './app-layout-palette';
 export * from './page-chrome';
 export {PageFrameService} from './page-frame';
 export {LAST_TAB_STORAGE_KEY} from './shell-navigation.service';
 
-/**
- * Palette action id the layout handles itself: flips light and dark and pins the result.
- *
- * @deprecated A toggle can never go back to System. Offer `APPEARANCE_PALETTE_ITEMS` instead; this id
- * is still handled so existing palettes keep working.
- */
-export const PALETTE_THEME_ACTION = '_theme';
-
-/** Palette action ids the layout handles itself: set the appearance mode, System included. */
-export const PALETTE_APPEARANCE_ACTIONS = {
-  system: '_theme:system',
-  light: '_theme:light',
-  dark: '_theme:dark',
-} as const;
-
-/**
- * The standard palette entries for appearance: "Appearance: System", "Light" and "Dark". Spread them
- * into `paletteItems`; the layout applies the choice through `AppearanceService`, so the cache and
- * the account are written together (see `docs/APP-SHELL-STANDARD.md`).
- */
-export const APPEARANCE_PALETTE_ITEMS: readonly CommandPaletteItem[] = [
-  {
-    id: PALETTE_APPEARANCE_ACTIONS.system,
-    label: 'Appearance: System',
-    icon: 'Monitor',
-    group: 'Actions',
-  },
-  {id: PALETTE_APPEARANCE_ACTIONS.light, label: 'Appearance: Light', icon: 'Sun', group: 'Actions'},
-  {id: PALETTE_APPEARANCE_ACTIONS.dark, label: 'Appearance: Dark', icon: 'Moon', group: 'Actions'},
-];
-
-const APPEARANCE_MODE_BY_ACTION: Readonly<Record<string, ThemeMode>> = {
-  [PALETTE_APPEARANCE_ACTIONS.system]: 'system',
-  [PALETTE_APPEARANCE_ACTIONS.light]: 'light',
-  [PALETTE_APPEARANCE_ACTIONS.dark]: 'dark',
-};
-
 /** One of the PWA notices `cmn-app-layout` renders for `pwaNotices`. */
 export type PwaNotice = 'update' | 'offline' | 'install';
-
-const PALETTE_PAGES_GROUP = 'Pages';
-const PALETTE_ACTIONS_GROUP = 'Actions';
-const PALETTE_FALLBACK_ICON = 'Settings2';
-const PALETTE_SIGN_OUT_ICON = 'LogOut';
 
 const ALL_PWA_NOTICES: readonly PwaNotice[] = ['update', 'offline', 'install'];
 
@@ -258,8 +230,10 @@ export const CMN_CONTENT_INSET_PROPERTIES = {
         [versionClickable]="versionClickable()"
         [brand]="brand()"
         [rail]="shellMode() === 'rail'"
+        [search]="titleInBar()"
         [class]="sidebarClasses()"
         (navClick)="onSidebarClick($event)"
+        (searchClick)="onSearchClick()"
         (collapsedChange)="collapsedChange.emit($event)"
         (versionClick)="versionClick.emit()"
       />
@@ -278,6 +252,7 @@ export const CMN_CONTENT_INSET_PROPERTIES = {
           [avatarMenuItems]="effectiveAvatarMenuItems()"
           [avatarIdentity]="account()"
           [showAvatar]="showAvatar()"
+          [showSearch]="!titleInBar()"
           [avatarPending]="accountPending() && account() === undefined"
           (searchClick)="onSearchClick()"
           (themeToggle)="onThemeToggle()"
@@ -559,6 +534,13 @@ export class AppLayoutComponent {
    * project into `[cmnAppLayoutNotice]`: they render in flow below the top bar, never over it.
    */
   public readonly floatingActionClearance = input<number>(0);
+  /**
+   * The PC shell option: in the full sidebar shell (840px and up) the page title is the top bar's
+   * heading and the page draws none, so content starts right under the bar, and search moves from
+   * the bar into the sidebar. The phone tab bar and the rail (600 to 839px) keep the large title
+   * and the bar's search, and so does every app that leaves this off.
+   */
+  public readonly desktopTitleBar = input(false, {transform: booleanAttribute});
 
   /**
    * A nav item was pressed. A notification for the sidebar, which leaves navigating to the app;
@@ -662,6 +644,11 @@ export class AppLayoutComponent {
   /** The shell this window and device call for: tab bar, rail or sidebar. */
   protected readonly shellMode = this.shellService.mode;
 
+  /** The PC title-bar option is on and the full sidebar is showing. */
+  protected readonly titleInBar = computed<boolean>(
+    () => this.desktopTitleBar() && this.shellMode() === 'sidebar'
+  );
+
   /** The phone overlay applies: opted in, and the phone shell is showing. */
   protected readonly overlay = computed<boolean>(
     () => this.phoneOverlay() && this.shellService.isPhone()
@@ -690,13 +677,13 @@ export class AppLayoutComponent {
 
   /** The title the shell draws itself: none while a page template draws its own. */
   protected readonly shellTitle = computed<string>(() =>
-    this.pageFrame.pageOwnsTitle() ? '' : (this.chrome()?.title ?? '')
+    this.pageFrame.pageOwnsTitle() || this.titleInBar() ? '' : (this.chrome()?.title ?? '')
   );
 
   protected readonly barTitle = computed<string>(() => this.largeTitle() || this.title());
 
   protected readonly largeTitleMode = computed<TopBarLargeTitle>(() => {
-    if (!this.largeTitle()) {
+    if (!this.largeTitle() || this.titleInBar()) {
       return 'none';
     }
     return this.largeTitleScrolledAway() ? 'collapsed' : 'visible';
@@ -788,7 +775,10 @@ export class AppLayoutComponent {
     // The shell puts the design preset in effect (the stored choice, else Warm) whatever the app
     // configures; the Design control and `data-preset` need nothing from the app.
     inject(PresetService);
-    this.pageFrame.connect(() => this.chrome()?.title ?? '');
+    this.pageFrame.connect(
+      () => this.chrome()?.title ?? '',
+      () => this.titleInBar()
+    );
     this.shell.connect({
       scroller: () => this.main().nativeElement,
       tabs: () => this.destinations(),
