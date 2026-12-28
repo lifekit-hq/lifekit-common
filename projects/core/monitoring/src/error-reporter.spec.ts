@@ -139,3 +139,73 @@ describe('scrubEvent', () => {
     expect(out.breadcrumbs?.[0].data).toEqual({url: '/api/a', amount: '[redacted]'});
   });
 });
+
+describe('scrubEvent on the rest of the event', () => {
+  it('scrubs message, exception values, stack filenames, breadcrumb messages, extra, contexts and tags', () => {
+    const out = scrubEvent({
+      server_name: 'host',
+      message: 'paid 12.50 today',
+      exception: {
+        values: [
+          {
+            value: 'iban GB82WEST12345698765432 ok',
+            stacktrace: {
+              frames: [{filename: 'https://a.test/app.js?v=1', vars: {a: 1}}, {function: 'f'}],
+            },
+          },
+          {type: 'Error'},
+        ],
+      },
+      breadcrumbs: [{message: 'card 4111 1111 1111 1111'}],
+      extra: {note: 'EUR 5', list: ['token=abc123def', 3]},
+      contexts: {app: {name: 'x'}},
+      tags: {accountId: '1'},
+    } as never);
+    expect(out).toEqual({
+      message: 'paid [redacted] today',
+      exception: {
+        values: [
+          {
+            value: 'iban [redacted] ok',
+            stacktrace: {frames: [{filename: 'https://a.test/app.js'}, {function: 'f'}]},
+          },
+          {type: 'Error'},
+        ],
+      },
+      breadcrumbs: [{message: 'card [redacted]'}],
+      extra: {note: '[redacted]', list: ['[redacted]', 3]},
+      contexts: {app: {name: 'x'}},
+      tags: {accountId: '[redacted]'},
+    });
+  });
+
+  it('keeps a request without url or method empty', () => {
+    expect(scrubEvent({request: {data: 'x'}} as never).request).toEqual({});
+  });
+});
+
+describe('provideErrorReporter breadcrumbs', () => {
+  afterEach(async () => {
+    await Sentry.close();
+  });
+
+  it('drops input breadcrumbs and strips query strings from navigation breadcrumbs', () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [
+        provideErrorReporter({dsn: DSN, fetch: () => Promise.resolve(new Response('{}'))}),
+      ],
+    });
+    TestBed.inject(ErrorHandler);
+    const before = Sentry.getClient()?.getOptions().beforeBreadcrumb;
+    expect(before?.({category: 'ui.input', message: 'typed 4111111111111111'})).toBeNull();
+    expect(before?.({category: 'navigation', data: {from: '/a?x=1', to: '/b?y=2'}})).toEqual({
+      category: 'navigation',
+      data: {from: '/a', to: '/b'},
+    });
+    expect(before?.({category: 'console', message: 'hi'})).toEqual({
+      category: 'console',
+      message: 'hi',
+    });
+  });
+});
