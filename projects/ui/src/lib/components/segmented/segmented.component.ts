@@ -55,7 +55,7 @@ const GROUP_CLASSES =
  * their label, never wrapping. Focus is the 2px inset outline, drawn above the chosen fill.
  */
 const CELL_BASE_CLASSES =
-  'h-cmn-size-md max-md:min-h-cmn-touch cursor-pointer select-none whitespace-nowrap ' +
+  'h-cmn-size-md max-md:min-h-cmn-touch min-w-max cursor-pointer select-none whitespace-nowrap ' +
   'rounded-cmn-segmented-cell px-cmn-1 text-cmn-sm transition-colors duration-cmn-short ease-cmn-standard ' +
   'touch-manipulation focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 ' +
   'focus-visible:outline-border-focus disabled:cursor-not-allowed disabled:text-text-disabled';
@@ -64,20 +64,6 @@ const CELL_CHECKED_CLASSES = 'bg-cmn-segmented-active font-semibold text-cmn-seg
 const CELL_CHECKED_DISABLED_CLASSES = 'bg-surface-raised font-semibold';
 const CELL_UNCHECKED_CLASSES =
   'text-text-secondary enabled:hover:bg-surface-hover enabled:hover:text-text-primary';
-
-/**
- * The `fit` layout: the cells share the container's width in equal columns and may be narrower than
- * their label's natural width, so a row of up to seven short labels (weekdays, months) sits whole
- * at 390px with nothing to scroll. A label that cannot fit is clipped at the cell, never wrapped.
- */
-const FIT_GROUP_CLASSES =
-  'grid w-full grid-flow-col auto-cols-[minmax(0,1fr)] ' +
-  'rounded-cmn-segmented overflow-hidden outline outline-1 -outline-offset-1 outline-cmn-segmented-outline';
-const FIT_CELL_CLASSES = 'min-w-0 overflow-hidden px-0';
-const SCROLL_CELL_CLASSES = 'min-w-max';
-
-/** How the row spends its width: `scroll` (default) keeps a label whole and scrolls, `fit` shares. */
-export type SegmentedLayout = 'scroll' | 'fit';
 
 interface SegmentedCell {
   option: SegmentedOption;
@@ -117,9 +103,7 @@ function keyStep(key: string): 1 | -1 | 'first' | 'last' | undefined {
  * ends, and disabled cells are skipped. Cells share the row equally, never wrap, are the 40px
  * layout step tall (at least 44px on a phone, so a thumb can hit them), and are never narrower
  * than their label; a row that needs more than its container scrolls inside it. Use it for five segments or fewer with short labels;
- * more belong in a menu or a chip row, except with `layout="fit"`: the cells split the container's
- * width equally and may be narrower than their label, which fits up to seven short labels (a week's
- * days, abbreviated months) at 390px.
+ * more belong in a menu or a chip row.
  *
  * `value` is a two-way model: `[(value)]="mode"`, or `[value]` with `(valueChange)`. Name the
  * group with `label`; a control that has a visible label of its own can point `aria-labelledby`
@@ -133,7 +117,7 @@ function keyStep(key: string): 1 | -1 | 'first' | 'last' | undefined {
     <div
       [attr.aria-label]="label() || null"
       [attr.aria-disabled]="disabled() ? 'true' : null"
-      [class]="groupClasses()"
+      [class]="groupClasses"
       role="radiogroup"
     >
       @for (cell of cells(); track cell.option.value) {
@@ -166,11 +150,8 @@ export class SegmentedComponent implements AfterViewChecked {
   /** Accessible name of the group. */
   public readonly label = input<string>('');
   public readonly disabled = input<boolean>(false);
-  public readonly layout = input<SegmentedLayout>('scroll');
 
-  protected readonly groupClasses = computed(() =>
-    this.layout() === 'fit' ? FIT_GROUP_CLASSES : GROUP_CLASSES
-  );
+  protected readonly groupClasses = GROUP_CLASSES;
 
   protected readonly hostClasses = computed(() =>
     this.disabled() ? `${HOST_CLASSES} ${DISABLED_HOST_CLASSES}` : HOST_CLASSES
@@ -179,7 +160,6 @@ export class SegmentedComponent implements AfterViewChecked {
   protected readonly cells = computed<SegmentedCell[]>(() => {
     const options = this.options();
     const stop = this.tabStop(options);
-    const fit = this.layout() === 'fit';
     return options.map(option => {
       const checked = option.value === this.value();
       const enabled = this.isEnabled(option);
@@ -188,7 +168,7 @@ export class SegmentedComponent implements AfterViewChecked {
         checked,
         enabled,
         tabStop: option === stop,
-        classes: `${CELL_BASE_CLASSES} ${fit ? FIT_CELL_CLASSES : SCROLL_CELL_CLASSES} ${this.stateClasses(checked, enabled)}`,
+        classes: `${CELL_BASE_CLASSES} ${this.stateClasses(checked, enabled)}`,
       };
     });
   });

@@ -4,8 +4,12 @@
  */
 export const CMN_MEDIA_MD = '(min-width: 768px)';
 
-/** Tailwind `lg` (1024px): the list-and-pane page (`cmn-page kind="split"`) draws its pane from here. */
-export const CMN_MEDIA_LG = '(min-width: 1024px)';
+/**
+ * Tailwind `xl` (1280px): the list-and-pane page (`cmn-page kind="split"`) draws its pane from
+ * here. Narrower, beside the sidebar the pane would be under about 500px wide, so the detail
+ * opens in the drawer instead.
+ */
+export const CMN_MEDIA_XL = '(min-width: 1280px)';
 
 /*
  * The app shell follows the Material 3 window size classes: compact (under 600px) is the phone

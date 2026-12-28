@@ -623,6 +623,7 @@ describe('PageComponent chat', () => {
 describe('PageComponent split', () => {
   const PHONE = 390;
   const TABLET = 800;
+  const SMALL_LAPTOP = 1100;
   const LAPTOP = 1280;
 
   /** The window's width as the page reads it: min-width queries answered against one number. */
@@ -648,7 +649,6 @@ describe('PageComponent split', () => {
         [(detailOpen)]="open"
         (selectStep)="steps.push($event)"
         detailLabel="Transaction"
-        detailPlaceholder="Pick a transaction"
         kind="split"
         title="Transactions"
       >
@@ -656,6 +656,7 @@ describe('PageComponent split', () => {
           <li><button class="row" type="button">Coffee</button></li>
           <li><input class="search" type="text" /></li>
         </ul>
+        <div cmnPageDetailEmpty class="summary">November by category</div>
         <div cmnPageDetail class="record">Coffee, €3.20</div>
       </cmn-page>
     `,
@@ -699,31 +700,64 @@ describe('PageComponent split', () => {
     document.querySelectorAll('.cdk-overlay-container').forEach(el => (el.innerHTML = ''));
   });
 
-  describe('from 1024px', () => {
+  describe('from 1280px', () => {
     beforeEach(() => mount(LAPTOP));
 
     it('draws a 420px list and a pane beside it, and no drawer', () => {
       fixture.componentInstance.open.set(true);
       fixture.detectChanges();
-      expect(list().classList).toContain('lg:w-[420px]');
+      expect(list().classList).toContain('xl:w-[420px]');
       expect(pane()?.querySelector('.record')?.textContent).toContain('Coffee');
       expect(pane()?.getAttribute('aria-label')).toBe('Transaction');
       expect(list().nextElementSibling).toBe(pane());
       expect(drawer()).toBeNull();
     });
 
-    it('says what to do in the pane while nothing is open', () => {
-      expect(pane()?.textContent).toContain('Pick a transaction');
+    it('shows the empty-state blocks in the pane while nothing is open, and the record once one is', () => {
+      expect(pane()?.querySelector('.summary')?.textContent).toContain('November by category');
       expect(pane()?.querySelector('.record')).toBeNull();
-    });
+      expect(pane()?.querySelector('[aria-label="Close details"]')).toBeNull();
 
-    it('closes the open record on Esc in the pane, and ignores Esc in the list', () => {
       fixture.componentInstance.open.set(true);
       fixture.detectChanges();
-      press(root().querySelector('.row') as Element, 'Escape');
+      expect(pane()?.querySelector('.summary')).toBeNull();
+      expect(pane()?.querySelector('.record')).not.toBeNull();
+    });
+
+    it('lets a tall record scroll inside the pane', () => {
+      expect(pane()?.classList).toContain('overflow-y-auto');
+      expect(pane()?.classList).toContain('sticky');
+    });
+
+    it('closes the open record with the pane close button', () => {
+      fixture.componentInstance.open.set(true);
+      fixture.detectChanges();
+      (pane()?.querySelector('[aria-label="Close details"]') as HTMLElement).click();
+      fixture.detectChanges();
+      expect(fixture.componentInstance.open()).toBe(false);
+    });
+
+    it('closes the open record on Esc from the pane and from the list, but not from a field', () => {
+      fixture.componentInstance.open.set(true);
+      fixture.detectChanges();
+      press(root().querySelector('.search') as Element, 'Escape');
       expect(fixture.componentInstance.open()).toBe(true);
+      press(root().querySelector('.row') as Element, 'Escape');
+      expect(fixture.componentInstance.open()).toBe(false);
+
+      fixture.componentInstance.open.set(true);
+      fixture.detectChanges();
       press(pane()?.querySelector('.record') as Element, 'Escape');
       expect(fixture.componentInstance.open()).toBe(false);
+    });
+
+    it('puts focus back on the list row that had it when Esc closes the record', () => {
+      const row = root().querySelector('.row') as HTMLButtonElement;
+      row.focus();
+      fixture.componentInstance.open.set(true);
+      fixture.detectChanges();
+      press(pane()?.querySelector('.record') as Element, 'Escape');
+      expect(document.activeElement).toBe(row);
     });
 
     it('turns ArrowDown and ArrowUp in the list into one step each, and stops the page scrolling', () => {
@@ -744,7 +778,7 @@ describe('PageComponent split', () => {
     });
   });
 
-  describe('below 1024px', () => {
+  describe('below 1280px', () => {
     beforeEach(() => mount(TABLET));
 
     it('draws no pane and opens the record in the drawer', () => {
@@ -763,6 +797,14 @@ describe('PageComponent split', () => {
       await settle();
       expect(drawer()).toBeNull();
       expect(fixture.componentInstance.open()).toBe(false);
+    });
+
+    it('keeps the drawer on a 1100px window, where a pane beside the sidebar would be too narrow', () => {
+      size.width.next(SMALL_LAPTOP);
+      fixture.componentInstance.open.set(true);
+      fixture.detectChanges();
+      expect(pane()).toBeNull();
+      expect(drawer()?.querySelector('.record')).not.toBeNull();
     });
 
     it('moves an open record into the pane when the window grows, and back when it shrinks', async () => {

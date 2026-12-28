@@ -24,7 +24,7 @@ import {
   CmnPullRefreshService,
   type CmnReloadHook,
 } from '../../services/pull-refresh/pull-refresh.service';
-import {CMN_MEDIA_LG} from '../../tokens/breakpoints';
+import {CMN_MEDIA_XL} from '../../tokens/breakpoints';
 import {PageFrameService} from '../app-layout/page-frame';
 import {ButtonComponent} from '../button/button.component';
 import {CMN_DRAWER_DATA} from '../drawer/drawer-config';
@@ -55,14 +55,15 @@ interface PageTemplate {
   readonly sessions?: true;
   /**
    * The kind is a list with a detail pane: the main column is the list, and the blocks the page
-   * marks `cmnPageDetail` fill a pane beside it from `lg` (1024px) up and a drawer below that.
+   * marks `cmnPageDetail` fill a pane beside it from `xl` (1280px) up and a drawer below that.
    */
   readonly split?: true;
 }
 
 /**
  * The single-column kinds are one column on the page's left edge; they differ in how wide it
- * reads. The overview is the one multi-column kind.
+ * reads. The overview (a main column and a rail) and the split page (a list and a pane) are the
+ * multi-column kinds.
  *
  * - List (640px): the HIG inset-grouped list. A text field at full column width stays inside the
  *   screen check's stretched-input limit.
@@ -75,8 +76,8 @@ interface PageTemplate {
  * - Chat (the frame's width): one conversation filling the page, from under the title to the
  *   bottom of the screen. The list of earlier sessions is never a second column: it opens as a
  *   drawer (a bottom sheet on a phone, a side panel from md) from a button beside the title.
- * - Split (420px list from lg): the list of a list-and-pane page. Below lg it is the list kind's
- *   640px column and the detail opens in the drawer; from lg the 420px list and a pane that takes
+ * - Split (420px list from xl): the list of a list-and-pane page. Below xl it is the list kind's
+ *   640px column and the detail opens in the drawer; from xl the 420px list and a pane that takes
  *   the rest of the frame's width sit side by side.
  * - Overview (1200px): a dashboard. The main column takes the frame's whole width (the shell's
  *   1200px cap less the gutter), for a card grid or a chart, and a 320px rail of secondary blocks
@@ -89,7 +90,7 @@ export const PAGE_TEMPLATES: Readonly<Record<PageKind, PageTemplate>> = {
   settings: {column: 'max-w-[720px]'},
   overview: {column: 'xl:min-w-0 xl:flex-1', rail: 'xl:w-[320px] xl:shrink-0'},
   chat: {column: 'min-w-0', fill: true, sessions: true},
-  split: {column: 'max-w-[640px] lg:w-[420px] lg:max-w-none lg:shrink-0', split: true},
+  split: {column: 'max-w-[640px] xl:w-[420px] xl:max-w-none xl:shrink-0', split: true},
 };
 
 const HOST_CLASSES = 'block';
@@ -111,13 +112,18 @@ const TITLE_ROW_CLASSES = 'mb-cmn-title-gap flex items-start justify-between gap
 /** The detail drawer's width from md up; a phone gets the bottom sheet. */
 const DETAIL_DRAWER_WIDTH = '480px';
 /**
- * The list and its pane: stacked never (the pane is not drawn below lg), side by side from there.
+ * The list and its pane: stacked never (the pane is not drawn below xl), side by side from there.
  * `cmn-page-columns` names the row for the route scan, as the overview's does.
  */
 const SPLIT_ROW_CLASSES = 'cmn-page-columns flex items-start gap-cmn-section-gap';
-/** The pane stays in view while a long list scrolls beside it. */
+/**
+ * The pane stays in view while a long list scrolls beside it, and scrolls on its own when its
+ * record is taller than what the window shows below the top bar (the bar and two gutters are
+ * under 8rem), so the record's end never waits for the end of the list.
+ */
 const PANE_CLASSES =
-  'sticky top-cmn-page-gutter min-w-0 flex-1 rounded-cmn-role-surface bg-surface-card p-cmn-4';
+  'sticky top-cmn-page-gutter max-h-[calc(100dvh-8rem)] min-w-0 flex-1 overflow-y-auto ' +
+  'rounded-cmn-role-surface bg-surface-card p-cmn-4';
 /** Keys that belong to a field, not to the list: the arrows move a caret or a value there. */
 const FIELD_SELECTOR = 'input, textarea, select, [contenteditable=""], [contenteditable="true"]';
 /** The sessions drawer's width from md up; a phone gets the bottom sheet, which spans the screen. */
@@ -142,7 +148,10 @@ const COLUMNS_ALIGN_STRETCH = 'xl:items-stretch';
 /** A rail the page puts nothing in takes no room, so the main column runs the frame's width. */
 const RAIL_CLASSES = 'empty:hidden';
 
-/** The sessions drawer's body: the page's `cmnPageSessions` blocks, projected into the overlay. */
+/**
+ * A drawer's body: the template it is given, projected into the overlay. The sessions drawer of a
+ * chat page and the detail drawer of a split page both use it.
+ */
 @Component({
   selector: 'cmn-page-sessions',
   imports: [NgTemplateOutlet],
@@ -185,13 +194,15 @@ export class PageSessionsComponent {
  *   (`sessionsLabel` names it), so no second panel ever sits on the left. A block that picks a
  *   session calls `closeSessions()` (`<cmn-page #page>`, `exportAs: 'cmnPage'`).
  *
- * - `split`: a list with a detail pane. The list is the page's blocks, 420px wide from lg (1024px)
- *   with the pane beside it; the pane holds the blocks marked `cmnPageDetail`, drawn once a record
- *   is open (`[(detailOpen)]`, with `detailPlaceholder` saying what the pane is for until then).
- *   Below lg there is no pane: the same blocks open in the drawer (a bottom sheet on a phone, a
+ * - `split`: a list with a detail pane. The list is the page's blocks, 420px wide from xl (1280px)
+ *   with the pane beside it; the pane holds the blocks marked `cmnPageDetail` once a record is open
+ *   (`[(detailOpen)]`), under a close button, and scrolls on its own when the record is taller than
+ *   the window. While none is open it holds the blocks marked `cmnPageDetailEmpty` (a summary, a
+ *   hint); those are drawn nowhere else.
+ *   Below xl there is no pane: the same blocks open in the drawer (a bottom sheet on a phone, a
  *   side panel from md), and closing the drawer clears `detailOpen`. With focus in the list,
- *   ArrowDown and ArrowUp emit `selectStep` (not while typing in a field), and Esc in the pane
- *   closes it. The app owns the selection; the page owns where the detail is drawn.
+ *   ArrowDown and ArrowUp emit `selectStep` (not while typing in a field), and Esc closes the
+ *   record from the list or the pane and puts focus back on the list row that had it. The app owns the selection; the page owns where the detail is drawn.
  *
  * `reload` makes a tab root pull to refresh (Apple HIG, Refreshing content): hand it the function
  * that fetches the page's data again, usually a store method (`[reload]="store.load"`), and the
@@ -200,15 +211,15 @@ export class PageSessionsComponent {
  * method that returns nothing cannot say itself. Only a tab root pulls; the page on a pushed
  * screen has no gesture to wire.
  *
- * Each kind has golden screens in Storybook (Templates/List, Detail, Form, Settings, Overview and
- * Chat).
+ * Each kind has golden screens in Storybook (Templates/List, Detail, Form, Settings, Overview, Chat
+ * and Split).
  *
  * `fill` makes it a full-height column whose content can take the remaining height (a
  * `cmn-page-scroll` list), as a fill page does. On an overview that holds from xl up
  * too, where the main column and the rail stretch to the row's height.
  *
- * The host carries `data-cmn-page="<kind>"`, the main column `data-cmn-page-column` and the rail
- * `data-cmn-page-column="rail"`, which the screen check (`@lifekit-hq/tokens/screen`) reads to know
+ * The host carries `data-cmn-page="<kind>"`, the main column `data-cmn-page-column`, the rail
+ * `data-cmn-page-column="rail"` and a split page's pane `data-cmn-page-column="pane"`, which the screen check (`@lifekit-hq/tokens/screen`) reads to know
  * the columns content may start on.
  */
 @Component({
@@ -222,6 +233,7 @@ export class PageSessionsComponent {
     // The shell bounds its page frame to the space below the title when a fill page is showing
     '[attr.data-cmn-fill]': 'filled() ? "" : null',
     '(keydown)': 'onKeydown($event)',
+    '(focusin)': 'onFocusin($event)',
   },
   template: `
     <div [class]="frameClasses()">
@@ -244,21 +256,27 @@ export class PageSessionsComponent {
       }
       @if (isSplit()) {
         <div [class]="splitRowClasses">
-          <div [class]="columnClasses()" data-cmn-page-column data-cmn-page-list>
+          <div #list [class]="columnClasses()" data-cmn-page-column data-cmn-page-list>
             <ng-container [ngTemplateOutlet]="main" />
           </div>
           @if (wide()) {
-            <section
-              [attr.aria-label]="detailLabel()"
-              [class]="paneClasses"
-              data-cmn-page-column="pane"
-              data-cmn-page-pane
-            >
-              @if (detailOpen()) {
-                <ng-container [ngTemplateOutlet]="detail" />
-              } @else if (detailPlaceholder(); as hint) {
-                <p class="text-cmn-sm text-text-secondary">{{ hint }}</p>
-              }
+            <section [attr.aria-label]="detailLabel()" [class]="paneClasses" data-cmn-page-pane>
+              <!-- The column is inside the padding, so its blocks start on the column's own edge -->
+              <div class="flex flex-col gap-cmn-group-gap" data-cmn-page-column="pane">
+                @if (detailOpen()) {
+                  <cmn-button
+                    (clicked)="closeDetail()"
+                    aria-label="Close details"
+                    class="self-end"
+                    icon="X"
+                    size="sm"
+                    variant="ghost"
+                  />
+                  <ng-container [ngTemplateOutlet]="detail" />
+                } @else {
+                  <ng-container [ngTemplateOutlet]="detailEmpty" />
+                }
+              </div>
             </section>
           }
         </div>
@@ -280,6 +298,7 @@ export class PageSessionsComponent {
     <ng-template #main><ng-content /></ng-template>
     <ng-template #sessions><ng-content select="[cmnPageSessions]" /></ng-template>
     <ng-template #detail><ng-content select="[cmnPageDetail]" /></ng-template>
+    <ng-template #detailEmpty><ng-content select="[cmnPageDetailEmpty]" /></ng-template>
   `,
 })
 export class PageComponent {
@@ -287,6 +306,8 @@ export class PageComponent {
   private readonly drawer = inject(CmnDrawerService);
   private sessionsRef: CmnDrawerRef | null = null;
   private readonly sessionsTemplate = viewChild<TemplateRef<unknown>>('sessions');
+  private readonly listColumn = viewChild<ElementRef<HTMLElement>>('list');
+  private lastListFocus: HTMLElement | null = null;
   private readonly detailTemplate = viewChild<TemplateRef<unknown>>('detail');
   private readonly breakpoints = inject(BreakpointObserver);
   private detailRef: CmnDrawerRef | null = null;
@@ -306,13 +327,11 @@ export class PageComponent {
   public readonly sessionsLabel = input<string>('Sessions');
   /**
    * On a `split` page: a record is open. `[(detailOpen)]` is two-way: the app sets it when a row
-   * is chosen, and the page clears it when the reader closes the drawer or presses Esc in the pane.
+   * is chosen, and the page clears it when the reader closes the drawer or presses Esc.
    */
   public readonly detailOpen = model(false);
   /** Names the pane and the drawer on a `split` page. */
   public readonly detailLabel = input<string>('Details');
-  /** What the pane says while no record is open, so the empty half explains itself. */
-  public readonly detailPlaceholder = input<string>('');
   /**
    * On a `split` page: ArrowDown (`1`) or ArrowUp (`-1`) was pressed with focus in the list, outside
    * any field. The app moves its selection one row and sets `detailOpen`; the page never knows the rows.
@@ -351,10 +370,10 @@ export class PageComponent {
 
   protected readonly isSplit = computed(() => !!this.template().split);
 
-  /** The window is at least `lg` wide: the pane is beside the list, not in a drawer. */
+  /** The window is at least `xl` wide: the pane is beside the list, not in a drawer. */
   protected readonly wide = toSignal(
-    this.breakpoints.observe(CMN_MEDIA_LG).pipe(map(state => state.matches)),
-    {initialValue: this.breakpoints.isMatched(CMN_MEDIA_LG)}
+    this.breakpoints.observe(CMN_MEDIA_XL).pipe(map(state => state.matches)),
+    {initialValue: this.breakpoints.isMatched(CMN_MEDIA_XL)}
   );
 
   protected readonly hasRail = computed(() => !!this.template().rail);
@@ -418,9 +437,10 @@ export class PageComponent {
     }
     const target = event.target instanceof Element ? event.target : null;
     if (event.key === 'Escape') {
-      if (this.wide() && this.detailOpen() && target?.closest('[data-cmn-page-pane]')) {
+      const inPage = target?.closest('[data-cmn-page-pane], [data-cmn-page-list]');
+      if (this.wide() && this.detailOpen() && inPage && !target?.closest(FIELD_SELECTOR)) {
         event.preventDefault();
-        this.detailOpen.set(false);
+        this.closeDetail();
       }
       return;
     }
@@ -434,6 +454,28 @@ export class PageComponent {
     ) {
       event.preventDefault();
       this.selectStep.emit(step);
+    }
+  }
+
+  /**
+   * Closes the pane's record and puts focus back in the list, on the row that last had it: the
+   * pane's content is removed, and focus left there would fall to the document and end the
+   * arrow keys until the reader clicked a row.
+   */
+  public closeDetail(): void {
+    const list = this.listColumn()?.nativeElement;
+    const back =
+      this.lastListFocus?.isConnected && list?.contains(this.lastListFocus)
+        ? this.lastListFocus
+        : list?.querySelector<HTMLElement>('button, a[href], [tabindex]');
+    this.detailOpen.set(false);
+    back?.focus();
+  }
+
+  protected onFocusin(event: FocusEvent): void {
+    const target = event.target;
+    if (target instanceof HTMLElement && target.closest('[data-cmn-page-list]')) {
+      this.lastListFocus = target;
     }
   }
 

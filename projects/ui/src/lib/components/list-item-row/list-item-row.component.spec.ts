@@ -791,3 +791,28 @@ describe('ListItemRowComponent — divider while a row leaves', () => {
     expect(live().map(border)).toEqual(['1px', '1px', '1px', '0px']);
   });
 });
+
+describe('ListItemRowComponent selected', () => {
+  function render(selected: boolean): HTMLButtonElement {
+    const fixture = TestBed.createComponent(ListItemRowComponent);
+    fixture.componentRef.setInput('label', 'Book the boiler service');
+    fixture.componentRef.setInput('action', true);
+    fixture.componentRef.setInput('selected', selected);
+    fixture.detectChanges();
+    return (fixture.nativeElement as HTMLElement).querySelector('button') as HTMLButtonElement;
+  }
+
+  beforeEach(() => TestBed.configureTestingModule({imports: [ListItemRowComponent]}));
+
+  it('marks the chosen row current and tints it', () => {
+    const row = render(true);
+    expect(row.getAttribute('aria-current')).toBe('true');
+    expect(row.classList).toContain('bg-cmn-nav-active');
+  });
+
+  it('leaves an unchosen row as it was', () => {
+    const row = render(false);
+    expect(row.hasAttribute('aria-current')).toBe(false);
+    expect(row.classList).not.toContain('bg-cmn-nav-active');
+  });
+});

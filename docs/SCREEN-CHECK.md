@@ -16,7 +16,7 @@ A page built on `cmn-page` marks itself `data-cmn-page="<kind>"` and each of its
 `data-cmn-page-column`. The check reads those to know the columns content may start on, so "one
 left edge" (C1) is measured against the template rather than guessed from the title, and a page
 is held to the columns its kind intends. A column is `main` unless its `data-cmn-page-column` names
-another; the overview's second column is its `rail`:
+another; the overview's second column is its `rail`, a split page's is its `pane`:
 
 | Kind       | Columns               | Reading width                    | Golden screens       |
 | ---------- | --------------------- | -------------------------------- | -------------------- |
@@ -26,7 +26,10 @@ another; the overview's second column is its `rail`:
 | `settings` | main                  | 720px                            | `Templates/Settings` |
 | `overview` | main, rail (optional) | 1200px; the rail 320px from 1280 | `Templates/Overview` |
 | `chat`     | main                  | the frame's width, full height   | `Templates/Chat`     |
+| `split`    | main, pane (optional) | 420px list; the pane from 1280px | `Templates/Split`    |
 | `status`   | main                  | one centred card, 384px          | `Templates/Status`   |
+
+The `split` kind is a list with a detail pane: the list is `main`, 640px below 1280px and 420px from it, and the pane is drawn beside it from 1280px only. Below that the detail opens in the drawer, so a phone page declares the one `main` column. A pane column sits inside the pane's padding, so its blocks start on its own left edge.
 
 The `chat` kind is one conversation (`cmn-chat`) filling the page under the title; it is a fill page.
 Its sessions list is never a second column on the left: the blocks a page marks `cmnPageSessions`

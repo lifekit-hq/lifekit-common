@@ -2,8 +2,10 @@ import type {Meta, StoryObj} from '@storybook/angular';
 
 import {ListItemRowComponent} from '../list-item-row/list-item-row.component';
 import {ListSectionComponent} from '../list-section/list-section.component';
+import {GOLDEN_VIEWPORTS} from './golden-screen';
 import type {PageKind} from './page.component';
 import {PageComponent} from './page.component';
+import {ChoresPageComponent} from './page-split.golden.stories';
 
 interface PageStoryArgs {
   kind: PageKind;
@@ -100,4 +102,42 @@ export const OverviewWithRail: Story = {
       </cmn-page>
     `,
   }),
+};
+
+/**
+ * The split page's states, beside the golden screens (Templates/Split): the record open in the pane
+ * on a wide window, the pane's summary while no row is chosen, and the record in the drawer on a
+ * phone, opened by a row. Pick the window in the viewport toolbar.
+ */
+export const SplitPaneOpen: Story = {
+  render: () => ({
+    moduleMetadata: {imports: [ChoresPageComponent]},
+    template: '<cmn-golden-chores-page />',
+  }),
+  parameters: {viewport: {options: GOLDEN_VIEWPORTS}},
+  globals: {viewport: {value: 'desktop1280', isRotated: false}},
+};
+
+export const SplitPaneEmpty: Story = {
+  render: () => ({
+    moduleMetadata: {imports: [ChoresPageComponent]},
+    template: '<cmn-golden-chores-page />',
+  }),
+  parameters: {viewport: {options: GOLDEN_VIEWPORTS}},
+  globals: {viewport: {value: 'desktop1280', isRotated: false}},
+  play: async ({canvasElement}) => {
+    canvasElement.querySelector<HTMLButtonElement>('[aria-label="Close details"]')?.click();
+  },
+};
+
+export const SplitDrawerOpen: Story = {
+  render: () => ({
+    moduleMetadata: {imports: [ChoresPageComponent]},
+    template: '<cmn-golden-chores-page />',
+  }),
+  parameters: {viewport: {options: GOLDEN_VIEWPORTS}},
+  globals: {viewport: {value: 'phone390', isRotated: false}},
+  play: async ({canvasElement}) => {
+    canvasElement.querySelector<HTMLButtonElement>('cmn-list-item-row button')?.click();
+  },
 };

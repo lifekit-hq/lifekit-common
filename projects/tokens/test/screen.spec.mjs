@@ -409,6 +409,29 @@ describe('the chat kind, one conversation in a single main column (C1)', () => {
   });
 });
 
+describe('the split kind and its pane (C1)', () => {
+  const SPLIT = OVERVIEW.replace('data-cmn-page="overview"', 'data-cmn-page="split"').replace(
+    'data-cmn-page-column="rail"',
+    'data-cmn-page-column="pane"'
+  );
+
+  it('accepts the pane as the second column of a split page', async () => {
+    const result = await inspect(SPLIT, 'desktop');
+    assert.equal(result.kind, 'split');
+    assert.deepEqual(result.findings, [], formatScreen(result));
+  });
+
+  it('accepts a split page with no pane, as below 1024px', async () => {
+    const html = SPLIT.replace(
+      /<div data-cmn-page-column="pane">[\s\S]*?<\/section>\s*<\/div>/,
+      ''
+    );
+    assert.ok(!html.includes('data-cmn-page-column="pane"'));
+    const result = await inspect(html, 'phone');
+    assert.deepEqual(result.findings, [], formatScreen(result));
+  });
+});
+
 describe('the overview kind and its rail (C1)', () => {
   const messages = result => result.findings.map(finding => `${finding.rule} ${finding.message}`);
 

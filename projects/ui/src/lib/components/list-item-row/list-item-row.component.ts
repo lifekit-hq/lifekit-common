@@ -92,7 +92,12 @@ const ACTION_WRAPPER_CLASSES = 'flex items-center pr-cmn-2';
       @if (action()) {
         @if (trailingIcon()) {
           <div [class]="actionWrapperClasses">
-            <button [class]="rowClasses()" (click)="activated.emit()" type="button">
+            <button
+              [attr.aria-current]="selected() ? 'true' : null"
+              [class]="rowClasses()"
+              (click)="activated.emit()"
+              type="button"
+            >
               <ng-container [ngTemplateOutlet]="content" />
             </button>
             <ng-container
@@ -101,7 +106,12 @@ const ACTION_WRAPPER_CLASSES = 'flex items-center pr-cmn-2';
             />
           </div>
         } @else {
-          <button [class]="rowClasses()" (click)="activated.emit()" type="button">
+          <button
+            [attr.aria-current]="selected() ? 'true' : null"
+            [class]="rowClasses()"
+            (click)="activated.emit()"
+            type="button"
+          >
             <ng-container [ngTemplateOutlet]="content" />
           </button>
         }
@@ -146,6 +156,8 @@ export class ListItemRowComponent {
    * trailing action still works, as a sibling of the row button.
    */
   public readonly action = input<boolean>(false);
+  /** The row is the one chosen in the list beside an open detail: tinted, and `aria-current`. */
+  public readonly selected = input<boolean>(false);
   /**
    * The quiet trailing action: an icon (e.g. `Ellipsis` for a row's menu) drawn as a borderless,
    * touch-sized icon button at the row's end. Prefer it to a bordered text button per row.
@@ -191,7 +203,8 @@ export class ListItemRowComponent {
     const mode = this.action()
       ? `${ROW_CLASSES} ${ACTION_ROW_CLASSES}${this.trailingIcon() ? ' min-w-0 flex-1' : ''}`
       : ROW_CLASSES;
-    return this.dimmed() ? `${mode} [&>[avatar]]:grayscale` : mode;
+    const tinted = this.selected() ? `${mode} bg-cmn-nav-active` : mode;
+    return this.dimmed() ? `${tinted} [&>[avatar]]:grayscale` : tinted;
   });
 
   protected readonly labelClasses = computed(
