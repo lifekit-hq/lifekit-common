@@ -86,7 +86,12 @@ describe('tabular figures in the base', () => {
       const {loaded, field} = await measure(look);
       assert.ok(loaded, `${look.face} did not load`);
       const [wide, narrow] = field;
-      assert.equal(narrow, wide, `${NARROW} is ${narrow}px and ${WIDE} is ${wide}px in a field`);
+      // scrollWidth is a rounded integer: on Windows the same fractional width can round to 91 and
+      // 92. Proportional digits differ by several px, so a 1px allowance still fails them.
+      assert.ok(
+        Math.abs(narrow - wide) <= 1,
+        `${NARROW} is ${narrow}px and ${WIDE} is ${wide}px in a field`
+      );
     });
   }
 });
