@@ -30,6 +30,7 @@ import {
   resolveLatest,
   WAIVER_FILE,
   WAIVER_RULE,
+  WARN_RULES,
 } from '../drift/app.mjs';
 import {checkDrift, DRIFT_RULES} from '../drift/index.mjs';
 import {checkIcons, ICON_RULES} from '../icons/index.mjs';
@@ -44,7 +45,8 @@ const USAGE =
 const DRIFT_USAGE =
   'usage: lifekit-chrome-check drift [--latest <x.y.z>] [<path>…]   (files or directories; default: the current directory)\n' +
   `rules: ${DRIFT_RULES.join(', ')}\n` +
-  `in an app, also: ${APP_RULES.join(', ')}, ${WAIVER_RULE} (waivers: ${WAIVER_FILE}; the latest release comes from --latest, LIFEKIT_LATEST or the registry)`;
+  `in an app, also: ${APP_RULES.join(', ')}, ${WAIVER_RULE} (waivers: ${WAIVER_FILE}; the latest release comes from --latest, LIFEKIT_LATEST or the registry)\n` +
+  `in an app, warning only until the next major: ${WARN_RULES.join(', ')}`;
 
 const ICONS_USAGE =
   "usage: lifekit-chrome-check icons [<path>…]   (one app's source: files or directories; default: the current directory)\n" +
@@ -101,6 +103,7 @@ function runDrift(args) {
   }
   let {files, findings} = result;
   let waived = [];
+  let warnings = [];
   const root = process.cwd();
   if (isApp(root)) {
     try {
@@ -109,6 +112,7 @@ function runDrift(args) {
       const app = checkApp(paths, {root, latest, grace: resolveGrace(latest, {latestGiven})});
       findings = [...findings, ...app.findings];
       waived = app.waived;
+      warnings = app.warnings;
     } catch (error) {
       console.error(`lifekit-chrome-check drift: ${error.message}`);
       process.exit(2);
@@ -116,6 +120,14 @@ function runDrift(args) {
   }
   for (const {file, line, rule, waiver} of waived) {
     console.log(`  waived until ${waiver.expires} ${file}:${line} [${rule}] ${waiver.reason}`);
+  }
+  if (warnings.length) {
+    console.warn(
+      `lifekit-chrome-check drift: ${warnings.length} warning(s), which fail from the next major`
+    );
+    for (const {file, line, rule, message} of warnings) {
+      console.warn(`  ⚠ ${file}:${line} [${rule}] ${message}`);
+    }
   }
   if (findings.length) {
     console.error(`lifekit-chrome-check drift: ${findings.length} finding(s) in ${files} file(s)`);

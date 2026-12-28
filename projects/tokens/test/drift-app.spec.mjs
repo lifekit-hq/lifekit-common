@@ -1,7 +1,8 @@
 /**
- * App conformance (drift/app.mjs): one passing and one failing fixture app per rule, the waiver
- * file, and `lifekit-chrome-check drift` run inside an app. A fixture is a small app tree written
- * to a temp directory, so the repo's own `check:drift` never scans it.
+ * App conformance (drift/app.mjs): one passing and one failing (for a rule that only warns, one
+ * warned) fixture app per rule, the waiver file, and `lifekit-chrome-check drift` run inside an
+ * app. A fixture is a small app tree written to a temp directory, so the repo's own `check:drift`
+ * never scans it.
  */
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
@@ -279,6 +280,45 @@ describe('account-service', () => {
   });
 });
 
+/**
+ * basket's iPhone Home Screen app drew its tab bar above the screen's bottom edge over an empty
+ * band, and this meta was the cause. The head lines are basket's.
+ */
+describe('status-bar-style', () => {
+  const homeScreenIndex = statusBar =>
+    '<!doctype html>\n<html lang="en">\n<head>\n<title>basket</title>\n' +
+    '<meta name="apple-mobile-web-app-capable" content="yes" />\n' +
+    '<meta name="apple-mobile-web-app-title" content="basket" />\n' +
+    `${statusBar}\n</head>\n<body></body>\n</html>\n`;
+
+  it('warns, without failing, on an app that asks iOS for a black-translucent status bar', () => {
+    const result = check(
+      appTree({
+        'src/index.html': homeScreenIndex(
+          '<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />'
+        ),
+      })
+    );
+    assert.deepEqual(result.findings, []);
+    assert.deepEqual(summary({findings: result.warnings}), ['src/index.html:7:status-bar-style']);
+    assert.match(result.warnings[0].message, /black-translucent.*bottom edge.*delete the meta/);
+  });
+
+  it('leaves another style, an attribute that only ends in name, and comments alone', () => {
+    const result = check(
+      appTree({
+        'src/index.html': homeScreenIndex(
+          '<meta name="apple-mobile-web-app-status-bar-style" content="default" />\n' +
+            '<meta data-name="apple-mobile-web-app-status-bar-style" content="black-translucent" />\n' +
+            '<!-- No apple-mobile-web-app-status-bar-style: it shortens the Home Screen viewport. -->\n' +
+            '<!--\n<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />\n-->'
+        ),
+      })
+    );
+    assert.deepEqual(result.warnings, []);
+  });
+});
+
 describe('waivers', () => {
   const themeFile = {
     'src/app/legacy/page.ts':
@@ -443,6 +483,23 @@ describe('lifekit-chrome-check drift in an app', () => {
     assert.match(stderr, /src\/app\/a\.css:2 \[text-size\]/);
     assert.match(stderr, /src\/app\/page\.ts:1 \[theme-service\]/);
     assert.match(stderr, /package\.json:\d+ \[version-lag\]/);
+  });
+
+  it('prints a warning, and exits 0 when nothing fails', () => {
+    const tree = appTree({
+      'src/index.html': INDEX.replace(
+        '<title>App</title>',
+        '<title>App</title>\n<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />'
+      ),
+    });
+    const {status, stdout, stderr} = run(tree, '--latest', '5.9.1', 'src');
+    assert.equal(status, 0);
+    assert.match(stderr, /1 warning\(s\), which fail from the next major/);
+    assert.match(
+      stderr,
+      /⚠ src\/index\.html:4 \[status-bar-style\] asks iOS for a black-translucent/
+    );
+    assert.match(stdout, /no design drift/);
   });
 
   it('prints what a waiver covers, and exits 0', () => {

@@ -12,6 +12,13 @@
  *   account-service  a class named exactly `AccountService`, or `GATEWAY_ACCOUNT` provided by hand
  *                    instead of `provideGatewayAccount`
  *
+ * Rules in `WARN_RULES` report the same way but never fail the run, until the next major moves them
+ * into `APP_RULES`:
+ *
+ *   status-bar-style `<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">`:
+ *                    iOS gives a Home Screen icon added under it a viewport a status bar's height
+ *                    short of the screen's bottom edge, so the tab bar floats above an empty band
+ *
  * A justified exception goes in `lifekit-waivers.json` (see `WAIVER_FILE`): each waiver names a
  * rule, a reason and an expiry date at most `MAX_WAIVER_DAYS` days out. Past its date it stops
  * waiving, and a waiver that matches nothing is itself a finding, so exceptions cannot linger.
@@ -24,6 +31,12 @@ import {sourceFiles} from './index.mjs';
 import {lineAt, maskComments} from './source.mjs';
 
 export const APP_RULES = ['design-presets', 'version-lag', 'theme-service', 'account-service'];
+/**
+ * App rules that only warn. A rule that starts failing apps is a major release, so a new one ships
+ * here first and moves into `APP_RULES` in the next major (docs/NEXT-MAJOR.md lists each move).
+ * A warning cannot be waived: it fails nothing.
+ */
+export const WARN_RULES = ['status-bar-style'];
 export const WAIVER_RULE = 'waiver';
 export const WAIVER_FILE = 'lifekit-waivers.json';
 export const MAX_WAIVER_DAYS = 90;
@@ -48,6 +61,18 @@ const GATEWAY_ACCOUNT_PROVIDER = /\bprovide\s*:\s*GATEWAY_ACCOUNT\b/g;
 const DESIGN_PRESETS_PROVIDER = /\bprovide\s*:\s*DESIGN_PRESETS\b/g;
 const HTML_TAG = /<html\b[^>]*>/gi;
 const DATA_PRESET = /\bdata-preset\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>"']+))/i;
+const HTML_COMMENT = /<!--[\s\S]*?-->/g;
+const META_TAG = /<meta\b[^>]*>/gi;
+const STATUS_BAR_META = 'apple-mobile-web-app-status-bar-style';
+const TRANSLUCENT_STATUS_BAR = 'black-translucent';
+
+/** The value of attribute `name` in one tag's source, or `undefined`; `data-name` is not `name`. */
+function attribute(tag, name) {
+  const match = new RegExp(`\\s${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>"']+))`, 'i').exec(
+    tag
+  );
+  return match ? (match[1] ?? match[2] ?? match[3]) : undefined;
+}
 
 /** `{major, minor, patch}` of the first `x.y.z` in `text`, or `null`. */
 export function parseVersion(text) {
@@ -256,6 +281,22 @@ function scanHtml(file, text) {
       message: `sets data-preset="${preset}" on <html>, overriding the ${DEFAULT_PRESET} default; remove it, a user picks Calm in Settings`,
     });
   }
+  const uncommented = text.replace(HTML_COMMENT, comment => comment.replace(/[^\n]/g, ' '));
+  for (const tag of matches(uncommented, META_TAG)) {
+    if ((attribute(tag[0], 'name') ?? '').trim().toLowerCase() !== STATUS_BAR_META) continue;
+    if ((attribute(tag[0], 'content') ?? '').trim().toLowerCase() !== TRANSLUCENT_STATUS_BAR) {
+      continue;
+    }
+    found.push({
+      file,
+      line: lineAt(uncommented, tag.index),
+      rule: 'status-bar-style',
+      message:
+        `asks iOS for a ${TRANSLUCENT_STATUS_BAR} status bar: a Home Screen icon added under it opens a status ` +
+        "bar's height short of the screen's bottom edge, so the tab bar floats above an empty band; delete the " +
+        'meta (docs/BROWSER-CHROME.md, Status bar)',
+    });
+  }
   return found;
 }
 
@@ -321,9 +362,9 @@ const covers = (waiver, finding) =>
  * The app-conformance findings for one app. `paths` are the source files and directories to scan
  * (as for `checkDrift`); `root` holds `package.json` and the waiver file.
  *
- * Returns `{files, findings, waived}`: `waived` lists `{file, line, rule, message, waiver}` for what
- * a live waiver covers, which is not a finding. `latest` is `{major, minor, patch}`; `now` is a
- * millisecond timestamp.
+ * Returns `{files, findings, waived, warnings}`: `waived` lists `{file, line, rule, message, waiver}`
+ * for what a live waiver covers, which is not a finding, and `warnings` the `WARN_RULES` findings,
+ * which fail nothing. `latest` is `{major, minor, patch}`; `now` is a millisecond timestamp.
  */
 export function checkApp(paths, {root = process.cwd(), latest, grace = null, now = Date.now()} = {}) {
   const found = versionFindings(root, latest, grace, now);
@@ -341,7 +382,12 @@ export function checkApp(paths, {root = process.cwd(), latest, grace = null, now
   const used = new Set();
   const findings = [];
   const waived = [];
+  const warnings = [];
   for (const finding of found) {
+    if (WARN_RULES.includes(finding.rule)) {
+      warnings.push(finding);
+      continue;
+    }
     const waiver = waivers.find(candidate => covers(candidate, finding));
     if (waiver) {
       used.add(waiver.index);
@@ -358,11 +404,12 @@ export function checkApp(paths, {root = process.cwd(), latest, grace = null, now
       });
     }
   }
+  const byPlace = (a, b) =>
+    a.file.localeCompare(b.file) || a.line - b.line || a.rule.localeCompare(b.rule);
   return {
     files,
-    findings: [...findings, ...waiverProblems].sort(
-      (a, b) => a.file.localeCompare(b.file) || a.line - b.line || a.rule.localeCompare(b.rule)
-    ),
+    findings: [...findings, ...waiverProblems].sort(byPlace),
     waived,
+    warnings: warnings.sort(byPlace),
   };
 }
