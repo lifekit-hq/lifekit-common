@@ -657,7 +657,9 @@ describe('PageComponent split', () => {
           <li><input class="search" type="text" /></li>
         </ul>
         <div cmnPageDetailEmpty class="summary">November by category</div>
-        <div cmnPageDetail class="record">Coffee, €3.20</div>
+        <div cmnPageDetail class="record">
+          Coffee, €3.20 <button class="in-pane" type="button">Edit</button>
+        </div>
       </cmn-page>
     `,
   })
@@ -756,7 +758,10 @@ describe('PageComponent split', () => {
       row.focus();
       fixture.componentInstance.open.set(true);
       fixture.detectChanges();
-      press(pane()?.querySelector('.record') as Element, 'Escape');
+      const inPane = pane()?.querySelector('.in-pane') as HTMLButtonElement;
+      inPane.focus();
+      expect(document.activeElement).toBe(inPane);
+      press(inPane, 'Escape');
       expect(document.activeElement).toBe(row);
     });
 

@@ -421,7 +421,18 @@ describe('the split kind and its pane (C1)', () => {
     assert.deepEqual(result.findings, [], formatScreen(result));
   });
 
-  it('accepts a split page with no pane, as below 1024px', async () => {
+  it('names a second column that is not the pane', async () => {
+    const html = SPLIT.replace('data-cmn-page-column="pane"', 'data-cmn-page-column="aside"');
+    const result = await inspect(html, 'desktop');
+    assert.ok(
+      result.findings
+        .map(finding => `${finding.rule} ${finding.message}`)
+        .includes('C1 a split page has the columns main, pane; this one has main, aside'),
+      formatScreen(result)
+    );
+  });
+
+  it('accepts a split page with no pane, as below 1280px', async () => {
     const html = SPLIT.replace(
       /<div data-cmn-page-column="pane">[\s\S]*?<\/section>\s*<\/div>/,
       ''
