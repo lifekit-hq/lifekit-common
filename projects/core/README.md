@@ -192,7 +192,7 @@ to its `ApplicationConfig`:
 ```ts
 import {provideErrorReporter} from '@lifekit-hq/core/monitoring';
 
-providers: [provideErrorReporter(environment.errorReporter)] // {dsn, release, environment}
+providers: [provideErrorReporter(environment.errorReporter)]; // {dsn, release, environment}
 ```
 
 `dsn`, `release` and `environment` come from the app's own config. With no `dsn` (missing or empty)
@@ -208,3 +208,46 @@ What it sends and what it never does:
   stack frames, breadcrumbs, tags and extra data. `scrubText` and `scrubUrl` are exported for tests.
 - The tracker still sees the connecting address of the request; set the tracker's own "do not store
   IP" option on the receiving project.
+
+## One error story: `provideLifekitErrors`
+
+`provideLifekitErrors` (in `@lifekit-hq/core/monitoring`) is the one provider an Angular app adds to
+handle errors the same way as every other lifekit app. An app that does not add it changes nothing.
+
+```ts
+import {ToastService} from '@lifekit-hq/ui';
+import {provideLifekitErrors} from '@lifekit-hq/core/monitoring';
+
+providers: [provideLifekitErrors({toast: ToastService, reporter: environment.errorReporter})];
+```
+
+It installs:
+
+- An `ErrorHandler` that reports every error through `provideErrorReporter` (no `dsn`, nothing is
+  sent) and, for a non-HTTP error thrown before the first routed page has rendered, draws one crash
+  screen: "Something went wrong", the error's name only (no message, stack or URL) and a Reload
+  button. Once a page has rendered a stray error is reported but never blanks the app.
+- An HTTP interceptor that shows one error toast per failed call, then rethrows so the caller still
+  sees the failure. The text is the `errorCode`'s message from `ERROR_MESSAGES` when the app maps
+  one, else the problem details' `detail` (read with `detailReader`), else its `title`, followed by
+  `(trace <traceId>)` when the body carries one. Status 0 reads as offline and 401 is left to the
+  app's sign-in flow. An error toast stays until dismissed (guardrails F1). A request whose caller
+  shows its own failure, such as a form's field errors, sets `SKIP_ERROR_TOAST` in its `HttpContext`.
+
+`toast` is a token and not an import because `@lifekit-hq/ui` depends on this package; the shared
+`ToastService` satisfies it.
+
+### What every API must answer
+
+Every API answers an error as RFC 9457 problem details (`application/problem+json`): `type`,
+`title`, `status`, `detail`, plus two extensions, `errorCode` (a stable snake_case code) and
+`traceId` (the id of the request's trace, so a toast can be matched to a log line).
+
+- ASP.NET Core: `AddProblemDetails()` with a `CustomizeProblemDetails` callback that adds `traceId`
+  from `Activity.Current?.Id ?? HttpContext.TraceIdentifier`, and an `IExceptionHandler` that maps each
+  exception to a status, a `detail` safe to show and its `errorCode`.
+- FastAPI: an exception handler (for `HTTPException`, `RequestValidationError` and a catch-all
+  `Exception`) that returns a `JSONResponse` with media type `application/problem+json` and the same
+  fields.
+
+`detail` is shown to people, so it never carries a stack trace, SQL or a secret.
