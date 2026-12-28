@@ -34,6 +34,6 @@ jobs:
         .claude/skills/impeccable/scripts/live-browser.js=13532
         projects/ui/e2e/phone/phone-conformance.spec.ts=1021
         projects/ui/src/lib/components/app-layout/app-layout.component.spec.ts=1142
-        projects/ui/src/lib/components/app-layout/app-layout.component.ts=1090
+        projects/ui/src/lib/components/app-layout/app-layout.component.ts=1080
         projects/ui/src/lib/components/app-layout/app-layout.stories.ts=1023
         projects/ui/src/lib/components/async-state/async-state.component.spec.ts=1037
