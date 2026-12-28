@@ -5,7 +5,8 @@ Angular signal-store features and helpers for the lifekit apps (`withAsyncStatus
 `@lifekit-hq/core/format` and the `@lifekit-hq/core/pwa` entry points, and
 `@lifekit-hq/core/preferences` (device and account preference storage) and
 `@lifekit-hq/core/routing` (`provideAppTitle(appName)`, the `Page · App` tab title) and
-`@lifekit-hq/core/errors` (`statusOf`, `httpFailureText`).
+`@lifekit-hq/core/errors` (`statusOf`, `httpFailureText`) and
+`@lifekit-hq/core/monitoring` (`provideErrorReporter`, the shared browser error reporter).
 
 ## `withAsyncStatus`
 
@@ -181,3 +182,29 @@ const prefs = inject(AppPreferencesStore);
 await prefs.load();
 await prefs.patchAppearance({theme: 'dark'}); // resolves false after a rollback, never rejects
 ```
+
+## Error reporting: `provideErrorReporter`
+
+One reporter for every Angular app: uncaught errors go to the shared tracker through Sentry's Angular
+SDK (`@sentry/angular`, an optional peer dependency; install it in the app). The one line an app adds
+to its `ApplicationConfig`:
+
+```ts
+import {provideErrorReporter} from '@lifekit-hq/core/monitoring';
+
+providers: [provideErrorReporter(environment.errorReporter)] // {dsn, release, environment}
+```
+
+`dsn`, `release` and `environment` come from the app's own config. With no `dsn` (missing or empty)
+the provider registers nothing and sends nothing, so local and test builds need no branch.
+
+What it sends and what it never does:
+
+- Errors only: no tracing, no session replay, no user, no IP address from the browser, no input
+  breadcrumbs.
+- `scrubEvent` runs on every event before it leaves the browser. It drops query strings and
+  fragments from every URL, drops request bodies, cookies and headers, and replaces anything shaped
+  like an amount, an account or card number, an IBAN or a token with `[redacted]`, in the message,
+  stack frames, breadcrumbs, tags and extra data. `scrubText` and `scrubUrl` are exported for tests.
+- The tracker still sees the connecting address of the request; set the tracker's own "do not store
+  IP" option on the receiving project.

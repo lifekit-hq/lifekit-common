@@ -12,6 +12,7 @@
     "src/**/*.ts",
     "pwa/**/*.ts",
     "errors/**/*.ts",
+    "monitoring/**/*.ts",
     "format/**/*.ts",
     "preferences/**/*.ts",
     "routing/**/*.ts"

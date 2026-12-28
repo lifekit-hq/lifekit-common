@@ -1,0 +1,141 @@
+import {ErrorHandler} from '@angular/core';
+import {TestBed} from '@angular/core/testing';
+import * as Sentry from '@sentry/angular';
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
+
+import {provideErrorReporter} from './error-reporter';
+import {scrubEvent, scrubText, scrubUrl} from './scrub';
+
+// Intent: LIS-295 browser-reporter. One scrubbed event reaches an ingest stand-in; nothing without a DSN.
+const DSN = 'https://publickey@errors.example.test/7';
+
+interface EnvelopeItem {
+  readonly type?: string;
+  readonly release?: string;
+  readonly environment?: string;
+  readonly user?: unknown;
+  readonly exception?: {readonly values: readonly {readonly value: string}[]};
+}
+
+function envelopeItems(body: string): EnvelopeItem[] {
+  return body
+    .split('\n')
+    .filter(Boolean)
+    .map(line => JSON.parse(line) as EnvelopeItem);
+}
+
+describe('provideErrorReporter', () => {
+  let ingest: ReturnType<typeof vi.fn>;
+
+  beforeEach(() => {
+    ingest = vi.fn(() => Promise.resolve(new Response('{}', {status: 200})));
+  });
+
+  afterEach(async () => {
+    await Sentry.close();
+  });
+
+  function boot(config: Parameters<typeof provideErrorReporter>[0]): void {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({providers: [provideErrorReporter(config)]});
+    TestBed.inject(ErrorHandler).handleError(new Error('boom'));
+  }
+
+  it('sends nothing without a DSN', async () => {
+    boot({dsn: '', fetch: ingest as unknown as typeof fetch});
+    boot(undefined);
+    boot({fetch: ingest as unknown as typeof fetch});
+    await Sentry.flush(500);
+    expect(ingest).not.toHaveBeenCalled();
+  });
+
+  it('sends one scrubbed error event, with no user and no replay or tracing items, to the ingest', async () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideErrorReporter({
+          dsn: DSN,
+          release: '1.2.3',
+          environment: 'test',
+          fetch: ingest as unknown as typeof fetch,
+        }),
+      ],
+    });
+    TestBed.inject(ErrorHandler).handleError(
+      new Error(
+        'Transfer of €1,250.00 from DE89 3704 0044 0532 0130 00 failed at /pay?card=4111111111111111'
+      )
+    );
+    await Sentry.flush(2000);
+
+    expect(ingest).toHaveBeenCalledTimes(1);
+    const [url, init] = ingest.mock.calls[0];
+    expect(String(url)).toMatch(
+      /^https:\/\/errors\.example\.test\/api\/7\/envelope\/\?.*sentry_key=publickey/
+    );
+    const items = envelopeItems(String(init.body));
+    const types = items.map(i => i.type).filter(Boolean);
+    expect(types).toEqual(['event']);
+    const event = items.find(i => i.exception) ?? {};
+    expect(event.release).toBe('1.2.3');
+    expect(event.environment).toBe('test');
+    expect(event.user).toBeUndefined();
+    const text = JSON.stringify(event);
+    expect(text).not.toContain('1,250.00');
+    expect(text).not.toContain('DE89');
+    expect(text).not.toContain('4111111111111111');
+    expect(event.exception?.values[0]?.value).toBe(
+      'Transfer of [redacted] from [redacted] failed at /pay?card=[redacted]'
+    );
+  });
+});
+
+describe('scrubText', () => {
+  it.each([
+    ['paid 1,234.56 today', 'paid [redacted] today'],
+    ['paid €12 today', 'paid [redacted] today'],
+    ['paid 12 EUR today', 'paid [redacted] today'],
+    ['card 4111 1111 1111 1111', 'card [redacted]'],
+    ['account 12345678901', 'account [redacted]'],
+    ['iban GB82WEST12345698765432 ok', 'iban [redacted] ok'],
+    ['Authorization: Bearer abcdefgh12345678', '[redacted]'],
+    ['token=abc123def', '[redacted]'],
+    ['jwt eyJhbGciOi.eyJzdWIiOiIx.sig_nature end', 'jwt [redacted] end'],
+    ['key a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0 end', 'key [redacted] end'],
+  ])('redacts %s', (input, expected) => {
+    expect(scrubText(input)).toBe(expected);
+  });
+
+  it('keeps ordinary messages', () => {
+    expect(scrubText('Cannot read properties of undefined (reading name) at line 42')).toBe(
+      'Cannot read properties of undefined (reading name) at line 42'
+    );
+  });
+});
+
+describe('scrubUrl', () => {
+  it('drops the query string and fragment', () => {
+    expect(scrubUrl('https://app.example.test/accounts?iban=X&page=2#top')).toBe(
+      'https://app.example.test/accounts'
+    );
+  });
+});
+
+describe('scrubEvent', () => {
+  it('drops user, IP, request body, cookies and headers and strips query strings', () => {
+    const out = scrubEvent({
+      user: {id: '1', ip_address: '1.2.3.4'},
+      request: {
+        url: 'https://a.test/x?q=1',
+        query_string: 'q=1',
+        data: {a: 1},
+        cookies: {s: 'v'},
+        headers: {Authorization: 'x'},
+        method: 'POST',
+      },
+      breadcrumbs: [{category: 'fetch', data: {url: '/api/a?x=1', amount: 5}}],
+    } as never);
+    expect(out.user).toBeUndefined();
+    expect(out.request).toEqual({url: 'https://a.test/x', method: 'POST'});
+    expect(out.breadcrumbs?.[0].data).toEqual({url: '/api/a', amount: '[redacted]'});
+  });
+});

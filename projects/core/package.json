@@ -7,6 +7,7 @@
     "@angular/router": "^21.2.0 || ^22.0.0",
     "@angular/service-worker": "^21.2.0 || ^22.0.0",
     "@ngrx/signals": "^21.0.0 || ^22.0.0",
+    "@sentry/angular": "^11.29.0",
     "rxjs": "^7.8.0"
   },
   "dependencies": {
@@ -24,6 +25,9 @@
   },
   "peerDependenciesMeta": {
     "@angular/service-worker": {
+      "optional": true
+    },
+    "@sentry/angular": {
       "optional": true
     }
   }

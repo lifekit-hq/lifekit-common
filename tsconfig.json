@@ -8,6 +8,7 @@
       "@lifekit-hq/elements": ["./projects/elements/src/index.ts"],
       "@lifekit-hq/core": ["./projects/core/src/public-api.ts"],
       "@lifekit-hq/core/errors": ["./projects/core/errors/src/index.ts"],
+      "@lifekit-hq/core/monitoring": ["./projects/core/monitoring/src/index.ts"],
       "@lifekit-hq/core/format": ["./projects/core/format/src/index.ts"],
       "@lifekit-hq/core/preferences": ["./projects/core/preferences/src/index.ts"],
       "@lifekit-hq/core/routing": ["./projects/core/routing/src/index.ts"],
