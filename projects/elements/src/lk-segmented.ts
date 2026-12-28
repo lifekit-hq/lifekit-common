@@ -72,7 +72,7 @@ function keyStep(key: string): 1 | -1 | 'first' | 'last' | undefined {
  * never narrower than their label: the row fills its container, and scrolls sideways inside it
  * rather than cut a label or widen the page.
  *
- * Use it for five segments or fewer, with short labels. More choices, or longer labels, belong in a
+ * Use it for seven short segments or fewer, with short labels. More choices, or longer labels, belong in a
  * menu or an `lk-chip-row`. In development a row that has to scroll logs a console warning.
  *
  * `value` follows the native `change` model: the element updates it when the reader chooses a

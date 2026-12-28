@@ -178,7 +178,7 @@ reads, it does not swap a panel. Cells are equal width, as wide as the widest la
 box with a deep-accent outline that turns grey when disabled), and never wrap. A cell is never narrower than its own label: when the labels need more
 room than the row has, the row scrolls sideways inside its own box (`max-width: 100%`, scrollbar
 hidden) with the chosen cell scrolled into view, so it never widens the page, and in development
-logs a console warning. Keep it to five segments or fewer with short noun labels; more choices, or longer
+logs a console warning. Keep it to seven segments or fewer with short noun labels; more choices, or longer
 labels, belong in an `lk-chip-row` or a menu.
 
 | Property   | Attribute  | Type                                                   | Default | Description                                                    |
