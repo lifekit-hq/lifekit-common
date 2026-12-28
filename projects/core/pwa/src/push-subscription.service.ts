@@ -180,7 +180,7 @@ export class PushSubscriptionService {
   }
 
   private refreshEnvironment(): void {
-    const nav = this.window?.navigator as (Navigator & {standalone?: boolean}) | undefined;
+    const nav: (Navigator & {standalone?: boolean}) | undefined = this.window?.navigator;
     this.standalone.set(
       !!this.window?.matchMedia?.('(display-mode: standalone)').matches || nav?.standalone === true
     );

@@ -1,7 +1,7 @@
 import {signal} from '@angular/core';
 import {type ComponentFixture, TestBed} from '@angular/core/testing';
 
-import {type DialogActionsAlign, DialogActionsComponent} from './dialog-actions.component';
+import {DialogActionsComponent} from './dialog-actions.component';
 import {CMN_DIALOG_PRESENTATION, type CmnDialogPresentation} from './dialog-config';
 
 describe('DialogActionsComponent', () => {
@@ -25,7 +25,7 @@ describe('DialogActionsComponent', () => {
   });
 
   it('applies justify-between when align="between"', () => {
-    fixture.componentRef.setInput('align', 'between' as DialogActionsAlign);
+    fixture.componentRef.setInput('align', 'between');
     fixture.detectChanges();
     const div: HTMLDivElement = fixture.nativeElement.querySelector('div');
     expect(div.className).toContain('justify-between');

@@ -105,7 +105,7 @@ export function xTickLimitPlugin(wideLimit: number): Plugin {
   return {
     id: 'xTickLimit',
     beforeLayout(chart) {
-      const x = chart.options.scales?.['x'] as {ticks?: {maxTicksLimit?: number}} | undefined;
+      const x = chart.options.scales?.['x'];
       if (x?.ticks) {
         x.ticks.maxTicksLimit = xTickLimit(chart.width, wideLimit);
       }

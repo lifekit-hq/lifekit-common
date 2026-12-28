@@ -208,7 +208,7 @@ export class FormFieldComponent implements ControlValueAccessor, AfterContentIni
       inputCmp.setDisabledState(this.pendingDisabled);
     }
     if (this.onChangeFn) {
-      inputCmp.registerOnChange(this.onChangeFn as (v: string) => void);
+      inputCmp.registerOnChange(this.onChangeFn);
     }
     if (this.onTouchedFn) {
       inputCmp.registerOnTouched(this.onTouchedFn);
@@ -222,7 +222,7 @@ export class FormFieldComponent implements ControlValueAccessor, AfterContentIni
 
   public registerOnChange(fn: (v: unknown) => void): void {
     this.onChangeFn = fn;
-    this.inputChild()?.registerOnChange(fn as (v: string) => void);
+    this.inputChild()?.registerOnChange(fn);
   }
 
   public registerOnTouched(fn: () => void): void {

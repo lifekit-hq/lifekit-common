@@ -13,7 +13,10 @@ export class CmnCellDirective<T = any> {
   public readonly template = inject<TemplateRef<CmnCellContext<T>>>(TemplateRef);
 
   public static ngTemplateContextGuard<T>(
-    _dir: CmnCellDirective<T>,
+    _: CmnCellDirective<T>,
+    // Angular's template type-checker reads the context type from this type predicate, so
+    // `ctx` is named for it and used nowhere else.
+    // eslint-disable-next-line unused-imports/no-unused-vars
     ctx: unknown
   ): ctx is CmnCellContext<T> {
     return true;

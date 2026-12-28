@@ -74,6 +74,7 @@ Changes to these wait for the owner's click before merge, because they decide wh
 
 - `sideEffects` in `projects/elements/package.json` must name the _built_ bundle (`./fesm2022/lifekit-hq-elements.mjs`), not `src/` paths. ng-packagr copies the field verbatim, and `sideEffects: false` or non-matching paths silently drop `customElements.define` calls in Rollup and Vite production builds.
 - Build order: charts-core before elements, elements before ui (tsconfig `paths` point at `dist/`).
+- The `overrides` in `package.json` other than lucide-angular's force security fixes that no dependent's range reaches yet. JSON carries no comments, so `osv-scanner.toml`'s header records why each is safe and when it goes.
 - Elements are Lit with token-only theming (`var(--token, fallback)`) and no Tailwind in shadow DOM.
 - VRT baselines are `*-win32.png`; the owner runs VRT on Windows. Container-pinned Linux baselines are a follow-up and are not in the verify gate.
 - Vitest browser mode writes failure screenshots to `__screenshots__/` next to the failing spec; the directory is gitignored.

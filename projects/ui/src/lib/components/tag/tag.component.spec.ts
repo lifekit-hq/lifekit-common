@@ -10,7 +10,7 @@ describe('TagComponent', () => {
       imports: [TagComponent],
     }).compileComponents();
     fixture = TestBed.createComponent(TagComponent);
-    fixture.componentRef.setInput('variant', 'neutral' as TagVariant);
+    fixture.componentRef.setInput('variant', 'neutral');
     fixture.detectChanges();
   });
 
@@ -19,14 +19,14 @@ describe('TagComponent', () => {
   });
 
   it('should apply success classes for success variant', () => {
-    fixture.componentRef.setInput('variant', 'success' as TagVariant);
+    fixture.componentRef.setInput('variant', 'success');
     fixture.detectChanges();
     const span: HTMLSpanElement = fixture.nativeElement.querySelector('span');
     expect(span.className).toContain('text-status-success');
   });
 
   it('should apply error classes for error variant', () => {
-    fixture.componentRef.setInput('variant', 'error' as TagVariant);
+    fixture.componentRef.setInput('variant', 'error');
     fixture.detectChanges();
     const span: HTMLSpanElement = fixture.nativeElement.querySelector('span');
     expect(span.className).toContain('text-status-error');

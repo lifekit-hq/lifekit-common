@@ -744,6 +744,9 @@ export class DataTableComponent<T = Record<string, unknown>> {
     if (typeof value === 'object') {
       return JSON.stringify(value);
     }
+    // TypeScript keeps `value` as `unknown` after the object check above, and no-base-to-string
+    // reports String() of `unknown`; the assertion records that no object reaches this line.
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion
     return String(value as string | number | boolean | bigint | symbol);
   }
 

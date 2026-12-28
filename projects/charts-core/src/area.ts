@@ -166,7 +166,7 @@ export function updateAreaChart(chart: Chart, series: AreaSeries[], stacked = tr
   const scales = chart.options.scales as
     Record<string, {stacked?: boolean} | undefined> | undefined;
   const x = scales?.['x'];
-  const y = scales?.['y'] as {stacked?: boolean; beginAtZero?: boolean} | undefined;
+  const y: {stacked?: boolean; beginAtZero?: boolean} | undefined = scales?.['y'];
   if (x && y) {
     x.stacked = stacked;
     y.stacked = stacked;
