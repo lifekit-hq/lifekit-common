@@ -3,6 +3,7 @@ name: Harness sync proof
 # Temporary caller on a tmp/ branch: runs the shared harness sync at the released tag once.
 
 on:
+  pull_request:
   workflow_dispatch:
 
 permissions: {}
