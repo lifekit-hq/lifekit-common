@@ -69,10 +69,12 @@ const GROUPS = {
 
 // Inside double quotes cmd.exe still expands %NAME% and ends the quotes at a `"`, so an argument
 // holding either, or a line break, such as a story id the served catalog names, could run a
-// command of its own. Such an argument is refused, never passed.
-const CMD_UNSAFE = /["%\r\n]/;
+// command of its own. Only the characters of an option, a file path, a story id and a story URL
+// pass; any other argument is refused, never passed. An allowlist, not a list of bad characters,
+// so a character nobody thought of is refused too.
+const CMD_SAFE = /^[\w\-./:?&=,#+~@()\\ ]+$/;
 const cmdQuoted = arg => {
-  if (CMD_UNSAFE.test(arg)) throw new Error(`refusing to pass ${JSON.stringify(arg)} to cmd.exe`);
+  if (!CMD_SAFE.test(arg)) throw new Error(`refusing to pass ${JSON.stringify(arg)} to cmd.exe`);
   return `"${arg}"`;
 };
 
