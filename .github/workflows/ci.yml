@@ -231,7 +231,7 @@ jobs:
   # workflow's `packages: write` is checked against the run's token when any CI run starts, before an
   # `if` is read, and a fork's pull request gets a read-only token.
   next-publish:
-    needs: [ci, design-scan, phone-conformance, a11y, screens, routes]
+    needs: [ci, windows, design-scan, phone-conformance, a11y, screens, routes]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     permissions:
