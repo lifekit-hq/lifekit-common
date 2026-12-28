@@ -357,6 +357,10 @@ export const UkrainianAndLatin: Story = {
             </div>
           </cmn-list-item-row>
         </div>
+      </div>
+    `,
+  }),
+};
 
 // The row whose record is open in a pane beside the list: tinted, and `aria-current` for a screen reader.
 export const Selected: Story = {
