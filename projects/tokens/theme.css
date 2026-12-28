@@ -15,8 +15,11 @@
 [data-theme='light'] {
   /* Typography — the font stacks canvas-drawn text (charts) must match; CSS text uses the Tailwind preset.
      Warm sets display, headline and big figures in Source Serif 4 and everything else in Instrument
-     Sans (money included, tabular figures); Plex Mono is for code only. */
-  --font-sans: 'Instrument Sans Variable', 'Instrument Sans', system-ui, sans-serif;
+     Sans (money included, tabular figures); Plex Mono is for code only. Commissioner comes second in
+     the sans stack for what Instrument Sans cannot draw (Cyrillic, ₴, ʼ), so Ukrainian never falls
+     to the device's font; it must stay after Instrument Sans, or it would take the Latin too. */
+  --font-sans:
+    'Instrument Sans Variable', 'Commissioner Variable', 'Instrument Sans', system-ui, sans-serif;
   --font-display: 'Source Serif 4 Variable', 'Source Serif 4', georgia, serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', monospace;
 

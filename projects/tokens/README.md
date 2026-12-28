@@ -42,7 +42,7 @@ Design tokens for the lifekit ecosystem, framework-agnostic.
   characters of English in a `ch`, so 65ch runs lines of 91 to 102 characters and fails the route
   scan's `line-length` aim of under 80, while 48ch keeps real copy at 75 or fewer. `cmn-prose`, the
   empty state and an app's own `max-w-prose` all read this one value.
-- `fonts.css`: self-hosted Instrument Sans (`--font-sans`) and Source Serif 4 (`--font-display`, for display, headline and big figures), both variable, and IBM Plex Mono for code (`--font-mono`). No font CDN.
+- `fonts.css`: self-hosted Instrument Sans (`--font-sans`) with Commissioner for the Cyrillic, ₴ and ʼ it lacks, and Source Serif 4 (`--font-display`, for display, headline and big figures), all variable, and IBM Plex Mono for code (`--font-mono`). No font CDN.
 - `brand`: the lifekit mark and the browser-chrome standard. That covers per-app icon sets under
   `brand/<app>/`, `brand/head.html`, `brand/manifest.fragment.json`, the pre-paint theme script
   (`brand/theme-init.js`) with its CSP hash, Node helpers, a Vite plugin

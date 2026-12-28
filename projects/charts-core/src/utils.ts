@@ -69,7 +69,8 @@ export function seriesColor(step: number): string {
   return SERIES_COLORS[step - 1]();
 }
 
-const FALLBACK_FONT_FAMILY = "'Instrument Sans Variable', 'Instrument Sans', system-ui, sans-serif";
+const FALLBACK_FONT_FAMILY =
+  "'Instrument Sans Variable', 'Commissioner Variable', 'Instrument Sans', system-ui, sans-serif";
 
 /** Canvas text cannot inherit CSS, so charts read the token font stack explicitly. */
 export function chartFontFamily(): string {

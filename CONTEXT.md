@@ -70,7 +70,7 @@ Admin-only configuration that affects everyone in an app or instance (backstage 
 The accent colour (`#rrggbb`) an app derives its palette from; each app has its own default in `APP_SEEDS`; the seed is stored, never the derived CSS.
 
 **Instrument**:
-The library's creative north star and visual direction: Warm, a paper-toned ground, Source Serif 4 for display and big figures, Instrument Sans for the rest, and each app's own accent (`DESIGN.md`).
+The library's creative north star and visual direction: Warm, a paper-toned ground, Source Serif 4 for display and big figures, Instrument Sans for the rest (Commissioner draws its Cyrillic), and each app's own accent (`DESIGN.md`).
 
 **Guardrails**:
 `docs/design/guardrails.md`: the numbered UI/UX rules, gathered under eight principles, each naming the check that enforces it.

@@ -72,17 +72,17 @@ typography:
     fontWeight: 600
     lineHeight: 1.3
   title:
-    fontFamily: "'Instrument Sans Variable', 'Instrument Sans', system-ui, sans-serif"
+    fontFamily: "'Instrument Sans Variable', 'Commissioner Variable', 'Instrument Sans', system-ui, sans-serif"
     fontSize: '1.25rem'
     fontWeight: 600
     lineHeight: 1.4
   body:
-    fontFamily: "'Instrument Sans Variable', 'Instrument Sans', system-ui, sans-serif"
+    fontFamily: "'Instrument Sans Variable', 'Commissioner Variable', 'Instrument Sans', system-ui, sans-serif"
     fontSize: '0.875rem'
     fontWeight: 400
     lineHeight: 1.5
   label:
-    fontFamily: "'Instrument Sans Variable', 'Instrument Sans', system-ui, sans-serif"
+    fontFamily: "'Instrument Sans Variable', 'Commissioner Variable', 'Instrument Sans', system-ui, sans-serif"
     fontSize: '0.75rem'
     fontWeight: 600
     lineHeight: 1.33333
@@ -144,7 +144,7 @@ This page is the look, for every lifekit app: templates, rhythm tokens and compo
 
 **Characteristics:**
 
-- Two families: Source Serif 4 (variable, optical sizes) for display, headline and big figures, Instrument Sans (variable) for title, body and label; Plex Mono for code only. Both are self-hosted from `@fontsource-variable`.
+- Two families: Source Serif 4 (variable, optical sizes) for display, headline and big figures, Instrument Sans (variable) for title, body and label; Plex Mono for code only. Instrument Sans has no Cyrillic, so Commissioner (variable), matched to its x-height, width and weight, draws Ukrainian, the hryvnia sign and the Ukrainian apostrophe beside its Latin. All are self-hosted from `@fontsource-variable` and `@fontsource`.
 - Tabular figures everywhere, so number columns align even where a component forgets `tabular-nums`.
 - The look owns the neutral surfaces, text and borders. The app's seed owns the accent and the chart colours, so each app keeps its own accent and brand mark on the same paper. Status colours are the look's, at text grade: blue `#2557b0`, green `#0e7446`, amber `#955400`, red `#bb2530`. Info has its own hue and never reads as a second accent.
 - Cards are held by a hairline, not a shadow. Shadow is reserved for overlays (menu, tooltip, dialog, sheet); those also carry a hairline so they keep an edge on dark surfaces.
@@ -191,7 +191,7 @@ The pairs the look is built on, all checked by `npm run test:tokens`: text `#141
 
 ## Typography
 
-**Families:** Source Serif 4 for display, headline and big figures; Instrument Sans for title, body and label. Hierarchy is carried by size and weight. The serif is `font-display` (`--font-display`); the library's `font-headline` takes it too, and is used only for page titles and big figures. Title-size text (the brand, the top bar title, a dialog title, h3 and h4) is Instrument Sans.
+**Families:** Source Serif 4 for display, headline and big figures; Instrument Sans for title, body and label. Hierarchy is carried by size and weight. The serif is `font-display` (`--font-display`); the library's `font-headline` takes it too, and is used only for page titles and big figures. Title-size text (the brand, the top bar title, a dialog title, h3 and h4) is Instrument Sans. Commissioner comes second in `--font-sans` and draws only what Instrument Sans cannot (Cyrillic, ₴, ʼ), so a line such as "Light майонез" never falls to the device's font; Source Serif 4, Inter and Plex Mono draw Cyrillic themselves.
 
 - **Display** (Source Serif 4, 700, 2.625rem, 1.2): page titles in large layouts. `text-cmn-4xl`.
 - **Headline** (Source Serif 4, 600, 1.75rem, 1.3): stat values, big figures and section titles. `text-cmn-2xl`. Page titles use `text-cmn-3xl` (2rem).
