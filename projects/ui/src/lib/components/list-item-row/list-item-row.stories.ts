@@ -299,3 +299,65 @@ export const MultipleRowsInCard: Story = {
     `,
   }),
 };
+
+/**
+ * A household's shopping list written in Ukrainian, with the Latin brand names and English product
+ * names beside it, and a ledger in hryvnia. Every Cyrillic letter, the Ukrainian apostrophe (ʼ) and
+ * the hryvnia sign must draw in a self-hosted face that sits beside the Latin, never in the
+ * device's own font.
+ */
+export const UkrainianAndLatin: Story = {
+  name: 'Ukrainian and Latin',
+  render: () => ({
+    template: `
+      <div class="flex flex-col gap-cmn-4">
+        <div class="border border-border-default rounded-cmn-md overflow-hidden" lang="uk">
+          <cmn-list-item-row label="Light майонез" sublabel="Hellmann's Light Mayonnaise · Ann">
+            <cmn-institution-avatar avatar name="Ann" size="lg" />
+            <div amount class="min-w-[72px] text-right">
+              <div class="text-cmn-sm font-semibold tabular-nums text-text-primary">€2.49</div>
+            </div>
+          </cmn-list-item-row>
+          <cmn-list-item-row label="Молоко 2,5% Milsani" sublabel="Fresh Milk 2.5%, 1 l · Ann">
+            <cmn-institution-avatar avatar name="Ann" size="lg" />
+            <div amount class="min-w-[72px] text-right">
+              <div class="text-cmn-sm font-semibold tabular-nums text-text-primary">€1.15</div>
+            </div>
+          </cmn-list-item-row>
+          <cmn-list-item-row label="Ґречка, 2 пачки" sublabel="Buckwheat 500 g · Bo">
+            <cmn-institution-avatar avatar name="Bo" size="lg" />
+            <div amount class="min-w-[72px] text-right">
+              <div class="text-cmn-sm font-semibold tabular-nums text-text-primary">€3.38</div>
+            </div>
+          </cmn-list-item-row>
+          <cmn-list-item-row label="Мʼясо для супу" sublabel="Beef Shin 500 g · Bo">
+            <cmn-institution-avatar avatar name="Bo" size="lg" />
+            <div amount class="min-w-[72px] text-right">
+              <div class="text-cmn-sm font-semibold tabular-nums text-text-primary">€5.49</div>
+            </div>
+          </cmn-list-item-row>
+          <cmn-list-item-row label="Їжа для кота Whiskas" sublabel="Cat Food 12 × 85 g · Ann">
+            <cmn-institution-avatar avatar name="Ann" size="lg" />
+            <div amount class="min-w-[72px] text-right">
+              <div class="text-cmn-sm font-semibold tabular-nums text-text-primary">€6.99</div>
+            </div>
+          </cmn-list-item-row>
+        </div>
+        <div class="border border-border-default rounded-cmn-md overflow-hidden" lang="uk">
+          <cmn-list-item-row label="Сільпо" sublabel="Продукти · картка 4417 · 12 грудня">
+            <cmn-institution-avatar avatar name="Сільпо" size="lg" />
+            <div amount class="min-w-[96px] text-right">
+              <div class="text-cmn-sm font-semibold tabular-nums text-text-primary">−₴1 284,50</div>
+            </div>
+          </cmn-list-item-row>
+          <cmn-list-item-row label="Євген, за квитки" sublabel="Переказ · Monobank · 11 грудня">
+            <cmn-institution-avatar avatar name="Євген" size="lg" />
+            <div amount class="min-w-[96px] text-right">
+              <div class="text-cmn-sm font-semibold tabular-nums text-status-success">+₴1 080,00</div>
+            </div>
+          </cmn-list-item-row>
+        </div>
+      </div>
+    `,
+  }),
+};

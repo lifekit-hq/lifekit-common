@@ -279,10 +279,11 @@ lifekit-theme-sync --html src/index.html --csp ../docker/nginx.security-headers.
 
 - Instrument Sans is the text font (`--font-sans` in `theme.css`, the Tailwind `font-base` and
   `font-label` families) and Source Serif 4 sets page titles and big figures (`--font-display`).
-  Load both by importing `@lifekit-hq/tokens/fonts.css` once in the global stylesheet. It
-  self-hosts the variable fonts, and per-script `unicode-range` files mean a browser downloads only
-  the subsets a page renders. Without it, an app falls back to system fonts. The Calm preset brings
-  its own Inter. Never load fonts from a CDN.
+  Commissioner, second in `--font-sans`, draws the Cyrillic, hryvnia sign and Ukrainian apostrophe
+  that Instrument Sans lacks. Load them all by importing `@lifekit-hq/tokens/fonts.css` once in the
+  global stylesheet. It self-hosts the variable fonts, and per-script `unicode-range` files mean a
+  browser downloads only the subsets a page renders. Without it, an app falls back to system fonts.
+  The Calm preset brings its own Inter. Never load fonts from a CDN.
 - Mono is IBM Plex Mono (`--font-mono`, regular and medium, same `fonts.css`), for code only.
 - Colours come only from `@lifekit-hq/tokens/theme.css`, with Tailwind via
   `@lifekit-hq/tokens/tailwind`. An app with its own seed imports `@lifekit-hq/tokens/seeds/<app>.css`

@@ -10,19 +10,13 @@
  * because a system fallback may draw tabular digits of its own and pass by accident.
  */
 import assert from 'node:assert/strict';
-import {existsSync, readFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
-import {extname, join} from 'node:path';
-import {fileURLToPath} from 'node:url';
 import {after, before, describe, it} from 'node:test';
+
+import {openTokenPage, tokenPage} from './token-page.mjs';
 
 const require = createRequire(import.meta.url);
 const {chromium} = require('@playwright/test');
-
-const TOKENS_DIR = fileURLToPath(new URL('..', import.meta.url));
-const PREFLIGHT = readFileSync(require.resolve('tailwindcss/src/css/preflight.css'));
-const ORIGIN = 'http://app.test';
-const CONTENT_TYPES = {'.css': 'text/css', '.woff2': 'font/woff2'};
 
 /** Two amounts of one length from a ledger: the widest and the narrowest digits apart. */
 const WIDE = '₴18,981.48';
@@ -34,39 +28,12 @@ const LOOKS = [
 ];
 
 function page(preset) {
-  const attribute = preset ? ` data-preset="${preset}"` : '';
-  return `<!doctype html>
-<html lang="en"${attribute}>
-  <head>
-    <link rel="stylesheet" href="/preflight.css" />
-    <link rel="stylesheet" href="/tokens/fonts.css" />
-    <link rel="stylesheet" href="/tokens/theme.css" />
-  </head>
-  <body>
-    <p><span id="wide">${WIDE}</span><br /><span id="narrow">${NARROW}</span></p>
+  return tokenPage({
+    preset,
+    body: `<p><span id="wide">${WIDE}</span><br /><span id="narrow">${NARROW}</span></p>
     <input id="wide-field" value="${WIDE}" />
-    <input id="narrow-field" value="${NARROW}" />
-  </body>
-</html>`;
-}
-
-/** A file under `@fontsource…/` from node_modules, found the way Node resolves the package. */
-function fontsourceFile(path) {
-  const name = path.split('/').slice(0, 2).join('/');
-  const dir = require.resolve.paths(name).find(candidate => existsSync(join(candidate, name)));
-  assert.ok(dir, `${name} is not installed`);
-  return join(dir, path);
-}
-
-/**
- * The stylesheets' bare `@fontsource…` imports resolve against the stylesheet's URL, so any path
- * holding `/@fontsource` is served from the package from that segment on.
- */
-function fileFor(pathname) {
-  const at = pathname.indexOf('/@fontsource');
-  if (at >= 0) return fontsourceFile(decodeURIComponent(pathname.slice(at + 1)));
-  if (pathname.startsWith('/tokens/')) return join(TOKENS_DIR, pathname.slice('/tokens/'.length));
-  return null;
+    <input id="narrow-field" value="${NARROW}" />`,
+  });
 }
 
 let browser;
@@ -81,19 +48,8 @@ after(async () => {
 
 /** The look's page once its face has loaded, with each amount's drawn width in CSS px. */
 async function measure(look) {
-  const context = await browser.newContext();
-  const tab = await context.newPage();
-  await tab.route(`${ORIGIN}/**`, route => {
-    const {pathname} = new URL(route.request().url());
-    if (pathname === '/') return route.fulfill({contentType: 'text/html', body: page(look.preset)});
-    if (pathname === '/preflight.css')
-      return route.fulfill({contentType: 'text/css', body: PREFLIGHT});
-    const file = fileFor(pathname);
-    if (!file) return route.abort();
-    return route.fulfill({contentType: CONTENT_TYPES[extname(file)], body: readFileSync(file)});
-  });
+  const {context, tab} = await openTokenPage(browser, page(look.preset));
   try {
-    await tab.goto(`${ORIGIN}/`);
     return await tab.evaluate(
       async ({face, text}) => {
         const faces = await document.fonts.load(`16px "${face}"`, text);
