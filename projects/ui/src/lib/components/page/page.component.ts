@@ -302,6 +302,12 @@ export class PageSessionsComponent {
     <ng-template #main><ng-content /></ng-template>
     <ng-template #sessions><ng-content select="[cmnPageSessions]" /></ng-template>
     <ng-template #detail><ng-content select="[cmnPageDetail]" /></ng-template>
+    <!-- The drawer draws no padding of its own around its body, so the record gets the title's inset -->
+    <ng-template #detailDrawer>
+      <div class="px-cmn-6 pt-cmn-4 pb-cmn-6" data-cmn-page-detail-drawer>
+        <ng-container [ngTemplateOutlet]="detail" />
+      </div>
+    </ng-template>
     <ng-template #detailEmpty><ng-content select="[cmnPageDetailEmpty]" /></ng-template>
   `,
 })
@@ -313,7 +319,7 @@ export class PageComponent {
   private readonly sessionsTemplate = viewChild<TemplateRef<unknown>>('sessions');
   private readonly listColumn = viewChild<ElementRef<HTMLElement>>('list');
   private lastListFocus: HTMLElement | null = null;
-  private readonly detailTemplate = viewChild<TemplateRef<unknown>>('detail');
+  private readonly detailTemplate = viewChild<TemplateRef<unknown>>('detailDrawer');
   private readonly breakpoints = inject(BreakpointObserver);
   private detailRef: CmnDrawerRef | null = null;
   /**

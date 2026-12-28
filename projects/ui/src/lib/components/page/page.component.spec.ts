@@ -834,6 +834,9 @@ describe('PageComponent split', () => {
       fixture.detectChanges();
       expect(drawer()?.querySelector('.record')).not.toBeNull();
       expect(drawer()?.querySelector('h2')?.textContent?.trim()).toBe('Transaction');
+      expect(drawer()?.querySelector('[data-cmn-page-detail-drawer]')?.classList).toContain(
+        'px-cmn-6'
+      );
       expect(root().querySelector('.record')).toBeNull();
     });
 
