@@ -39,7 +39,7 @@ A page that is a top-level destination of the shell (a tab or the More page). It
 The last tab of the phone tab bar, set with `moreRoute`. It opens an ordinary page the app builds, usually `cmn-more-page`, never a sheet.
 
 **Page kind**:
-One of `list`, `detail`, `form`, `settings`, `overview` or `chat` (`PageKind`), chosen with `cmn-page`'s `kind`. Each kind fixes a reading width and the columns content may start on (`PAGE_TEMPLATES`).
+One of `list`, `detail`, `form`, `settings`, `overview`, `chat` or `split` (`PageKind`), chosen with `cmn-page`'s `kind`. Each kind fixes a reading width and the columns content may start on (`PAGE_TEMPLATES`).
 _Avoid_: page type, page archetype
 
 **Rail**:
@@ -94,5 +94,5 @@ The composition check (rules C0 to C10) run on an app's real routes at phone and
 
 ## Flagged ambiguities
 
-- Page "kind" vs component "Complexity" class: `docs/STRATEGY.md` classes components as `simple-leaf` or `interactive`, while `projects/ui/src/lib/components/page/page.component.ts:30` uses `kind` for the six page templates, and `empty-state` has its own `EmptyStateKind` (`first-use | no-results | error`). Three unrelated meanings of "kind".
+- Page "kind" vs component "Complexity" class: `docs/STRATEGY.md` classes components as `simple-leaf` or `interactive`, while `projects/ui/src/lib/components/page/page.component.ts:30` uses `kind` for the seven page templates, and `empty-state` has its own `EmptyStateKind` (`first-use | no-results | error`). Three unrelated meanings of "kind".
 - "Consumer" counts differ: `docs/CONSUMER-GAP-AUDIT.md` lists three consumers while `AGENTS.md` lists five (noted as stale in AGENTS.md "Key conventions").

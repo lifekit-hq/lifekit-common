@@ -1,6 +1,7 @@
 import {BreakpointObserver} from '@angular/cdk/layout';
 import {NgTemplateOutlet} from '@angular/common';
 import {
+  afterNextRender,
   booleanAttribute,
   ChangeDetectionStrategy,
   Component,
@@ -9,6 +10,7 @@ import {
   effect,
   type ElementRef,
   inject,
+  Injector,
   input,
   model,
   output,
@@ -264,14 +266,16 @@ export class PageSessionsComponent {
               <!-- The column is inside the padding, so its blocks start on the column's own edge -->
               <div class="flex flex-col gap-cmn-group-gap" data-cmn-page-column="pane">
                 @if (detailOpen()) {
-                  <cmn-button
-                    (clicked)="closeDetail()"
-                    aria-label="Close details"
-                    class="self-end"
-                    icon="X"
-                    size="sm"
-                    variant="ghost"
-                  />
+                  <!-- A full-width row, so the button sits inside the column's edges -->
+                  <div class="flex justify-end">
+                    <cmn-button
+                      (clicked)="closeDetail()"
+                      aria-label="Close details"
+                      icon="X"
+                      size="sm"
+                      variant="ghost"
+                    />
+                  </div>
                   <ng-container [ngTemplateOutlet]="detail" />
                 } @else {
                   <ng-container [ngTemplateOutlet]="detailEmpty" />
@@ -304,6 +308,7 @@ export class PageSessionsComponent {
 export class PageComponent {
   private readonly frame = inject(PageFrameService, {optional: true});
   private readonly drawer = inject(CmnDrawerService);
+  private readonly injector = inject(Injector);
   private sessionsRef: CmnDrawerRef | null = null;
   private readonly sessionsTemplate = viewChild<TemplateRef<unknown>>('sessions');
   private readonly listColumn = viewChild<ElementRef<HTMLElement>>('list');
@@ -449,11 +454,14 @@ export class PageComponent {
     if (
       step &&
       plain &&
+      this.wide() &&
       target?.closest('[data-cmn-page-list]') &&
       !target.closest(FIELD_SELECTOR)
     ) {
       event.preventDefault();
       this.selectStep.emit(step);
+      // The parent moves the selection; focus follows it so the next arrow key steps again
+      afterNextRender(() => this.currentRow()?.focus(), {injector: this.injector});
     }
   }
 
@@ -465,11 +473,18 @@ export class PageComponent {
   public closeDetail(): void {
     const list = this.listColumn()?.nativeElement;
     const back =
-      this.lastListFocus?.isConnected && list?.contains(this.lastListFocus)
+      this.currentRow() ??
+      (this.lastListFocus?.isConnected && list?.contains(this.lastListFocus)
         ? this.lastListFocus
-        : list?.querySelector<HTMLElement>('button, a[href], [tabindex]');
+        : list?.querySelector<HTMLElement>('button, a[href], [tabindex]'));
     this.detailOpen.set(false);
     back?.focus();
+  }
+
+  private currentRow(): HTMLElement | null {
+    return (
+      this.listColumn()?.nativeElement.querySelector<HTMLElement>('[aria-current="true"]') ?? null
+    );
   }
 
   protected onFocusin(event: FocusEvent): void {

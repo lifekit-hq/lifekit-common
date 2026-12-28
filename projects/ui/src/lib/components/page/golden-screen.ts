@@ -23,7 +23,7 @@ import {PageComponent} from './page.component';
 
 /*
  * The harness every golden screen (Templates/*) shares: one household app, its shell and its tabs,
- * so the templates are approved side by side in the same chrome. Only the golden stories import it.
+ * so the templates are approved side by side in the same chrome. The golden stories and the first-paint story import it.
  */
 
 defineAppChromeElements();

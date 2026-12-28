@@ -41,12 +41,15 @@ function templateRoute(kind: string, state = '', preset?: string): BaselineRoute
   };
 }
 
-/** The templates' golden screens: the six kinds, the two detail states and the list feed. */
+/** The templates' golden screens: the seven kinds, the two split states, the two detail states and the list feed. */
 export function templateRoutes(preset?: string): BaselineRoute[] {
   return [
-    ...['list', 'detail', 'form', 'settings', 'overview', 'chat'].map(kind =>
+    ...['list', 'detail', 'form', 'settings', 'overview', 'chat', 'split'].map(kind =>
       templateRoute(kind, '', preset)
     ),
+    // The split template's two other states: the pane's summary, and the record in the drawer.
+    templateRoute('split', 'empty', preset),
+    templateRoute('split', 'drawer', preset),
     templateRoute('detail', 'with-tiles', preset),
     // The detail template led by its verdict header (`cmn-verdict-header`).
     templateRoute('detail', 'with-verdict', preset),

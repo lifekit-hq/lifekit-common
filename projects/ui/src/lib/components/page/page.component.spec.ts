@@ -647,13 +647,23 @@ describe('PageComponent split', () => {
     template: `
       <cmn-page
         [(detailOpen)]="open"
-        (selectStep)="steps.push($event)"
+        (selectStep)="move($event)"
         detailLabel="Transaction"
         kind="split"
         title="Transactions"
       >
         <ul class="rows">
-          <li><button class="row" type="button">Coffee</button></li>
+          @for (name of names; track name; let i = $index) {
+            <li>
+              <button
+                [attr.aria-current]="i === current() ? 'true' : null"
+                class="row"
+                type="button"
+              >
+                {{ name }}
+              </button>
+            </li>
+          }
           <li><input class="search" type="text" /></li>
         </ul>
         <div cmnPageDetailEmpty class="summary">November by category</div>
@@ -666,6 +676,13 @@ describe('PageComponent split', () => {
   class SplitHostComponent {
     public readonly open = signal(false);
     public readonly steps: number[] = [];
+    public readonly names = ['Coffee', 'Rent', 'Train'];
+    public readonly current = signal(1);
+
+    public move(by: 1 | -1): void {
+      this.steps.push(by);
+      this.current.update(i => Math.min(this.names.length - 1, Math.max(0, i + by)));
+    }
   }
 
   let fixture: ComponentFixture<SplitHostComponent>;
@@ -729,6 +746,15 @@ describe('PageComponent split', () => {
     it('lets a tall record scroll inside the pane', () => {
       expect(pane()?.classList).toContain('overflow-y-auto');
       expect(pane()?.classList).toContain('sticky');
+      expect(pane()?.classList).toContain('max-h-[calc(100dvh-8rem)]');
+    });
+
+    it('puts the close button in a full-width row, so it sits inside the pane column', () => {
+      fixture.componentInstance.open.set(true);
+      fixture.detectChanges();
+      const button = pane()?.querySelector('[aria-label="Close details"]') as HTMLElement;
+      const row = button.closest('.justify-end') as HTMLElement;
+      expect(row.parentElement?.getAttribute('data-cmn-page-column')).toBe('pane');
     });
 
     it('closes the open record with the pane close button', () => {
@@ -753,9 +779,9 @@ describe('PageComponent split', () => {
       expect(fixture.componentInstance.open()).toBe(false);
     });
 
-    it('puts focus back on the list row that had it when Esc closes the record', () => {
-      const row = root().querySelector('.row') as HTMLButtonElement;
-      row.focus();
+    it('puts focus back on the chosen list row when Esc closes the record', () => {
+      const row = root().querySelector('.row[aria-current="true"]') as HTMLButtonElement;
+      (root().querySelector('.row') as HTMLButtonElement).focus();
       fixture.componentInstance.open.set(true);
       fixture.detectChanges();
       const inPane = pane()?.querySelector('.in-pane') as HTMLButtonElement;
@@ -772,6 +798,17 @@ describe('PageComponent split', () => {
       expect(down.defaultPrevented).toBe(true);
     });
 
+    it('moves focus to the newly chosen row after a step, so the next arrow steps again', async () => {
+      const first = root().querySelector('.row') as HTMLButtonElement;
+      first.focus();
+      press(first, 'ArrowDown');
+      fixture.detectChanges();
+      await fixture.whenStable();
+      const rows = root().querySelectorAll<HTMLElement>('.row');
+      expect(rows[2].getAttribute('aria-current')).toBe('true');
+      expect(document.activeElement).toBe(rows[2]);
+    });
+
     it('leaves arrows alone in a field, with a modifier, and outside the list', () => {
       press(root().querySelector('.search') as Element, 'ArrowDown');
       press(root().querySelector('.row') as Element, 'ArrowDown', {shiftKey: true});
@@ -785,6 +822,11 @@ describe('PageComponent split', () => {
 
   describe('below 1280px', () => {
     beforeEach(() => mount(TABLET));
+
+    it('does not step the selection with the arrow keys, which the drawer has no list beside it for', () => {
+      press(root().querySelector('.row') as Element, 'ArrowDown');
+      expect(fixture.componentInstance.steps).toEqual([]);
+    });
 
     it('draws no pane and opens the record in the drawer', () => {
       expect(pane()).toBeNull();

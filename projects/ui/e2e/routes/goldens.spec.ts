@@ -74,13 +74,15 @@ const GOLDEN_SCREENS = [
   'templates-overview-with-long-body',
   'templates-settings',
   'templates-split',
+  'templates-split-drawer',
+  'templates-split-empty',
   'templates-status',
   'templates-status-no-access',
   'templates-whats-new',
   'templates-whats-new-with-badge',
 ];
 const GOLDEN_STORY =
-  /^templates-(chat|detail|form|list|overview|settings|split)--(phone|desktop)(-dark)?$|^templates-detail--(phone|desktop)-with-(tiles|verdict)(-dark)?$|^templates-list--(phone|desktop)-with-(notice|app-chrome|feed|swipe)$|^templates-list--(phone|desktop)-with-lede(-dark)?$|^templates-status--(phone|desktop)(-no-access)?(-dark)?$|^templates-overview--desktop-with-long-body$|^templates-whats-new--(phone|desktop)(-with-badge)?(-dark)?$/;
+  /^templates-(chat|detail|form|list|overview|settings|split)--(phone|desktop)(-dark)?$|^templates-detail--(phone|desktop)-with-(tiles|verdict)(-dark)?$|^templates-list--(phone|desktop)-with-(notice|app-chrome|feed|swipe)$|^templates-list--(phone|desktop)-with-lede(-dark)?$|^templates-status--(phone|desktop)(-no-access)?(-dark)?$|^templates-split--(phone-empty|phone-drawer)$|^templates-overview--desktop-with-long-body$|^templates-whats-new--(phone|desktop)(-with-badge)?(-dark)?$/;
 
 test('the scan covers every golden story', () => {
   expect(stories.filter(id => !GOLDEN_STORY.test(id))).toEqual([]);

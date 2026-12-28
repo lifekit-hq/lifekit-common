@@ -357,6 +357,15 @@ export const UkrainianAndLatin: Story = {
             </div>
           </cmn-list-item-row>
         </div>
+
+// The row whose record is open in a pane beside the list: tinted, and `aria-current` for a screen reader.
+export const Selected: Story = {
+  render: () => ({
+    template: `
+      <div class="max-w-[420px]">
+        <cmn-list-item-row [action]="true" label="Book the boiler service" sublabel="Alex · Fri" />
+        <cmn-list-item-row [action]="true" [selected]="true" label="Renew the car insurance" sublabel="Sam · 14 Nov" />
+        <cmn-list-item-row [action]="true" label="Return the library books" sublabel="Alex · Sat" />
       </div>
     `,
   }),

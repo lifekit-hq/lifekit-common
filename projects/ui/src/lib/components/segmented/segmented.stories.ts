@@ -100,7 +100,6 @@ export const InCardHeader: Story = {
  * 390px phone's 358px content width with nothing to scroll.
  */
 export const SevenPeriods: Story = {
-  parameters: {viewport: {defaultViewport: 'mobile1'}},
   render: () => ({
     template: `
       <div class="w-[358px]">

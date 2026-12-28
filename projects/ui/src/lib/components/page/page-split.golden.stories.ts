@@ -1,6 +1,7 @@
 import {ChangeDetectionStrategy, Component, computed, signal} from '@angular/core';
 import {applicationConfig, type Meta, type StoryObj} from '@storybook/angular';
 
+import {CMN_MEDIA_XL} from '../../tokens/breakpoints';
 import {
   DescriptionItemComponent,
   DescriptionListComponent,
@@ -36,8 +37,6 @@ const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(label => ({
   value: label,
   label,
 }));
-
-const PANE_WIDTH_MIN = 1280;
 
 /**
  * A list-and-pane screen as an app writes it: the chores list opens its record in a pane beside it
@@ -100,12 +99,12 @@ const PANE_WIDTH_MIN = 1280;
     </cmn-page>
   `,
 })
-export class ChoresPageComponent {
+class ChoresPageComponent {
   protected readonly chores = CHORES;
   protected readonly days = DAYS;
   protected readonly day = signal('Wed');
   /** Open in the pane on a window wide enough for one, closed (list only) on a phone. */
-  protected readonly open = signal(matchMedia(`(min-width: ${PANE_WIDTH_MIN}px)`).matches);
+  protected readonly open = signal(matchMedia(CMN_MEDIA_XL).matches);
   protected readonly selectedId = signal(CHORES[0].id);
   protected readonly selected = computed(() => CHORES.find(c => c.id === this.selectedId()));
 
@@ -149,3 +148,22 @@ export const PhoneDark: Story = {globals: {...GOLDEN_PHONE, theme: 'dark'}};
 export const Desktop: Story = {globals: GOLDEN_DESKTOP};
 
 export const DesktopDark: Story = {globals: {...GOLDEN_DESKTOP, theme: 'dark'}};
+
+/**
+ * The pane's summary, shown while no row is chosen: the close button empties the pane. It is drawn
+ * on a desktop window; the `Phone` prefix is the screen baselines' story naming, not its size.
+ */
+export const PhoneEmpty: Story = {
+  globals: GOLDEN_DESKTOP,
+  play: async ({canvasElement}) => {
+    canvasElement.querySelector<HTMLButtonElement>('[aria-label="Close details"]')?.click();
+  },
+};
+
+/** Below 1280px a row opens its record in the drawer. */
+export const PhoneDrawer: Story = {
+  globals: GOLDEN_PHONE,
+  play: async ({canvasElement}) => {
+    canvasElement.querySelector<HTMLButtonElement>('cmn-list-item-row button')?.click();
+  },
+};

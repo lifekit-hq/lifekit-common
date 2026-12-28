@@ -432,6 +432,33 @@ describe('the split kind and its pane (C1)', () => {
     );
   });
 
+  const PANE_OPEN = 'data-cmn-page-column="pane"';
+  const CLOSE = '<button type="button" aria-label="Close details">Close</button>';
+
+  it('accepts the close button in a full-width row at the head of the pane', async () => {
+    const html = SPLIT.replace(
+      PANE_OPEN + '>',
+      `${PANE_OPEN} style="display:flex;flex-direction:column"><div style="display:flex;justify-content:flex-end">${CLOSE}</div>`
+    );
+    assert.ok(html.includes('justify-content:flex-end'));
+    const result = await inspect(html, 'desktop');
+    assert.deepEqual(result.findings, [], formatScreen(result));
+  });
+
+  it('names a close button that sits off the pane column as its own child', async () => {
+    const html = SPLIT.replace(
+      PANE_OPEN + '>',
+      `${PANE_OPEN} style="display:flex;flex-direction:column">${CLOSE.replace('<button ', '<button style="align-self:flex-end" ')}`
+    );
+    const result = await inspect(html, 'desktop');
+    assert.ok(
+      result.findings.some(
+        finding => finding.rule === 'C1' && finding.message.includes('vs its column')
+      ),
+      formatScreen(result)
+    );
+  });
+
   it('accepts a split page with no pane, as below 1280px', async () => {
     const html = SPLIT.replace(
       /<div data-cmn-page-column="pane">[\s\S]*?<\/section>\s*<\/div>/,
