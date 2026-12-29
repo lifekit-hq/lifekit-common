@@ -204,8 +204,9 @@ What it sends and what it never does:
   breadcrumbs.
 - `scrubEvent` runs on every event before it leaves the browser. It drops query strings and
   fragments from every URL, drops request bodies, cookies and headers, and replaces anything shaped
-  like an amount, an account or card number, an IBAN or a token with `[redacted]`, in the message,
-  stack frames, breadcrumbs, tags and extra data. `scrubText` and `scrubUrl` are exported for tests.
+  like an email address (also `%40`-encoded in a URL path), an amount, an account or card number, an
+  IBAN or a token with `[redacted]`, in the message, stack frames, breadcrumbs, tags and extra data.
+  `scrubText` and `scrubUrl` are exported for tests.
 - The tracker still sees the connecting address of the request; set the tracker's own "do not store
   IP" option on the receiving project.
 
