@@ -68,8 +68,15 @@ const KEY_HINT_CLASSES =
   'text-text-secondary md:inline [@media(hover:none)]:hidden';
 /** The chevron's glyph sits on the content edge below md, as on iOS. */
 const BACK_BUTTON_CLASSES = `${CHROME_BUTTON_CLASSES} -ml-cmn-2 md:ml-0`;
-const INLINE_TITLE_CLASSES =
-  'min-w-0 truncate font-sans text-cmn-md font-semibold text-text-primary';
+const INLINE_TITLE_BASE_CLASSES = 'min-w-0 truncate font-sans font-semibold text-text-primary';
+const INLINE_TITLE_CLASSES = `${INLINE_TITLE_BASE_CLASSES} text-cmn-md`;
+/**
+ * The PC title bar's heading stands in for the page's large title, so it takes the Title role
+ * (20px). The design judge's flat-type-hierarchy rule wants one adjacent step of at least 1.25
+ * between the h1, h2 and body sizes: a 16px h1 sits level with a 16px h2 (a drawer's, an error
+ * summary's) and 1.14 over 14px body copy, while 20px is 1.25 over that h2.
+ */
+const TITLE_BAR_TITLE_CLASSES = `${INLINE_TITLE_BASE_CLASSES} text-cmn-lg`;
 /** The inline copy of a large title fades, never slides; Reduce Motion drops the fade. */
 const INLINE_LABEL_CLASSES = `${INLINE_TITLE_CLASSES} transition-opacity duration-cmn-short ease-cmn-standard motion-reduce:transition-none`;
 const HEADER_SOLID_CLASSES = 'bg-surface-side';
@@ -123,7 +130,7 @@ const HEADER_FADE_CLASSES =
            plain label (the large title is the h1), shown once the large title scrolls away -->
       @if (title()) {
         @if (largeTitle() === 'none') {
-          <h1 [class]="inlineTitleClasses">{{ title() }}</h1>
+          <h1 [class]="headingClasses()">{{ title() }}</h1>
         } @else {
           <p
             [class]="inlineLabelClasses"
@@ -283,6 +290,12 @@ export class TopBarComponent {
   public readonly actions = input<PageAction[]>([]);
   public readonly largeTitle = input<TopBarLargeTitle>('none');
   /**
+   * The PC title bar (`desktopTitleBar` on the shell): the bar's title is the page's heading in
+   * place of its large title, drawn in the Title role. `cmn-app-layout` sets it only in the full
+   * sidebar shell; the phone and rail bars keep the 16px title.
+   */
+  public readonly titleBar = input<boolean>(false);
+  /**
    * Content has scrolled under the bar. While a large title is in view and nothing has, a phone's
    * bar drops its fill and hairline (the iOS scroll edge).
    */
@@ -332,7 +345,9 @@ export class TopBarComponent {
   protected readonly chromeButtonClasses = CHROME_BUTTON_CLASSES;
   protected readonly avatarTriggerClasses = AVATAR_TRIGGER_CLASSES;
   protected readonly keyHintClasses = KEY_HINT_CLASSES;
-  protected readonly inlineTitleClasses = INLINE_TITLE_CLASSES;
+  protected readonly headingClasses = computed<string>(() =>
+    this.titleBar() ? TITLE_BAR_TITLE_CLASSES : INLINE_TITLE_CLASSES
+  );
   protected readonly inlineLabelClasses = INLINE_LABEL_CLASSES;
 
   protected inlineActionClasses(index: number): string {

@@ -95,6 +95,15 @@ export const LargeTitleVisible: Story = {
   globals: {viewport: {value: 'mobile2', isRotated: false}},
 };
 
+/**
+ * `titleBar`: the PC title bar, where the bar's title is the page's heading in the Title role and
+ * search sits in the sidebar. `cmn-app-layout` sets it in the full sidebar shell with
+ * `desktopTitleBar`.
+ */
+export const TitleBar: Story = {
+  args: {title: 'Accounts', avatarLabel: 'DT', titleBar: true, showSearch: false},
+};
+
 /** `largeTitle: 'collapsed'`: the large title scrolled under the bar, which now shows the title. */
 export const LargeTitleCollapsed: Story = {
   args: {title: 'Accounts', avatarLabel: 'DT', largeTitle: 'collapsed', showBack: true},

@@ -245,6 +245,7 @@ export const CMN_CONTENT_INSET_PROPERTIES = {
           [showBack]="back() !== null"
           [actions]="pageActions()"
           [largeTitle]="largeTitleMode()"
+          [titleBar]="titleInBar()"
           [scrolled]="scrolled()"
           [isDark]="isDark()"
           [showThemeToggle]="showThemeToggle()"
