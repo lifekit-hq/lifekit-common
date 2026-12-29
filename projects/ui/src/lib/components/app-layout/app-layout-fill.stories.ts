@@ -1,7 +1,18 @@
-import {ChangeDetectionStrategy, Component, CUSTOM_ELEMENTS_SCHEMA, input} from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  CUSTOM_ELEMENTS_SCHEMA,
+  input,
+  signal,
+} from '@angular/core';
 import {provideRouter, RouterOutlet, withHashLocation} from '@angular/router';
 import {applicationConfig, type Meta, type StoryObj} from '@storybook/angular';
 
+import {CMN_MEDIA_XL} from '../../tokens/breakpoints';
+import {
+  DescriptionItemComponent,
+  DescriptionListComponent,
+} from '../description-list/description-list.component';
 import {EmptyStateComponent} from '../empty-state/empty-state.component';
 import {ListItemRowComponent} from '../list-item-row/list-item-row.component';
 import {ListSectionComponent} from '../list-section/list-section.component';
@@ -16,6 +27,8 @@ defineAppChromeElements();
 const ROWS = 60;
 const GROUPS = ['Today', 'Yesterday', 'Mon 12 Oct', 'Sun 11 Oct', 'Sat 10 Oct'];
 const ROWS_PER_GROUP = 8;
+/** Enough rows that the open record runs past a 900px-tall window. */
+const EARLIER_PAYMENTS = 20;
 
 const NAV_ITEMS: NavItem[] = [
   {label: 'Events', icon: 'CalendarDays', route: '/events'},
@@ -123,6 +136,57 @@ class OverviewFillPageComponent {
   protected readonly cards = Array.from({length: ROWS}, (_, i) => i + 1);
 }
 
+/**
+ * A transactions-style list-and-pane page: `cmn-page kind="split" fill`, a summary above a
+ * `cmn-page-scroll` of day groups, and from xl a record open in the pane beside the list, with
+ * earlier payments that run past the screen. The list and the pane each scroll on their own.
+ */
+@Component({
+  selector: 'cmn-fill-split-page',
+  imports: [
+    DescriptionItemComponent,
+    DescriptionListComponent,
+    ListItemRowComponent,
+    ListSectionComponent,
+    PageComponent,
+    PageScrollComponent,
+  ],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <cmn-page [(detailOpen)]="open" detailLabel="Transaction" kind="split" fill>
+      <p class="pb-cmn-4 text-cmn-sm text-text-secondary" data-above-list>€1,240 out this month</p>
+      <cmn-page-scroll label="Transactions" data-list>
+        @for (group of groups; track group) {
+          <cmn-list-section [heading]="group">
+            @for (row of rowsPerGroup; track row) {
+              <cmn-list-item-row [label]="group + ' payment ' + row" sublabel="Card payment" />
+            }
+          </cmn-list-section>
+        }
+      </cmn-page-scroll>
+      <div cmnPageDetail data-record>
+        <cmn-description-list>
+          <cmn-description-item label="Merchant" value="Corner Coffee" />
+          <cmn-description-item label="Amount" value="€3.20" />
+          <cmn-description-item label="Account" value="Everyday" />
+        </cmn-description-list>
+        <cmn-list-section heading="Earlier payments">
+          @for (row of earlier; track row) {
+            <cmn-list-item-row [label]="'Corner Coffee ' + row" sublabel="€3.20" />
+          }
+        </cmn-list-section>
+      </div>
+    </cmn-page>
+  `,
+})
+class SplitFillPageComponent {
+  protected readonly groups = GROUPS;
+  protected readonly rowsPerGroup = Array.from({length: ROWS_PER_GROUP}, (_, i) => i + 1);
+  protected readonly earlier = Array.from({length: EARLIER_PAYMENTS}, (_, i) => i + 1);
+  /** Open in the pane on a window wide enough for one; a phone keeps the list, drawer closed. */
+  protected readonly open = signal(matchMedia(CMN_MEDIA_XL).matches);
+}
+
 /** A `fill` page with no `cmn-page-scroll`: on a phone it grows with its rows and main scrolls it. */
 @Component({
   selector: 'cmn-fill-unscrolled-page',
@@ -222,6 +286,7 @@ const fillStory = (
             {path: 'reports', component: UnscrolledFillPageComponent, data: {title}},
             {path: 'ledger', component: FixedHeightPageComponent, data: {title}},
             {path: 'budgets', component: OverviewFillPageComponent, data: {title}},
+            {path: 'ledger-split', component: SplitFillPageComponent, data: {title}},
           ],
           withHashLocation()
         ),
@@ -259,3 +324,10 @@ export const FixedHeightWithAppChrome = fillStory('ledger', 'Ledger', true);
  * scroller at every width, xl and up included, where the rail sits beside the main column.
  */
 export const OverviewFill = fillStory('budgets', 'Budgets');
+
+/**
+ * A list-and-pane page with `fill` and a `cmn-page-scroll` in its list: the summary stays put, the
+ * list scrolls under it with its day headings pinned to its top, and from xl the open record
+ * scrolls in the pane beside it. `main` does not scroll at any width.
+ */
+export const SplitFill = fillStory('ledger-split', 'Transactions');
