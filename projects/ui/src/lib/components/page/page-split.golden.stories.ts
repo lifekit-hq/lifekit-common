@@ -8,6 +8,7 @@ import {
 } from '../description-list/description-list.component';
 import {ListItemRowComponent} from '../list-item-row/list-item-row.component';
 import {ListSectionComponent} from '../list-section/list-section.component';
+import {ProseComponent} from '../prose/prose.component';
 import {SegmentedComponent} from '../segmented/segmented.component';
 import {
   GOLDEN_DESKTOP,
@@ -23,15 +24,64 @@ interface Chore {
   readonly title: string;
   readonly who: string;
   readonly due: string;
+  readonly note: string;
 }
 
-const CHORES: readonly Chore[] = [
-  {id: 'c1', title: 'Book the boiler service', who: 'Alex', due: 'Fri'},
-  {id: 'c2', title: 'Renew the car insurance', who: 'Sam', due: '14 Nov'},
-  {id: 'c3', title: 'Return the library books', who: 'Alex', due: 'Sat'},
-  {id: 'c4', title: 'Call the dentist about the crown', who: 'Sam', due: 'Tomorrow'},
-  {id: 'c5', title: 'Pay the water bill', who: 'Alex', due: 'Mon'},
+interface Week {
+  readonly heading: string;
+  readonly chores: readonly Chore[];
+}
+
+/** In the order the rows are drawn, so ArrowDown and ArrowUp step through them as they read. */
+const WEEKS: readonly Week[] = [
+  {
+    heading: 'This week',
+    chores: [
+      {
+        id: 'c1',
+        title: 'Book the boiler service',
+        who: 'Alex',
+        due: 'Fri',
+        note: 'The last service was a year ago. The engineer needs someone home for the morning.',
+      },
+      {
+        id: 'c3',
+        title: 'Return the library books',
+        who: 'Alex',
+        due: 'Sat',
+        note: 'Three books are due back at the central branch.',
+      },
+    ],
+  },
+  {
+    heading: 'Next week',
+    chores: [
+      {
+        id: 'c4',
+        title: 'Call the dentist about the crown',
+        who: 'Sam',
+        due: 'Mon',
+        note: 'Ask for an afternoon appointment.',
+      },
+      {
+        id: 'c5',
+        title: 'Pay the water bill',
+        who: 'Alex',
+        due: 'Tue',
+        note: 'The quarterly bill came by post and is paid by card.',
+      },
+      {
+        id: 'c2',
+        title: 'Renew the car insurance',
+        who: 'Sam',
+        due: '14 Nov',
+        note: 'The policy ends on 14 November. Compare two quotes before renewing.',
+      },
+    ],
+  },
 ];
+
+const CHORES: readonly Chore[] = WEEKS.flatMap(week => week.chores);
 
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(label => ({
   value: label,
@@ -43,6 +93,12 @@ const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(label => ({
  * from 1280px and in the drawer below that; ArrowDown and ArrowUp move the chosen row and Esc closes
  * the record. With no row chosen the pane shows a summary. The day row is seven
  * segments in the default segmented layout, which fits a 390px phone.
+ *
+ * The record's note and the two week sections are there for the route scan: its design judge
+ * counts body text only in a `<p>` or an `<li>` and reads each role at its most common size, so a
+ * page with no paragraph, or with one 14px and one 16px h2, is never held to the type hierarchy.
+ * With them the PC title bar's h1 is judged against 14px body copy and 14px section headings, as on
+ * an app's list page.
  */
 @Component({
   selector: 'cmn-golden-chores-page',
@@ -52,6 +108,7 @@ const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(label => ({
     ListItemRowComponent,
     ListSectionComponent,
     PageComponent,
+    ProseComponent,
     SegmentedComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -64,20 +121,22 @@ const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(label => ({
       title="Chores"
     >
       <cmn-segmented [options]="days" [(value)]="day" label="Day" />
-      <cmn-list-section heading="This week">
-        @for (chore of chores; track chore.id) {
-          <cmn-list-item-row
-            [action]="true"
-            [label]="chore.title"
-            [selected]="open() && chore.id === selectedId()"
-            [sublabel]="chore.who + ' · ' + chore.due"
-            (activated)="choose(chore.id)"
-          />
-        }
-      </cmn-list-section>
+      @for (week of weeks; track week.heading) {
+        <cmn-list-section [heading]="week.heading">
+          @for (chore of week.chores; track chore.id) {
+            <cmn-list-item-row
+              [action]="true"
+              [label]="chore.title"
+              [selected]="open() && chore.id === selectedId()"
+              [sublabel]="chore.who + ' · ' + chore.due"
+              (activated)="choose(chore.id)"
+            />
+          }
+        </cmn-list-section>
+      }
       <div cmnPageDetailEmpty>
         <h2 class="mb-cmn-4 font-headline text-cmn-xl font-semibold text-text-primary">
-          This week
+          Open chores
         </h2>
         <cmn-description-list>
           <cmn-description-item label="Open" value="5" />
@@ -90,6 +149,9 @@ const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(label => ({
           <h2 class="mb-cmn-4 font-headline text-cmn-xl font-semibold text-text-primary">
             {{ chore.title }}
           </h2>
+          <cmn-prose class="mb-cmn-4">
+            <p>{{ chore.note }}</p>
+          </cmn-prose>
           <cmn-description-list>
             <cmn-description-item [value]="chore.who" label="Assigned to" />
             <cmn-description-item [value]="chore.due" label="Due" />
@@ -100,7 +162,7 @@ const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(label => ({
   `,
 })
 class ChoresPageComponent {
-  protected readonly chores = CHORES;
+  protected readonly weeks = WEEKS;
   protected readonly days = DAYS;
   protected readonly day = signal('Wed');
   /** Open in the pane on a window wide enough for one, closed (list only) on a phone. */

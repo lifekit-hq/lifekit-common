@@ -21,6 +21,7 @@ describe('AppLayoutComponent desktop title bar', () => {
     root().querySelector('cmn-top-bar button[aria-label="Search"]');
   const sidebarSearch = (): Element | null =>
     root().querySelector('cmn-sidebar-nav [data-sidebar-search]');
+  const barHeading = (): Element | null => root().querySelector('cmn-top-bar h1');
 
   function render(device: 'phone' | 'rail' | 'sidebar', titleBar: boolean): void {
     viewport = new PinnedBreakpointObserver(device);
@@ -46,6 +47,14 @@ describe('AppLayoutComponent desktop title bar', () => {
     expect(sidebarSearch()).not.toBeNull();
   });
 
+  // The route scan's flat-type-hierarchy rule (docs/ROUTE-SCAN.md): the PC title bar's h1 heads
+  // 16px h2s over 14px body copy, so it takes the 20px Title step, not the phone bar's 16px.
+  it('draws the bar heading in the Title role on a PC', () => {
+    render('sidebar', true);
+    expect(barHeading()?.classList).toContain('text-cmn-lg');
+    expect(barHeading()?.classList).not.toContain('text-cmn-md');
+  });
+
   it('presses through to searchClick from the sidebar field', () => {
     render('sidebar', true);
     let presses = 0;
@@ -58,12 +67,14 @@ describe('AppLayoutComponent desktop title bar', () => {
     render(device, true);
     expect(barSearch()).not.toBeNull();
     expect(sidebarSearch()).toBeNull();
+    expect(barHeading()?.classList).toContain('text-cmn-md');
   });
 
   it('changes nothing on a PC while the option is off', () => {
     render('sidebar', false);
     expect(barSearch()).not.toBeNull();
     expect(sidebarSearch()).toBeNull();
+    expect(barHeading()?.classList).toContain('text-cmn-md');
   });
 });
 

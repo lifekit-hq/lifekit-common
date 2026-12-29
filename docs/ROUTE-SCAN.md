@@ -161,6 +161,18 @@ from `rounded-cmn-segmented` and sets its disabled outline on its host, which ha
 app's own rounded control fixes the same finding the same way, without an exception.
 `Components/Segmented` has an `InCardHeader` story, and the design scan holds it to no findings.
 
+### The PC title bar's heading
+
+The judge's `flat-type-hierarchy` rule reads each heading level and body text (a `<p>` or an
+`<li>`) at its most common size, and fails a page where no step between adjacent sizes reaches
+1.25. With the shell's `desktopTitleBar` option the page's h1 is the top bar's title. A 16px title
+sat level with a 16px h2 (a drawer's, an error summary's) and 1.14 over 14px section headings and
+body copy, so every such page failed. In the PC title bar the top bar draws its heading in the Title
+role (`text-cmn-lg`, 20px): 1.25 over a 16px h2 and 1.43 over 14px. The phone and rail bars keep
+their 16px title. An app needs no exception for it. `Templates/Split` scans it: its record opens
+with a note in `cmn-prose` and its list has two week sections, so the judge reads a body size, a
+14px h2 and the title bar's h1 there, as on an app's list page.
+
 ## What it does not see
 
 The frozen document is the DOM, not the running page: scripts are gone, so a hover state, an open
