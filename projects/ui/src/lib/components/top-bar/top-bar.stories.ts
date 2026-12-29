@@ -101,7 +101,7 @@ export const LargeTitleVisible: Story = {
  * `desktopTitleBar`.
  */
 export const TitleBar: Story = {
-  args: {title: 'Accounts', avatarLabel: 'DT', titleBar: true, showSearch: false},
+  args: {title: 'Accounts', avatarLabel: 'DT', titleBar: true},
 };
 
 /** `largeTitle: 'collapsed'`: the large title scrolled under the bar, which now shows the title. */

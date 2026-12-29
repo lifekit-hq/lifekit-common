@@ -253,7 +253,6 @@ export const CMN_CONTENT_INSET_PROPERTIES = {
           [avatarMenuItems]="effectiveAvatarMenuItems()"
           [avatarIdentity]="account()"
           [showAvatar]="showAvatar()"
-          [showSearch]="!titleInBar()"
           [avatarPending]="accountPending() && account() === undefined"
           (searchClick)="onSearchClick()"
           (themeToggle)="onThemeToggle()"

@@ -191,7 +191,7 @@ const HEADER_FADE_CLASSES =
       }
 
       <!-- Search trigger: icon-only below md; the PC shell option moves it into the sidebar -->
-      @if (showSearch()) {
+      @if (searchShown()) {
         <button
           (click)="searchClick.emit()"
           class="flex h-cmn-touch w-cmn-touch shrink-0 items-center justify-center gap-cmn-2 text-cmn-sm text-text-secondary transition-colors hover:bg-surface-hover hover:text-text-primary md:mr-cmn-2 md:h-cmn-size-sm md:w-auto md:rounded-cmn-role-field md:border md:border-cmn-field-border md:bg-surface-bg md:px-cmn-3 md:hover:bg-surface-hover"
@@ -273,7 +273,7 @@ export class TopBarComponent {
    * initials in the avatar itself.
    */
   public readonly avatarIdentity = input<AccountIdentity | undefined>(undefined);
-  /** Renders the search trigger; false leaves it to the sidebar (`desktopTitleBar` on the shell). */
+  /** Renders the search trigger; false drops it. The PC title bar (`titleBar`) never draws it. */
   public readonly showSearch = input<boolean>(true);
   /** Renders the avatar and its menu; false drops it from the bar. */
   public readonly showAvatar = input<boolean>(true);
@@ -291,8 +291,9 @@ export class TopBarComponent {
   public readonly largeTitle = input<TopBarLargeTitle>('none');
   /**
    * The PC title bar (`desktopTitleBar` on the shell): the bar's title is the page's heading in
-   * place of its large title, drawn in the Title role. `cmn-app-layout` sets it only in the full
-   * sidebar shell; the phone and rail bars keep the 16px title.
+   * place of its large title, drawn in the Title role, and search sits in the sidebar, so the bar
+   * draws no search trigger. `cmn-app-layout` sets it only in the full sidebar shell; the phone and
+   * rail bars keep the 16px title and the trigger.
    */
   public readonly titleBar = input<boolean>(false);
   /**
@@ -345,6 +346,7 @@ export class TopBarComponent {
   protected readonly chromeButtonClasses = CHROME_BUTTON_CLASSES;
   protected readonly avatarTriggerClasses = AVATAR_TRIGGER_CLASSES;
   protected readonly keyHintClasses = KEY_HINT_CLASSES;
+  protected readonly searchShown = computed<boolean>(() => this.showSearch() && !this.titleBar());
   protected readonly headingClasses = computed<string>(() =>
     this.titleBar() ? TITLE_BAR_TITLE_CLASSES : INLINE_TITLE_CLASSES
   );
