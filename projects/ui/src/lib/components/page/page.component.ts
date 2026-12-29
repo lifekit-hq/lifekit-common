@@ -119,13 +119,24 @@ const DETAIL_DRAWER_WIDTH = '480px';
  */
 const SPLIT_ROW_CLASSES = 'cmn-page-columns flex items-start gap-cmn-section-gap';
 /**
- * The pane stays in view while a long list scrolls beside it, and scrolls on its own when its
- * record is taller than what the window shows below the top bar (the bar and two gutters are
- * under 8rem), so the record's end never waits for the end of the list.
+ * A fill split page bounds the row to the space below the title, and the list takes the row's
+ * whole height, so a `cmn-page-scroll` in the list is the scroller and `main` is not. The list
+ * stretches with `self-stretch`, not the fill column's `flex-1`: in a row `flex-1` grows it
+ * sideways too, past its 420px.
  */
+const SPLIT_ROW_FILL_CLASSES = 'min-h-0 flex-1';
+const SPLIT_LIST_FILL_CLASSES = 'min-h-0 self-stretch';
+/** The pane takes the rest of the row's width and scrolls a record taller than its cap. */
 const PANE_CLASSES =
-  'sticky top-cmn-page-gutter max-h-[calc(100dvh-8rem)] min-w-0 flex-1 overflow-y-auto ' +
-  'rounded-cmn-role-surface bg-surface-card p-cmn-4';
+  'min-w-0 flex-1 overflow-y-auto rounded-cmn-role-surface bg-surface-card p-cmn-4';
+/**
+ * Beside a list that `main` scrolls, the pane stays in view and is capped at what the window shows
+ * below the top bar (the bar and two gutters are under 8rem), so the record's end never waits for
+ * the end of the list.
+ */
+const PANE_STICKY_CLASSES = 'sticky top-cmn-page-gutter max-h-[calc(100dvh-8rem)]';
+/** In a fill split page nothing scrolls the row, so the pane is capped at the row's height. */
+const PANE_FILL_CLASSES = 'max-h-full';
 /** Keys that belong to a field, not to the list: the arrows move a caret or a value there. */
 const FIELD_SELECTOR = 'input, textarea, select, [contenteditable=""], [contenteditable="true"]';
 /** The sessions drawer's width from md up; a phone gets the bottom sheet, which spans the screen. */
@@ -218,7 +229,9 @@ export class PageSessionsComponent {
  *
  * `fill` makes it a full-height column whose content can take the remaining height (a
  * `cmn-page-scroll` list), as a fill page does. On an overview that holds from xl up
- * too, where the main column and the rail stretch to the row's height.
+ * too, where the main column and the rail stretch to the row's height. On a split page the list
+ * takes the row's height at every width and the pane is capped at it, so the list's
+ * `cmn-page-scroll` and the pane each scroll on their own and what sits above the list stays put.
  *
  * The host carries `data-cmn-page="<kind>"`, the main column `data-cmn-page-column`, the rail
  * `data-cmn-page-column="rail"` and a split page's pane `data-cmn-page-column="pane"`, which the screen check (`@lifekit-hq/tokens/screen`) reads to know
@@ -257,12 +270,12 @@ export class PageSessionsComponent {
         <h1 #title [class]="titleClasses" data-cmn-page-title>{{ text }}</h1>
       }
       @if (isSplit()) {
-        <div [class]="splitRowClasses">
+        <div [class]="splitRowClasses()">
           <div #list [class]="columnClasses()" data-cmn-page-column data-cmn-page-list>
             <ng-container [ngTemplateOutlet]="main" />
           </div>
           @if (wide()) {
-            <section [attr.aria-label]="detailLabel()" [class]="paneClasses" data-cmn-page-pane>
+            <section [attr.aria-label]="detailLabel()" [class]="paneClasses()" data-cmn-page-pane>
               <!-- The column is inside the padding, so its blocks start on the column's own edge -->
               <div class="flex flex-col gap-cmn-group-gap" data-cmn-page-column="pane">
                 @if (detailOpen()) {
@@ -353,8 +366,6 @@ export class PageComponent {
   /** The reload is still running; the pull's indicator stays up while it is. */
   public readonly reloading = input(false, {transform: booleanAttribute});
 
-  protected readonly splitRowClasses = SPLIT_ROW_CLASSES;
-  protected readonly paneClasses = PANE_CLASSES;
   protected readonly titleClasses = TITLE_CLASSES;
   protected readonly titleTextClasses = TITLE_TEXT_CLASSES;
   protected readonly titleRowClasses = TITLE_ROW_CLASSES;
@@ -389,10 +400,19 @@ export class PageComponent {
 
   protected readonly hasRail = computed(() => !!this.template().rail);
 
-  protected readonly columnClasses = computed(() =>
-    [COLUMN_CLASSES, this.template().column, this.filled() ? COLUMN_FILL_CLASSES : '']
+  protected readonly columnClasses = computed(() => {
+    const fill = this.isSplit() ? SPLIT_LIST_FILL_CLASSES : COLUMN_FILL_CLASSES;
+    return [COLUMN_CLASSES, this.template().column, this.filled() ? fill : '']
       .filter(Boolean)
-      .join(' ')
+      .join(' ');
+  });
+
+  protected readonly splitRowClasses = computed(() =>
+    this.filled() ? `${SPLIT_ROW_CLASSES} ${SPLIT_ROW_FILL_CLASSES}` : SPLIT_ROW_CLASSES
+  );
+
+  protected readonly paneClasses = computed(
+    () => `${this.filled() ? PANE_FILL_CLASSES : PANE_STICKY_CLASSES} ${PANE_CLASSES}`
   );
 
   protected readonly columnsClasses = computed(() =>
