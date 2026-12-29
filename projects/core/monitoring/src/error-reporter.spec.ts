@@ -123,6 +123,38 @@ describe('provideErrorReporter', () => {
     expect(event.tags?.['invitee']).toBe('[redacted]');
     expect(event.extra?.['recipients']).toEqual(['[redacted]', '[redacted]']);
   });
+
+  // Intent: bug fix. An amount with four or more integer digits and no thousands separator, such as
+  // 1234.56, reached the tracker as written while 1,234.56 was redacted; none may leave the browser.
+  it('sends no ungrouped amount from the message, breadcrumbs, tags or extra data', async () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [provideErrorReporter({dsn: DSN, fetch: ingest as unknown as typeof fetch})],
+    });
+    const handler = TestBed.inject(ErrorHandler);
+    Sentry.addBreadcrumb({category: 'console', message: 'Sync done, new balance 99999.99'});
+    Sentry.setTag('order.total', '4520.00');
+    Sentry.setExtra('lines', ['refund -1234.56', 'fee 1050,75']);
+    handler.handleError(
+      new Error('Deliberate test error: balance 1234.56 for GB82 WEST 1234 5698 7654 32')
+    );
+    await Sentry.flush(2000);
+
+    expect(ingest).toHaveBeenCalledTimes(1);
+    const event = envelopeItems(String(ingest.mock.calls[0][1].body)).find(i => i.exception) ?? {};
+    const text = JSON.stringify(event);
+    for (const amount of ['1234.56', '99999.99', '4520.00', '1050,75']) {
+      expect(text).not.toContain(amount);
+    }
+    expect(event.exception?.values[0]?.value).toBe(
+      'Deliberate test error: balance [redacted] for [redacted]'
+    );
+    expect(event.breadcrumbs?.find(c => c.category === 'console')?.message).toBe(
+      'Sync done, new balance [redacted]'
+    );
+    expect(event.tags?.['order.total']).toBe('[redacted]');
+    expect(event.extra?.['lines']).toEqual(['refund [redacted]', 'fee [redacted]']);
+  });
 });
 
 describe('scrubText', () => {
@@ -142,6 +174,13 @@ describe('scrubText', () => {
     ['user Taras.Bondar@Example.CO.UK not found', 'user [redacted] not found'],
     ['GET /api/users/olena.kovalenko%40example.com/lists', 'GET /api/users/[redacted]/lists'],
     ['invite олена@приклад.укр failed', 'invite [redacted] failed'],
+    ['balance 1234.56 for x', 'balance [redacted] for x'],
+    ['total 99999.99 due', 'total [redacted] due'],
+    ['paid 1234,56 today', 'paid [redacted] today'],
+    ['refund -1234.56 sent', 'refund [redacted] sent'],
+    ['balance 12345678.90 today', 'balance [redacted] today'],
+    ['paid 1.234,56 today', 'paid [redacted] today'],
+    ['paid 1 234 567,89 today', 'paid [redacted] today'],
   ])('redacts %s', (input, expected) => {
     expect(scrubText(input)).toBe(expected);
   });
@@ -149,6 +188,7 @@ describe('scrubText', () => {
   it.each([
     'Cannot read properties of undefined (reading name) at line 42',
     'Failed to fetch dynamically imported module: https://cdn.jsdelivr.net/npm/@sentry/angular@10.2.0/build/index.js',
+    'Unsupported browser: Chrome/131.0.6778.85',
   ])('keeps %s', message => {
     expect(scrubText(message)).toBe(message);
   });
