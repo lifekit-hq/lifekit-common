@@ -15,6 +15,9 @@ interface EnvelopeItem {
   readonly environment?: string;
   readonly user?: unknown;
   readonly exception?: {readonly values: readonly {readonly value: string}[]};
+  readonly breadcrumbs?: readonly {readonly category?: string; readonly message?: string}[];
+  readonly tags?: Record<string, unknown>;
+  readonly extra?: Record<string, unknown>;
 }
 
 function envelopeItems(body: string): EnvelopeItem[] {
@@ -87,6 +90,39 @@ describe('provideErrorReporter', () => {
       'Transfer of [redacted] from [redacted] failed at /pay?card=[redacted]'
     );
   });
+
+  // Intent: bug fix. The reporter sent email addresses as written; none may leave the browser.
+  it('sends no email address from the message, breadcrumbs, tags or extra data', async () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [provideErrorReporter({dsn: DSN, fetch: ingest as unknown as typeof fetch})],
+    });
+    const handler = TestBed.inject(ErrorHandler);
+    Sentry.addBreadcrumb({
+      category: 'auth',
+      message: 'Signed in as m.shevchenko+lists@example.org',
+    });
+    Sentry.setTag('invitee', 'olena.kovalenko@example.com');
+    Sentry.setExtra('recipients', [
+      'olena.kovalenko@example.com',
+      'Taras.Bondar@mail.example.co.uk',
+    ]);
+    handler.handleError(new Error('Invite for olena.kovalenko@example.com failed: 409 Conflict'));
+    await Sentry.flush(2000);
+
+    expect(ingest).toHaveBeenCalledTimes(1);
+    const event = envelopeItems(String(ingest.mock.calls[0][1].body)).find(i => i.exception) ?? {};
+    const text = JSON.stringify(event);
+    for (const localPart of ['olena.kovalenko', 'm.shevchenko', 'Taras.Bondar']) {
+      expect(text).not.toContain(localPart);
+    }
+    expect(event.exception?.values[0]?.value).toBe('Invite for [redacted] failed: 409 Conflict');
+    expect(event.breadcrumbs?.find(c => c.category === 'auth')?.message).toBe(
+      'Signed in as [redacted]'
+    );
+    expect(event.tags?.['invitee']).toBe('[redacted]');
+    expect(event.extra?.['recipients']).toEqual(['[redacted]', '[redacted]']);
+  });
 });
 
 describe('scrubText', () => {
@@ -101,14 +137,20 @@ describe('scrubText', () => {
     ['token=abc123def', '[redacted]'],
     ['jwt eyJhbGciOi.eyJzdWIiOiIx.sig_nature end', 'jwt [redacted] end'],
     ['key a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0 end', 'key [redacted] end'],
+    ['invite olena.kovalenko@example.com failed', 'invite [redacted] failed'],
+    ['from m.shevchenko+lists@mail.example.org.', 'from [redacted].'],
+    ['user Taras.Bondar@Example.CO.UK not found', 'user [redacted] not found'],
+    ['GET /api/users/olena.kovalenko%40example.com/lists', 'GET /api/users/[redacted]/lists'],
+    ['invite олена@приклад.укр failed', 'invite [redacted] failed'],
   ])('redacts %s', (input, expected) => {
     expect(scrubText(input)).toBe(expected);
   });
 
-  it('keeps ordinary messages', () => {
-    expect(scrubText('Cannot read properties of undefined (reading name) at line 42')).toBe(
-      'Cannot read properties of undefined (reading name) at line 42'
-    );
+  it.each([
+    'Cannot read properties of undefined (reading name) at line 42',
+    'Failed to fetch dynamically imported module: https://cdn.jsdelivr.net/npm/@sentry/angular@10.2.0/build/index.js',
+  ])('keeps %s', message => {
+    expect(scrubText(message)).toBe(message);
   });
 });
 

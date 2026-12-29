@@ -4,6 +4,10 @@ export const REDACTED = '[redacted]';
 
 // Order matters: the longer, more specific shapes run before the generic amount and digit-run rules.
 const SENSITIVE_PATTERNS: readonly RegExp[] = [
+  // Email addresses, also percent-encoded (%40) in a URL path, with non-Latin letters allowed. First,
+  // so a later rule cannot redact part of the address and leave the rest. The lookbehind starts a
+  // match only at the start of a run, which keeps a long run with no address linear, not quadratic.
+  /(?<![\p{L}\p{N}._%+-])[\p{L}\p{N}._%+-]+(?:@|%40)[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)*\.\p{L}{2,}/giu,
   // IBAN: 2 letters, 2 check digits, 11–30 alphanumerics, optionally in groups of four.
   /\b[A-Z]{2}\d{2}(?:[ ]?[A-Z0-9]{4}){2,7}(?:[ ]?[A-Z0-9]{1,4})?\b/g,
   // JWT and `Bearer …` tokens.
@@ -72,8 +76,8 @@ export function scrubData(data: Record<string, unknown>): Record<string, unknown
 /**
  * Sentry `beforeSend`: runs on every event just before it leaves the browser. Removes the user, IP
  * address, request body, cookies, headers and query strings, and redacts anything shaped like an
- * amount, account or card number, IBAN or token from messages, breadcrumbs and extra data.
- * Returns a new event; the input is not mutated.
+ * email address, amount, account or card number, IBAN or token from messages, breadcrumbs and
+ * extra data. Returns a new event; the input is not mutated.
  */
 export function scrubEvent(event: ErrorEvent): ErrorEvent {
   const {request} = event;
