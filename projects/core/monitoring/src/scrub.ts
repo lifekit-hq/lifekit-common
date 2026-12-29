@@ -17,12 +17,15 @@ const SENSITIVE_PATTERNS: readonly RegExp[] = [
   /\b(?:token|api[_-]?key|secret|password|passwd|authorization|access[_-]?token|refresh[_-]?token)\b["']?\s*[:=]\s*["']?[^\s"',;&]+/gi,
   // Long opaque tokens: 32+ characters of base64/hex alphabet with at least one digit.
   /\b(?=[A-Za-z0-9_-]*\d)[A-Za-z0-9_-]{32,}\b/g,
-  // Card or account numbers: 8–19 digits, optionally spaced or dashed.
-  /\b\d(?:[ -]?\d){7,18}\b/g,
+  // Card or account numbers: 8–19 digits, optionally spaced or dashed. A trailing decimal part goes
+  // with them, so an amount of eight or more digits such as 12345678.90 leaves no cents behind.
+  /\b\d(?:[ -]?\d){7,18}(?:[.,]\d{2}(?![\w.]))?\b/g,
   // Amounts with a currency symbol or code, either side.
   /(?:[$€£¥]\s?\d[\d.,' ]*\d|\b\d[\d.,' ]*\d?\s?(?:[$€£¥]|EUR|USD|GBP|CHF|PLN|UAH|BTC|ETH|USDT)\b|\b(?:EUR|USD|GBP|CHF|PLN|UAH|BTC|ETH|USDT)\s?\d[\d.,' ]*)/g,
-  // Decimal amounts such as 1,234.56 or 12.50.
-  /(?<![\w.])-?\d{1,3}(?:[,' ]\d{3})*[.,]\d{2}(?![\w.])/g,
+  // Decimal amounts, grouped (1,234.56, 1.234,56, 1 234,56) or not (12.50, 1234.56). The bound on
+  // groups keeps the rule linear: a start after every separator in a long run of groups would
+  // otherwise scan to the end of the run each time.
+  /(?<![\w.])-?(?:\d{1,3}(?:[,.' ]\d{3}){1,6}|\d+)[.,]\d{2}(?![\w.])/g,
 ];
 
 const SENSITIVE_KEYS =
