@@ -1,5 +1,13 @@
 # Changelog
 
+## [7.3.1](https://github.com/lifekit-hq/lifekit-common/compare/v7.3.0...v7.3.1) (2026-12-29)
+
+
+### Bug Fixes
+
+* **core:** redact email addresses before the error reporter sends an event ([#515](https://github.com/lifekit-hq/lifekit-common/issues/515)) ([3c78b9a](https://github.com/lifekit-hq/lifekit-common/commit/3c78b9ada694f541bebde5f3c563d93cb16dd812))
+* **ui:** hold a fill split page's list and pane to the screen ([#514](https://github.com/lifekit-hq/lifekit-common/issues/514)) ([e48a5e7](https://github.com/lifekit-hq/lifekit-common/commit/e48a5e737bbf542452ae2c46aadfddceb5c1f77c))
+
 ## [7.3.0](https://github.com/lifekit-hq/lifekit-common/compare/v7.2.0...v7.3.0) (2026-12-29)
 
 
