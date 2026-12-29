@@ -1,5 +1,21 @@
 # Changelog
 
+## [7.3.0](https://github.com/lifekit-hq/lifekit-common/compare/v7.2.0...v7.3.0) (2026-12-29)
+
+
+### Features
+
+* **core:** add provideLifekitErrors for one shared error story ([#512](https://github.com/lifekit-hq/lifekit-common/issues/512)) ([ccf830b](https://github.com/lifekit-hq/lifekit-common/commit/ccf830b9c88ad4a2a1001a7c23877182ed061440))
+* **core:** add shared browser error reporter ([#504](https://github.com/lifekit-hq/lifekit-common/issues/504)) ([38c268c](https://github.com/lifekit-hq/lifekit-common/commit/38c268c5e170c36b203d7aaaa48b67c241337363))
+* **tokens:** warn on a black-translucent iOS status bar in the drift check ([#503](https://github.com/lifekit-hq/lifekit-common/issues/503)) ([4226b21](https://github.com/lifekit-hq/lifekit-common/commit/4226b21aaf883bb1548fe1b50df2fe93cdac07a4))
+* **ui:** add a list-and-pane page and a PC title bar ([#507](https://github.com/lifekit-hq/lifekit-common/issues/507)) ([4bbaf28](https://github.com/lifekit-hq/lifekit-common/commit/4bbaf28c40205a76b8896e1ef8dc67c9fd1db8f2))
+
+
+### Bug Fixes
+
+* run the tests on Windows in CI and fix the failures only Windows had ([#484](https://github.com/lifekit-hq/lifekit-common/issues/484)) ([ed1951d](https://github.com/lifekit-hq/lifekit-common/commit/ed1951d686d312827cd8027d4d4b4991a968f9da))
+* **tokens:** draw Ukrainian in Commissioner beside Instrument Sans ([#505](https://github.com/lifekit-hq/lifekit-common/issues/505)) ([09efa0f](https://github.com/lifekit-hq/lifekit-common/commit/09efa0f9b3105fbe2933dc985271b6972b161e34))
+
 ## [7.2.0](https://github.com/lifekit-hq/lifekit-common/compare/v7.1.1...v7.2.0) (2026-12-26)
 
 
