@@ -17,20 +17,36 @@ interface Box {
   height: number;
 }
 
+/**
+ * The plot's box once it holds still. Chart.js sizes the canvas to its holder through a
+ * ResizeObserver, a frame or more after the holder's own layout changes, so a canvas box that holds
+ * for two frames can still be the old size: a busy runner measured the 768px canvas just before it
+ * shrank to its 734px holder, and the crosshair held Jan 9 instead of Jan 5. The box counts only
+ * once the canvas fills its holder.
+ */
 async function settledBox(page: Page, canvas: Locator): Promise<Box> {
   const frame = (): Promise<void> =>
     page.evaluate(() => new Promise<void>(done => requestAnimationFrame(() => done())));
-  let previous = await canvas.boundingBox();
+  const read = (): Promise<{plot: Box; holder: Box}> =>
+    canvas.evaluate(el => {
+      const box = (r: DOMRect): Box => ({x: r.x, y: r.y, width: r.width, height: r.height});
+      return {
+        plot: box(el.getBoundingClientRect()),
+        holder: box((el.parentElement ?? el).getBoundingClientRect()),
+      };
+    });
+  let previous = await read();
   for (let attempt = 0; attempt < SETTLE_FRAMES; attempt++) {
     await frame();
     await frame();
-    const next = await canvas.boundingBox();
-    if (next && previous && JSON.stringify(next) === JSON.stringify(previous)) {
-      return next;
+    const next = await read();
+    const plot = JSON.stringify(next.plot);
+    if (plot === JSON.stringify(next.holder) && plot === JSON.stringify(previous.plot)) {
+      return next.plot;
     }
     previous = next;
   }
-  throw new Error('the price plot never settled');
+  throw new Error('the price plot never settled into its holder');
 }
 
 function priceRoute(name: string, story: string, scrub: boolean): BaselineRoute {
@@ -45,7 +61,7 @@ function priceRoute(name: string, story: string, scrub: boolean): BaselineRoute 
       if (scrub) {
         const canvas = page.locator('[data-price-golden] canvas').first();
         // The plot resizes as fonts load and the layout settles; the crosshair maps the pointer to
-        // a date through the box, so measure only once the box is the same across two frames.
+        // a date through the box, so measure only once it has settled into its holder.
         await page.evaluate(() => document.fonts.ready);
         const box = await settledBox(page, canvas);
         await page.mouse.move(box.x + box.width * SCRUB_FRACTION, box.y + box.height * 0.6);
