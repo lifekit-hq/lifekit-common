@@ -22,6 +22,12 @@ export interface NavItem {
    * phone tab bar ignores it. The rail has no room for words, so it draws a divider in its place.
    */
   group?: string;
+  /**
+   * One short fact about the page ("12 names", "1 to review"), drawn on the phone's More page as a
+   * second line under its name. A function, as `badge` is, so a signal keeps it current; null or
+   * an empty string draws no line. The sidebar and the tab bar have no room for it and ignore it.
+   */
+  fact?: () => string | null;
 }
 
 /** One line of the sidebar's nav: an item, and the group heading that starts a new run before it. */

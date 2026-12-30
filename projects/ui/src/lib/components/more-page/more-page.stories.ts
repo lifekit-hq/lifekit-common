@@ -98,6 +98,31 @@ export const WhatsNewUnreadDark: Story = {
   globals: {...PHONE, theme: 'dark'},
 };
 
+/**
+ * Pages that say one useful fact each (`NavItem.fact`): a count, a cost or a state as a second
+ * line under the name. A page without one keeps its single line, as in Default.
+ */
+export const WithFacts: Story = {
+  args: {
+    items: [
+      {label: 'Home', icon: 'House', route: '/dashboard'},
+      {label: 'Accounts', icon: 'Building2', route: '/accounts'},
+      {label: 'Transactions', icon: 'ArrowLeftRight', route: '/transactions'},
+      {label: 'Alerts', icon: 'Bell', route: '/alerts', badge: () => UNREAD_ALERTS},
+      {label: 'Monthly estimates', icon: 'Zap', route: '/budgets', fact: () => 'On track'},
+      {
+        label: 'Subscriptions',
+        icon: 'Repeat',
+        route: '/subscriptions',
+        fact: () => '€142.37 a month',
+      },
+      {label: 'Watchlist', icon: 'Eye', route: '/watchlist', fact: () => '12 names'},
+      {label: 'Decisions', icon: 'ListChecks', route: '/decisions', fact: () => '1 to review'},
+    ],
+    tabRoutes: ['/dashboard', '/accounts', '/transactions', '/alerts'],
+  },
+};
+
 /** An account that is only a label and items has no identity row. */
 export const NoIdentity: Story = {
   args: {account: {label: 'AL', menuItems: accountMenu({settingsRoute: '/settings'})}},

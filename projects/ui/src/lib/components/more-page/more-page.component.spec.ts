@@ -1,3 +1,4 @@
+import {signal} from '@angular/core';
 import {type ComponentFixture, TestBed} from '@angular/core/testing';
 import {provideRouter, Router} from '@angular/router';
 import {beforeEach, describe, expect, it, vi} from 'vitest';
@@ -80,6 +81,58 @@ describe('MorePageComponent', () => {
     expect(section('nav')?.querySelector('.cmn-badge-indicator')?.textContent?.trim()).toBe(
       `${UNREAD}`
     );
+  });
+
+  describe('fact line', () => {
+    // finance-sentry's More list gives a page one fact under its name: a cost, a count or a state.
+    const watchlistFact = signal<string | null>('12 names');
+    const FACT_ITEMS: NavItem[] = [
+      ...ITEMS.slice(0, 4),
+      {
+        label: 'Subscriptions',
+        icon: 'Repeat',
+        route: '/subscriptions',
+        fact: () => '€142.37 a month',
+      },
+      {label: 'Watchlist', icon: 'Eye', route: '/watchlist', fact: watchlistFact},
+      {label: 'Rules', icon: 'ListFilter', route: '/rules'},
+    ];
+
+    /** Each line of a nav row's text column, top to bottom. */
+    const lines = (route: string): string[] =>
+      Array.from(
+        section('nav')?.querySelector(`a[href="${route}"] cmn-list-item-row .min-w-0`)?.children ??
+          []
+      ).map(el => el.textContent?.trim() ?? '');
+
+    beforeEach(() => {
+      watchlistFact.set('12 names');
+      fixture.componentRef.setInput('items', FACT_ITEMS);
+      fixture.detectChanges();
+    });
+
+    it("should show a page's fact as a line under its name", () => {
+      expect(lines('/subscriptions')).toEqual(['Subscriptions', '€142.37 a month']);
+      expect(lines('/watchlist')).toEqual(['Watchlist', '12 names']);
+    });
+
+    it('should leave a page without a fact as its name alone', () => {
+      expect(lines('/rules')).toEqual(['Rules']);
+    });
+
+    it('should follow a fact as it changes, and drop the line when it is empty', () => {
+      watchlistFact.set('13 names');
+      fixture.detectChanges();
+      expect(lines('/watchlist')).toEqual(['Watchlist', '13 names']);
+
+      watchlistFact.set('');
+      fixture.detectChanges();
+      expect(lines('/watchlist')).toEqual(['Watchlist']);
+
+      watchlistFact.set(null);
+      fixture.detectChanges();
+      expect(lines('/watchlist')).toEqual(['Watchlist']);
+    });
   });
 
   it('should leave the nav card out when every item is a tab', () => {
