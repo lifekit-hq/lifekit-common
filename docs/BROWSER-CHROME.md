@@ -488,3 +488,11 @@ check compares against ship in the package (`icons/lucide-icons.json`), written 
 generator as `lucide-icon-set.ts`, so the two cannot disagree; `npm run check:icons` fails CI when
 either is stale. A quoted string that happens to equal an icon name (a label `'Share'`) counts as a
 use; it is only flagged when that name is outside the subset.
+
+Lucide renames icons and keeps the old name working in its own packages (`CheckCircle2` is now
+`CircleCheck`), but `<cmn-icon>` draws an old name only when the subset or the app registers that
+name. The check knows Lucide's old names too. Several are ordinary words (`'Home'` is a key, `'Edit'`
+a label), so an old name counts only as the value of a key or attribute whose name contains `icon`
+(`icon="CheckCircle2"`, `[icon]="'AlertCircle'"`, `leadingIcon: 'Edit'`) or of `name=`
+(`<cmn-icon name="Home">`). Its finding names the current name; use that, or list the old name in
+`consumers.json`, which registers it drawn with the icon it was renamed to.

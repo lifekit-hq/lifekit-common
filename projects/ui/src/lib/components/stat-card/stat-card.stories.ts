@@ -107,7 +107,7 @@ export const AllCards: Story = {
         <cmn-stat-card label="Total Wealth" value="$1,420,892.12" [delta]="4.2" deltaLabel="+4.2% this month" icon="Wallet" />
         <cmn-stat-card label="Banks" value="$412,050.00" [delta]="1.8" deltaLabel="+1.8%" icon="Building2" />
         <cmn-stat-card label="Crypto" value="$84,320.45" [delta]="-2.1" deltaLabel="-2.1%" icon="Bitcoin" />
-        <cmn-stat-card label="Brokerage" value="$924,521.67" [delta]="1.8" deltaLabel="+1.8%" icon="BarChart2" />
+        <cmn-stat-card label="Brokerage" value="$924,521.67" [delta]="1.8" deltaLabel="+1.8%" icon="ChartNoAxesColumn" />
       </div>
     `,
   }),
