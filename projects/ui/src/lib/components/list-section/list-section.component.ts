@@ -23,10 +23,21 @@ const HEADING_CLASSES =
   'max-md:sticky max-md:top-[var(--cmn-sticky-top,0px)] max-md:z-10';
 
 /**
+ * Clips the rows to the card's rounded corners. A row's fill reaches the card's edges (a swipe row's
+ * opaque surface and its trays, a hover or selected tint), and unclipped its square corners are drawn
+ * over the card's rounded border. The clip is a box inside the card's border that takes the card's
+ * own radius, so it follows a preset's radius and never reaches the border. `overflow-clip`, not
+ * `overflow-hidden`: the box is not a scroll container, so focus or `scrollIntoView` never scroll
+ * the rows inside it.
+ */
+const ROWS_CLIP_CLASSES = 'overflow-clip rounded-[inherit]';
+
+/**
  * A group of rows under a heading: one day of transactions, one status of alerts. The heading
  * names the section (`section` labelled by the heading text, not its aside) and, on a phone, sticks under the top bar while
  * its rows scroll past; the next section's heading pushes it out. The rows sit in an unpadded
- * `cmn-card` (`padding="none"`), so each row draws its own padding and dividers.
+ * `cmn-card` (`padding="none"`), so each row draws its own padding and dividers, clipped to the
+ * card's rounded corners.
  *
  * Project a trailing summary (a day's total, a count) with the `cmnListSectionAside` attribute;
  * it sits at the heading's end. Set `card` to false when the rows bring their own container.
@@ -48,7 +59,9 @@ const HEADING_CLASSES =
       </h2>
       <ng-template #rows><ng-content /></ng-template>
       @if (card()) {
-        <cmn-card padding="none"><ng-container *ngTemplateOutlet="rows" /></cmn-card>
+        <cmn-card padding="none">
+          <div [class]="rowsClipClasses"><ng-container *ngTemplateOutlet="rows" /></div>
+        </cmn-card>
       } @else {
         <ng-container *ngTemplateOutlet="rows" />
       }
@@ -62,4 +75,5 @@ export class ListSectionComponent {
 
   protected readonly headingId = inject(_IdGenerator).getId('cmn-list-section-');
   protected readonly headingClasses = HEADING_CLASSES;
+  protected readonly rowsClipClasses = ROWS_CLIP_CLASSES;
 }

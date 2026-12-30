@@ -184,3 +184,38 @@ test.describe(`rich list row swipe ${PHONE.width}x${PHONE.height}`, () => {
     await expect.poll(() => surfaceX(page, 0)).toBe(0);
   });
 });
+
+/**
+ * A point just inside each corner of the card's border: on a row with square corners, and outside
+ * a row clipped to the card's rounded corners (the card's radius is far larger than this).
+ */
+const CORNER_INSET_PX = 1.5;
+
+// A list card's swipe rows stay inside its rounded corners. A swipe row's surface is opaque, and its
+// square corners were drawn over the card's rounded border at all four corners. Hit testing follows
+// the same clip as painting, so a row found at a corner point is a row drawn there.
+test.describe(`swipe rows in a list card ${PHONE.width}x${PHONE.height}`, () => {
+  test.use({viewport: PHONE, hasTouch: true, isMobile: true});
+
+  test.beforeEach(async ({page}) => {
+    await openStory(page, 'lists-golden--matrix', 'light', '[data-lists-golden]');
+  });
+
+  test('no row reaches past the rounded corners of its card', async ({page}) => {
+    const card = page.locator('section[aria-labelledby="g-swipe"] cmn-card > div');
+    await card.scrollIntoViewIfNeeded();
+    const rowAtCorners = await card.evaluate((el, inset) => {
+      const box = el.getBoundingClientRect();
+      const corners: [number, number][] = [
+        [box.left + inset, box.top + inset],
+        [box.right - inset, box.top + inset],
+        [box.left + inset, box.bottom - inset],
+        [box.right - inset, box.bottom - inset],
+      ];
+      return corners.map(
+        ([x, y]) => !!document.elementFromPoint(x, y)?.closest('cmn-list-item-row')
+      );
+    }, CORNER_INSET_PX);
+    expect(rowAtCorners).toEqual([false, false, false, false]);
+  });
+});
