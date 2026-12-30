@@ -1,5 +1,12 @@
 # Changelog
 
+## [7.4.0](https://github.com/lifekit-hq/lifekit-common/compare/v7.3.2...v7.4.0) (2026-12-30)
+
+
+### Features
+
+* **ui:** show a short fact under a page's name on the More page ([#521](https://github.com/lifekit-hq/lifekit-common/issues/521)) ([a291580](https://github.com/lifekit-hq/lifekit-common/commit/a2915802943ddfd0968168e0e1daff60b14013f7))
+
 ## [7.3.2](https://github.com/lifekit-hq/lifekit-common/compare/v7.3.1...v7.3.2) (2026-12-30)
 
 
