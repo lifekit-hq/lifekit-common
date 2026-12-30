@@ -102,7 +102,7 @@ jobs:
       # workflow token, never `secrets.token`: that one only has to push, and a caller needs no extra secret.
       NODE_AUTH_TOKEN: ${{ github.token }}
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # The branch itself, not the pull request's merge commit: the baselines are committed to it.
           ref: ${{ env.BRANCH }}
@@ -167,7 +167,7 @@ jobs:
           echo "base=$(jq -r .baseRefOid <<<"$pr")" >> "$GITHUB_OUTPUT"
       - name: Take the report action
         if: steps.pr.outputs.number != ''
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: lifekit-hq/lifekit-common
           ref: ${{ inputs.lifekit-common-ref }}
