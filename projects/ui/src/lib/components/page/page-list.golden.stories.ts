@@ -261,11 +261,14 @@ const FEED_DAYS: readonly FeedDay[] = [
   },
 ];
 
-/** The feed's filters, one group of chips per facet. */
+/**
+ * The feed's filters, one group of chips per facet. No label is a Lucide icon name (such as Info,
+ * Home or Car): the icon-set generator ships every quoted Lucide name in the library's sources.
+ */
 const FILTER_GROUPS: readonly {readonly heading: string; readonly options: readonly string[]}[] = [
-  {heading: 'Severity', options: ['Error', 'Warning', 'Info']},
+  {heading: 'Severity', options: ['Error', 'Warning', 'Notice']},
   {heading: 'Status', options: ['Unread', 'Read']},
-  {heading: 'Area', options: ['Home', 'Car', 'Health', 'Bills', 'Family', 'Travel']},
+  {heading: 'Area', options: ['Household', 'Motoring', 'Health', 'Bills', 'Family', 'Travel']},
 ];
 
 /**
