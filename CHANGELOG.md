@@ -1,5 +1,13 @@
 # Changelog
 
+## [7.3.2](https://github.com/lifekit-hq/lifekit-common/compare/v7.3.1...v7.3.2) (2026-12-30)
+
+
+### Bug Fixes
+
+* **core:** redact ungrouped decimal amounts before the error reporter sends an event ([#520](https://github.com/lifekit-hq/lifekit-common/issues/520)) ([b43d668](https://github.com/lifekit-hq/lifekit-common/commit/b43d668be3231f490eaa29989671913ffe4ced1d))
+* **ui:** draw the PC title bar's heading in the Title role ([#518](https://github.com/lifekit-hq/lifekit-common/issues/518)) ([855df0c](https://github.com/lifekit-hq/lifekit-common/commit/855df0ca07deca6e0c830f722d7d47519872b12e))
+
 ## [7.3.1](https://github.com/lifekit-hq/lifekit-common/compare/v7.3.0...v7.3.1) (2026-12-29)
 
 
