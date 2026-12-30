@@ -23,12 +23,13 @@ const ROW_CLASSES =
   'focus-visible:ring-border-focus disabled:cursor-not-allowed disabled:opacity-60';
 
 /**
- * The phone's More tab: the nav items that did not fit the tab bar, then the account (identity,
- * the account menu's items, Sign out) and the app version. It is a routed page template like
- * `cmn-page`: it roots on `<cmn-page kind="list">`, so the large title (the route's `data.title`),
- * the gutter and the section rhythm come from the template, and the app puts it on the route (or
- * roots a wrapper component on it) with no wrapper of its own. The app declares it as the
- * `moreRoute` page and binds the same `account` and `navItems` it gives `cmn-app-layout`:
+ * The phone's More tab: the nav items that did not fit the tab bar (an item's `fact` as a second
+ * line under its name), then the account (identity, the account menu's items, Sign out) and the
+ * app version. It is a routed page template like `cmn-page`: it roots on `<cmn-page kind="list">`,
+ * so the large title (the route's `data.title`), the gutter and the section rhythm come from the
+ * template, and the app puts it on the route (or roots a wrapper component on it) with no wrapper
+ * of its own. The app declares it as the `moreRoute` page and binds the same `account` and
+ * `navItems` it gives `cmn-app-layout`:
  *
  * ```html
  * <cmn-more-page [items]="navItems" [account]="account()" [versionLabel]="version" (itemSelect)="onAccountItem($event)" />
@@ -57,7 +58,7 @@ const ROW_CLASSES =
         <cmn-card class="block" padding="none" data-more-section="nav">
           @for (item of overflow(); track item.route) {
             <a [routerLink]="item.route" [class]="rowClasses">
-              <cmn-list-item-row [label]="item.label">
+              <cmn-list-item-row [label]="item.label" [sublabel]="item.fact?.() || null">
                 <cmn-badge [count]="item.badge?.() ?? null" avatar status="error">
                   <cmn-icon [name]="item.icon" />
                 </cmn-badge>

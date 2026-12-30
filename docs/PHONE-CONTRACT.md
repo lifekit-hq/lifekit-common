@@ -179,8 +179,9 @@ protected readonly account: AppLayoutAccount = {
   an identity header, as text and not an item, at the top of the menu and on the More page. An
   account that passes only `label` and `menuItems` keeps the menu it had.
 - **`cmn-more-page`** is the page to declare for `moreRoute`: the overflow nav (`items`, with
-  `tabRoutes`), an account card with the identity, Settings and the extras, Sign out in a card of
-  its own, and `versionLabel`. It owns no sign-in. It is a routed page template like `cmn-page`:
+  `tabRoutes`; an item's `fact`, such as "12 names", is a second line under its name), an account
+  card with the identity, Settings and the extras, Sign out in a card of its own, and
+  `versionLabel`. It owns no sign-in. It is a routed page template like `cmn-page`:
   it roots on `<cmn-page kind="list">`, so the large title (the route's `data.title`), the gutter and
   the section rhythm come from the template, the screen check finds its `data-cmn-page` (C0 passes),
   and `lifekit/page-root` accepts a component whose template root is `<cmn-more-page>`. The app puts
