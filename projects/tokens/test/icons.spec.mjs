@@ -18,9 +18,9 @@ const OUTSIDE = ['Anchor', 'Rocket'];
 
 describe('the shipped subset', () => {
   it('is the one <cmn-icon> registers, and holds the icons basket was missing', () => {
-    const registered = [...readFileSync(UI_ICON_SET, 'utf8').matchAll(/^ {2}(\w+),$/gm)].map(
-      m => m[1]
-    );
+    const registered = [
+      ...readFileSync(UI_ICON_SET, 'utf8').matchAll(/^ {2}(\w+)(?:: \w+)?,$/gm),
+    ].map(m => m[1]);
     assert.deepEqual([...ICON_SUBSET].sort(), [...new Set(registered)].sort());
     for (const name of ['BadgePercent', 'WalletCards', 'Maximize2']) {
       assert.ok(ICON_SUBSET.has(name), name);
