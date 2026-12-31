@@ -375,6 +375,21 @@ function fakeEngine(name, json, code) {
   return path;
 }
 
+/** Resolves once `pid` no longer exists; a process the kernel is still tearing down counts as present. */
+async function waitUntilGone(pid, deadlineMs = 5000) {
+  const until = Date.now() + deadlineMs;
+  for (;;) {
+    try {
+      process.kill(pid, 0);
+    } catch (error) {
+      if (error.code === 'ESRCH') return;
+      throw error;
+    }
+    if (Date.now() > until) assert.fail(`process ${pid} is still running`);
+    await new Promise(resolve => setTimeout(resolve, 20));
+  }
+}
+
 describe('judgeUrl', () => {
   const viewport = {width: 390, height: 844};
 
@@ -437,6 +452,31 @@ describe('judgeUrl', () => {
     );
     const pid = Number(readFileSync(pidFile, 'utf8'));
     assert.throws(() => process.kill(pid, 0), {code: 'ESRCH'});
+  });
+
+  it('kills the children a hung judge started at its timeout, not only the judge', async () => {
+    // The engine starts a child of its own, as Chromium does, and writes both pids before it hangs.
+    // The child shares the engine's process group, so the kill at the bound reaches it too.
+    const pidFile = join(scratch, 'hung-children.pid');
+    const engine = join(scratch, 'hung-children.mjs');
+    writeFileSync(
+      engine,
+      [
+        "import {spawn} from 'node:child_process';",
+        "import {writeFileSync} from 'node:fs';",
+        "const child = spawn(process.execPath, ['-e', 'setInterval(() => {}, 1000)'], {stdio: 'ignore'});",
+        `writeFileSync(${JSON.stringify(pidFile)}, [process.pid, child.pid].join(' '));`,
+        'setInterval(() => {}, 1000);',
+      ].join('\n')
+    );
+    await assert.rejects(
+      judgeUrl({engine, url: 'http://x/tree', viewport, browser: 'b', env: {}, timeout: 3000}),
+      /design judge did not finish on http:\/\/x\/tree within 3s, so it was killed/
+    );
+    const [judgePid, childPid] = readFileSync(pidFile, 'utf8').split(' ').map(Number);
+    assert.throws(() => process.kill(judgePid, 0), {code: 'ESRCH'});
+    // The child is no longer the judge's to reap, so its exit is awaited, not checked at once.
+    await waitUntilGone(childPid);
   });
 
   it('runs an engine that is not a Node script as it is, with the verb first', async () => {
