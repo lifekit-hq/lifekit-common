@@ -2,10 +2,18 @@ import {type OverlayRef} from '@angular/cdk/overlay';
 import {provideHttpClient, withXhr} from '@angular/common/http';
 import {provideHttpClientTesting} from '@angular/common/http/testing';
 import {type ComponentFixture, TestBed} from '@angular/core/testing';
-import {beforeEach, describe, expect, it, vi} from 'vitest';
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 
 import {CmnDrawerContainerComponent} from './drawer-container.component';
 import {CmnDrawerRef} from './drawer-ref';
+
+// The CDK container binds `id` from its config, clearing the `rootN` id TestBed's teardown finds
+// hosts by, so each host would stay in the page the next spec files run in.
+const hosts: HTMLElement[] = [];
+
+afterEach(() => {
+  hosts.splice(0).forEach(host => host.remove());
+});
 
 describe('CmnDrawerContainerComponent', () => {
   let fixture: ComponentFixture<CmnDrawerContainerComponent>;
@@ -27,6 +35,7 @@ describe('CmnDrawerContainerComponent', () => {
     }).compileComponents();
 
     fixture = TestBed.createComponent(CmnDrawerContainerComponent);
+    hosts.push(fixture.nativeElement as HTMLElement);
   });
 
   function closeButton(): HTMLButtonElement | null {
@@ -100,7 +109,7 @@ describe('CmnDrawerContainerComponent', () => {
     expect(spy).toHaveBeenCalledTimes(1);
   });
 
-  it('exposes a portal outlet for the service to attach content into', () => {
+  it('exposes the portal outlet the drawer content is attached into', () => {
     fixture.detectChanges();
     expect(fixture.componentInstance.portalOutlet()).toBeTruthy();
   });
@@ -130,6 +139,7 @@ describe('CmnDrawerContainerComponent as a bottom sheet', () => {
     }).compileComponents();
 
     fixture = TestBed.createComponent(CmnDrawerContainerComponent);
+    hosts.push(fixture.nativeElement as HTMLElement);
     fixture.componentInstance.sheet.set(true);
     fixture.detectChanges();
     host = fixture.nativeElement as HTMLElement;
