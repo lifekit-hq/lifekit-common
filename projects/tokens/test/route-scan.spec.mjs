@@ -419,6 +419,26 @@ describe('judgeUrl', () => {
     );
   });
 
+  it('kills a judge that hangs at its timeout, names the timeout, and leaves no process behind', async () => {
+    // The judge writes its pid first, so the test can prove the process is gone once the scan fails.
+    const pidFile = join(scratch, 'hung.pid');
+    const engine = join(scratch, 'hung.mjs');
+    writeFileSync(
+      engine,
+      [
+        "import {writeFileSync} from 'node:fs';",
+        `writeFileSync(${JSON.stringify(pidFile)}, String(process.pid));`,
+        'setInterval(() => {}, 1000);',
+      ].join('\n')
+    );
+    await assert.rejects(
+      judgeUrl({engine, url: 'http://x/hang', viewport, browser: 'b', env: {}, timeout: 3000}),
+      /design judge did not finish on http:\/\/x\/hang within 3s, so it was killed/
+    );
+    const pid = Number(readFileSync(pidFile, 'utf8'));
+    assert.throws(() => process.kill(pid, 0), {code: 'ESRCH'});
+  });
+
   it('runs an engine that is not a Node script as it is, with the verb first', async () => {
     // Node itself, run as the engine, takes `detect` for the script it should load and exits 1.
     await assert.rejects(

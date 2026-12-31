@@ -72,7 +72,9 @@ scan phone` and `route scan desktop`), sets the viewport from `SCREEN_VIEWPORTS`
 `colorScheme`, and pins the zone to UTC and the locale to `en-US`. Route options are the baselines'
 `name`, `url` (a string, or a function of `{size, scheme}` when the URL carries the scheme),
 `prepare` and `ready`. `sizes` and `schemes` on the call narrow the matrix; `timeout` bounds the
-settle (default 30s); one route, size and scheme may take two minutes in all.
+settle (default 30s); one route, size and scheme may take two minutes in all. The design judge is
+killed after 60s (`DESIGN_JUDGE_TIMEOUT_MS`), so a hung judge fails its route by name instead of
+running on past the test.
 
 The scheme is emulated with `colorScheme`, which the live page and axe see. The design judge does
 not: it reads the frozen DOM in a Chromium of its own, with no colour-scheme preference. So an app

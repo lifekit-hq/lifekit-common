@@ -39,6 +39,11 @@ const FINDINGS_EXIT = 2;
 const NODE_SCRIPT = /\.[cm]?js$/i;
 /** One route, size and scheme: the freeze, the judge and axe. */
 export const ROUTE_SCAN_TIMEOUT_MS = 120_000;
+/**
+ * The longest the design judge may run on one document. Below the route's own budget, so a hung
+ * judge is killed and named as such, not left running behind a test that has already failed.
+ */
+export const DESIGN_JUDGE_TIMEOUT_MS = 60_000;
 const SETTLE_TIMEOUT_MS = 30_000;
 
 const run = promisify(execFile);
@@ -144,7 +149,14 @@ export function blockingAxeViolations(violations, route, exceptions = []) {
  * Asks the engine to judge the document served at `url`. The engine exits 2 when it found something
  * and 0 when it did not; any other exit is a failed scan, not a clean one.
  */
-export async function judgeUrl({engine, url, viewport, browser, env = process.env}) {
+export async function judgeUrl({
+  engine,
+  url,
+  viewport,
+  browser,
+  env = process.env,
+  timeout = DESIGN_JUDGE_TIMEOUT_MS,
+}) {
   const args = [
     'detect',
     '--json',
@@ -166,9 +178,16 @@ export async function judgeUrl({engine, url, viewport, browser, env = process.en
     const {stdout} = await run(command, [...leading, ...args], {
       env: childEnv,
       maxBuffer: 64 * 1024 * 1024,
+      timeout,
+      killSignal: 'SIGKILL',
     });
     return JSON.parse(stdout);
   } catch (error) {
+    if (error.killed) {
+      throw new Error(
+        `route scan: the design judge did not finish on ${url} within ${timeout / 1000}s, so it was killed`
+      );
+    }
     if (error.code !== FINDINGS_EXIT) {
       throw new Error(
         `route scan: the design judge failed on ${url} (exit ${error.code}): ${error.stderr ?? error.message}`
