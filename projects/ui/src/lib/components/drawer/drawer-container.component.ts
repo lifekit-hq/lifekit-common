@@ -42,7 +42,10 @@ export type CmnSheetStop = 'half' | 'full';
     '[style.transform]': 'dragTransform()',
   },
   template: `
-    <div class="flex h-full min-h-0 flex-1 flex-col bg-surface-card" style="min-width: 0">
+    <div
+      class="cmn-drawer-shell flex h-full min-h-0 flex-1 flex-col bg-surface-card"
+      style="min-width: 0"
+    >
       <div
         [class.touch-none]="sheet()"
         (pointercancel)="onDragCancel()"

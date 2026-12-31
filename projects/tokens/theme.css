@@ -816,12 +816,19 @@ cmn-drawer-container.cmn-drawer--sheet {
   height: auto;
   max-height: 50vh;
   max-height: 50dvh;
-  overflow: hidden;
+  transform: translateY(100%);
+}
+
+/* The shell inside the host draws the sheet, as the dialog's shell does: its fill, its rounded top
+   and the strip over the home indicator. The host stays unfilled and clips nothing. The route
+   scan's design judge reads a filled host whose shell runs to its bottom edge as cramped padding,
+   and an overflow-hidden host as clipping any positioned element (a visually hidden label, a
+   corner button) that the scrolled body holds below the sheet's edge. The shell's fill follows its
+   radius, so the corners need no clip. */
+cmn-drawer-container.cmn-drawer--sheet .cmn-drawer-shell {
   border-top-left-radius: var(--cmn-radius-surface);
   border-top-right-radius: var(--cmn-radius-surface);
-  background-color: var(--color-surface-card);
   padding-bottom: env(safe-area-inset-bottom, 0);
-  transform: translateY(100%);
 }
 
 cmn-drawer-container.cmn-drawer--sheet.cmn-drawer--open {

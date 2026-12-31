@@ -234,6 +234,17 @@ below the fold, such as a dossier with a chart and long lists. They no longer se
 the frame is pinned to the viewport and `main` is the only scroller, so the shell clips nothing and
 an app needs no exception for it.
 
+A bottom sheet whose body scrolls is scanned too: `Templates/List` has a `WithFilters` state, the
+feed with its filter bar's sheet open, a bottom sheet on a phone and a side drawer from 768px. Its
+groups of chips push the body past the half stop, so the date fields' visually hidden labels lie
+below the sheet's edge. The drawer's host used to draw the sheet (its fill and rounded top) and clip
+it with `overflow: hidden`, and the judge read it twice on every sheet with a body taller than its
+stop, such as an app's product catalogue: `cramped-padding` on the filled host, whose shell runs to
+its bottom edge, and `clipped-overflow-container` on the host, for any positioned element the body
+holds below that edge. The sheet is now drawn by the drawer's shell (`cmn-drawer-shell`: the fill, the
+rounded top and the strip over the home indicator), as the dialog's shell draws its own, and the
+host neither fills nor clips. It looks the same, and an app needs no exception for a sheet.
+
 It takes **no exceptions**: a finding on a golden is a defect of a component, a token or a template,
 and is fixed there. The first run found two on `Templates/Settings`, both fixed in the library:
 

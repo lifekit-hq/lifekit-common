@@ -53,8 +53,7 @@
       "rule": "cramped-padding",
       "stories": [
         "primitives-code-block--capped-height",
-        "components-datatable--many-rows-scrolling",
-        "components-drawer--bottom-sheet-*"
+        "components-datatable--many-rows-scrolling"
       ],
       "reason": "Detector false positive: text clipped at the edge of a scroll box is read as missing padding."
     },

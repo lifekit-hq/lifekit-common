@@ -1,11 +1,22 @@
-import {ChangeDetectionStrategy, Component, CUSTOM_ELEMENTS_SCHEMA, signal} from '@angular/core';
+import {
+  afterNextRender,
+  ChangeDetectionStrategy,
+  Component,
+  CUSTOM_ELEMENTS_SCHEMA,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
+import {ActivatedRoute} from '@angular/router';
 import {LkInfiniteList} from '@lifekit-hq/elements';
 import {applicationConfig, type Meta, type StoryObj} from '@storybook/angular';
 
 import {AlertItemComponent, type AlertItemSeverity} from '../alert-item/alert-item.component';
 import {ButtonComponent} from '../button/button.component';
 import {CheckboxComponent} from '../checkbox/checkbox.component';
-import {FilterBarComponent} from '../filter-bar/filter-bar.component';
+import {ChipComponent} from '../chip/chip.component';
+import {DateRangeComponent} from '../date-range/date-range.component';
+import {FilterBarComponent, FilterBarSheetDirective} from '../filter-bar/filter-bar.component';
 import {InputComponent} from '../input/input.component';
 import {
   type CmnRowSwipeAction,
@@ -251,16 +262,31 @@ const FEED_DAYS: readonly FeedDay[] = [
 ];
 
 /**
+ * The feed's filters, one group of chips per facet. No label is a Lucide icon name (such as Info,
+ * Home or Car): the icon-set generator ships every quoted Lucide name in the library's sources.
+ */
+const FILTER_GROUPS: readonly {readonly heading: string; readonly options: readonly string[]}[] = [
+  {heading: 'Severity', options: ['Error', 'Warning', 'Notice']},
+  {heading: 'Status', options: ['Unread', 'Read']},
+  {heading: 'Area', options: ['Household', 'Motoring', 'Health', 'Bills', 'Family', 'Travel']},
+];
+
+/**
  * The golden feed screen: a filter bar above an endless, day-grouped feed of flat alert rows on
  * `cmn-page kind="list" fill`, as finance-sentry's alerts lay it out. The feed is the one scroller
  * (`cmn-page-scroll`), and each row is a flat, openable alert item: the item opens itself, so the
- * page lays no positioned button over its rows.
+ * page lays no positioned button over its rows. With `filters` on its route the page opens the
+ * filter bar's sheet as it loads: a bottom sheet on a phone, a side drawer from md up.
  */
 @Component({
   selector: 'cmn-golden-alerts-page',
   imports: [
     AlertItemComponent,
+    ButtonComponent,
+    ChipComponent,
+    DateRangeComponent,
     FilterBarComponent,
+    FilterBarSheetDirective,
     ListSectionComponent,
     PageComponent,
     PageScrollComponent,
@@ -269,7 +295,33 @@ const FEED_DAYS: readonly FeedDay[] = [
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   template: `
     <cmn-page fill>
-      <cmn-filter-bar [(query)]="query" placeholder="Search alerts" searchLabel="Search alerts" />
+      <cmn-filter-bar [(query)]="query" placeholder="Search alerts" searchLabel="Search alerts">
+        <ng-template cmnFilterBarSheet let-close="close">
+          <div class="flex flex-col gap-cmn-6 px-cmn-6 pt-cmn-4 pb-cmn-6">
+            @for (group of groups; track group.heading) {
+              <section class="flex flex-col gap-cmn-2">
+                <h3 class="text-cmn-sm font-medium text-text-primary">{{ group.heading }}</h3>
+                <div
+                  [attr.aria-label]="group.heading"
+                  class="flex flex-wrap gap-cmn-2"
+                  role="group"
+                >
+                  @for (option of group.options; track option) {
+                    <cmn-chip [selected]="chosen().has(option)" (clicked)="toggle(option)">
+                      {{ option }}
+                    </cmn-chip>
+                  }
+                </div>
+              </section>
+            }
+            <section class="flex flex-col gap-cmn-2">
+              <h3 class="text-cmn-sm font-medium text-text-primary">Between</h3>
+              <cmn-date-range groupLabel="Between" fromLabel="From" toLabel="To" />
+            </section>
+            <cmn-button (clicked)="close()">Show results</cmn-button>
+          </div>
+        </ng-template>
+      </cmn-filter-bar>
       <cmn-page-scroll label="Alerts">
         <lk-infinite-list class="block space-y-cmn-4" end-label="No more alerts">
           @for (day of days; track day.label) {
@@ -292,8 +344,31 @@ const FEED_DAYS: readonly FeedDay[] = [
   `,
 })
 class AlertsPageComponent {
+  private readonly filterBar = viewChild.required(FilterBarComponent);
+
   protected readonly days = FEED_DAYS;
+  protected readonly groups = FILTER_GROUPS;
   protected readonly query = signal('');
+  protected readonly chosen = signal<ReadonlySet<string>>(new Set());
+
+  constructor() {
+    const filters = inject(ActivatedRoute).snapshot.data['filters'] === true;
+    afterNextRender(() => {
+      if (filters) {
+        this.filterBar().openFilters();
+      }
+    });
+  }
+
+  protected toggle(option: string): void {
+    this.chosen.update(chosen => {
+      const next = new Set(chosen);
+      if (!next.delete(option)) {
+        next.add(option);
+      }
+      return next;
+    });
+  }
 }
 
 /**
@@ -354,6 +429,11 @@ const meta: Meta<GoldenShellComponent> = {
         {path: 'tasks', component: TasksPageComponent, data: {title: 'Tasks'}},
         {path: 'decisions', component: DecisionsPageComponent, data: {title: 'Decisions'}},
         {path: 'alerts', component: AlertsPageComponent, data: {title: 'Alerts'}},
+        {
+          path: 'alerts-filters',
+          component: AlertsPageComponent,
+          data: {title: 'Alerts', filters: true},
+        },
         {path: 'swipes', component: SwipePageComponent, data: {title: 'Swipes'}},
       ]),
     }),
@@ -394,6 +474,19 @@ export const DesktopWithAppChrome: Story = {globals: GOLDEN_DESKTOP, args: {appC
 export const PhoneWithFeed: Story = {globals: GOLDEN_PHONE, args: {start: '/alerts'}};
 
 export const DesktopWithFeed: Story = {globals: GOLDEN_DESKTOP, args: {start: '/alerts'}};
+
+/**
+ * The feed with its filters open: a bottom sheet on a phone whose body scrolls past the half stop,
+ * the date fields' visually hidden labels below its edge; a side drawer from md up. The sheet draws
+ * its fill and its rounded top on the drawer's shell and the host clips nothing, so the route scan
+ * reads no cramped padding and no clipped positioned child in it.
+ */
+export const PhoneWithFilters: Story = {globals: GOLDEN_PHONE, args: {start: '/alerts-filters'}};
+
+export const DesktopWithFilters: Story = {
+  globals: GOLDEN_DESKTOP,
+  args: {start: '/alerts-filters'},
+};
 
 /**
  * A list page led by body copy: a long paragraph above the rows reads inside the line-length
