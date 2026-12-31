@@ -787,10 +787,13 @@ cmn-dialog-container[data-presentation='action-sheet'].cmn-dialog--keyboard {
   height: 100%;
 }
 
+/* The drawer is a modal dialog and takes focus itself when it opens, so a screen reader reads its
+   title first. It is not a control, so it draws no focus ring; its buttons draw their own. */
 cmn-drawer-container {
   display: flex;
   flex-direction: column;
   height: 100%;
+  outline: none;
   transform: translateX(100%);
   transition: transform var(--cmn-duration-medium) var(--cmn-ease-expressive-decelerate);
 }

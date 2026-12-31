@@ -1,3 +1,5 @@
+import {_IdGenerator} from '@angular/cdk/a11y';
+import {CdkDialogContainer} from '@angular/cdk/dialog';
 import {CdkPortalOutlet} from '@angular/cdk/portal';
 import {
   AfterViewInit,
@@ -71,7 +73,7 @@ export type CmnSheetStop = 'half' | 'full';
         <div
           class="flex items-center justify-between border-b border-border-default px-cmn-6 py-cmn-4"
         >
-          <h2 class="text-cmn-md font-semibold text-text-primary">
+          <h2 [id]="titleId" class="text-cmn-md font-semibold text-text-primary">
             {{ title() }}
           </h2>
           <button [class]="closeClasses" (click)="drawerRef.close()" aria-label="Close drawer">
@@ -89,7 +91,7 @@ export type CmnSheetStop = 'half' | 'full';
     </div>
   `,
 })
-export class CmnDrawerContainerComponent implements AfterViewInit {
+export class CmnDrawerContainerComponent extends CdkDialogContainer implements AfterViewInit {
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly destroyRef = inject(DestroyRef);
   private state: DrawerState = 'entering';
@@ -114,6 +116,13 @@ export class CmnDrawerContainerComponent implements AfterViewInit {
 
   protected readonly closeClasses = CLOSE_CLASSES;
   protected readonly grabberClasses = GRABBER_CLASSES;
+  /** The title's id: the drawer, a modal dialog, takes its accessible name from its heading. */
+  protected readonly titleId = inject(_IdGenerator).getId('cmn-drawer-title-');
+
+  constructor() {
+    super();
+    this._addAriaLabelledBy(this.titleId);
+  }
 
   public get isOpen(): boolean {
     return this.state === 'open';

@@ -158,6 +158,9 @@ type Story = StoryObj<StoryDrawerLauncherComponent>;
 /**
  * Every drawer state: titled, untitled, a wider panel, a body long enough to
  * scroll under a fixed header, and one that ignores backdrop clicks and Escape.
+ * Each is a modal dialog named by its title: focus moves into it, Tab stays
+ * inside it, the page behind is hidden from screen readers, and focus returns to
+ * the button that opened it when it closes.
  */
 export const Playground: Story = {};
 
