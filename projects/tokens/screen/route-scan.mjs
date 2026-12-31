@@ -12,8 +12,7 @@
  * Like the rest of `screen/` it imports no Playwright: the app hands in its own `test` and
  * `expect`, and the page it is handed supplies the browser the judge renders in.
  */
-import {execFile} from 'node:child_process';
-import {promisify} from 'node:util';
+import {execFile, spawn} from 'node:child_process';
 
 import {resolveEngine} from './engine.mjs';
 import {freezeScreen, serveFrozen} from './freeze.mjs';
@@ -46,7 +45,8 @@ export const ROUTE_SCAN_TIMEOUT_MS = 120_000;
 export const DESIGN_JUDGE_TIMEOUT_MS = 60_000;
 const SETTLE_TIMEOUT_MS = 30_000;
 
-const run = promisify(execFile);
+/** The most the engine may print on stdout or stderr before it is killed as runaway output. */
+const MAX_OUTPUT_BYTES = 64 * 1024 * 1024;
 
 /**
  * Checks the accepted findings an app passes in: each names a rule, the routes it covers (route
@@ -174,27 +174,103 @@ export async function judgeUrl({
   // Windows starts only native executables, never a `#!` script, so an engine that is a Node script
   // (a stand-in judge, a wrapper) runs under this Node, the same way on every platform.
   const [command, leading] = NODE_SCRIPT.test(engine) ? [process.execPath, [engine]] : [engine, []];
+  let result;
   try {
-    const {stdout} = await run(command, [...leading, ...args], {
-      env: childEnv,
-      maxBuffer: 64 * 1024 * 1024,
-      timeout,
-      killSignal: 'SIGKILL',
-    });
-    return JSON.parse(stdout);
+    result = await runEngine(command, [...leading, ...args], {env: childEnv, timeout});
   } catch (error) {
-    if (error.killed) {
-      throw new Error(
-        `route scan: the design judge did not finish on ${url} within ${timeout / 1000}s, so it was killed`
-      );
-    }
-    if (error.code !== FINDINGS_EXIT) {
-      throw new Error(
-        `route scan: the design judge failed on ${url} (exit ${error.code}): ${error.stderr ?? error.message}`
-      );
-    }
-    return JSON.parse(error.stdout ?? '[]');
+    throw new Error(
+      `route scan: the design judge failed on ${url} (exit ${error.code}): ${error.message}`
+    );
   }
+  if (result.overflowed) {
+    throw new Error(
+      `route scan: the design judge wrote more than 64 MB on ${url}, so it was killed`
+    );
+  }
+  if (result.killed) {
+    throw new Error(
+      `route scan: the design judge did not finish on ${url} within ${timeout / 1000}s, so it was killed`
+    );
+  }
+  if (result.code === 0) return JSON.parse(result.stdout);
+  if (result.code === FINDINGS_EXIT) return JSON.parse(result.stdout);
+  throw new Error(
+    `route scan: the design judge failed on ${url} (exit ${result.code}): ${result.stderr}`
+  );
+}
+
+/**
+ * Runs the engine as the leader of its own process group, so a timeout kills the Chromium the
+ * engine started as well as the engine. Killing only the engine's pid leaves those children running
+ * behind a scan that has already failed. Windows has no process groups: `taskkill /T` takes the tree.
+ * Resolves with the exit code, or with `killed` set when the timeout fired first; rejects only when
+ * the engine could not start.
+ */
+function runEngine(command, args, {env, timeout}) {
+  const posix = process.platform !== 'win32';
+  return new Promise((resolve, reject) => {
+    const child = spawn(command, args, {
+      env,
+      detached: posix,
+      windowsHide: true,
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
+    const stdout = [];
+    const stderr = [];
+    let bytes = 0;
+    let killed = false;
+    let overflowed = false;
+    let finished = false;
+    const finish = code => {
+      if (finished) return;
+      finished = true;
+      clearTimeout(timer);
+      resolve({
+        code,
+        killed,
+        overflowed,
+        stdout: Buffer.concat(stdout).toString('utf8'),
+        stderr: Buffer.concat(stderr).toString('utf8'),
+      });
+    };
+    const killGroup = () => {
+      killed = true;
+      if (!posix) {
+        execFile('taskkill', ['/pid', String(child.pid), '/T', '/F'], () => {});
+        return;
+      }
+      try {
+        process.kill(-child.pid, 'SIGKILL');
+      } catch {
+        // The group has already exited, so there is nothing left to kill.
+      }
+      child.kill('SIGKILL');
+    };
+    const collect = chunks => chunk => {
+      bytes += chunk.length;
+      if (bytes > MAX_OUTPUT_BYTES) {
+        overflowed = true;
+        killGroup();
+        return;
+      }
+      chunks.push(chunk);
+    };
+    const timer = setTimeout(killGroup, timeout);
+    child.stdout.on('data', collect(stdout));
+    child.stderr.on('data', collect(stderr));
+    child.on('error', error => {
+      clearTimeout(timer);
+      if (finished) return;
+      finished = true;
+      reject(error);
+    });
+    // After a kill, the engine's exit is the signal to answer: a child that holds the pipes open
+    // would otherwise keep 'close' from firing. Its exit is also what reaps the engine's process.
+    child.on('exit', code => {
+      if (killed) finish(code);
+    });
+    child.on('close', code => finish(code));
+  });
 }
 
 /**

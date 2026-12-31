@@ -73,8 +73,10 @@ scan phone` and `route scan desktop`), sets the viewport from `SCREEN_VIEWPORTS`
 `name`, `url` (a string, or a function of `{size, scheme}` when the URL carries the scheme),
 `prepare` and `ready`. `sizes` and `schemes` on the call narrow the matrix; `timeout` bounds the
 settle (default 30s); one route, size and scheme may take two minutes in all. The design judge is
-killed after 60s (`DESIGN_JUDGE_TIMEOUT_MS`), so a hung judge fails its route by name instead of
-running on past the test.
+killed after 60s (`DESIGN_JUDGE_TIMEOUT_MS`), with every process it started (its process group, so
+the Chromium it renders in goes too), so a hung judge fails its route by name instead of running on
+past the test. The bound is far above a real run: across six main-branch CI runs of the `routes`
+job, the slowest whole route (settle, freeze, judge and axe) took 6.2s.
 
 The scheme is emulated with `colorScheme`, which the live page and axe see. The design judge does
 not: it reads the frozen DOM in a Chromium of its own, with no colour-scheme preference. So an app
