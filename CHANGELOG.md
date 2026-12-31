@@ -1,5 +1,17 @@
 # Changelog
 
+## [7.4.1](https://github.com/lifekit-hq/lifekit-common/compare/v7.4.0...v7.4.1) (2026-12-31)
+
+
+### Bug Fixes
+
+* **tokens:** kill the design judge's whole process group at its bound ([#530](https://github.com/lifekit-hq/lifekit-common/issues/530)) ([0b2784b](https://github.com/lifekit-hq/lifekit-common/commit/0b2784bdcd2ad7eadbf6c24fb6b7cee41e307106))
+* **tokens:** time out a hung design judge in the route scan ([#528](https://github.com/lifekit-hq/lifekit-common/issues/528)) ([04aa9f5](https://github.com/lifekit-hq/lifekit-common/commit/04aa9f5bbd325267cb6c271ec44fccae4813a63d))
+* **ui,tokens:** draw CheckCircle2, SearchX and Shield, and catch old Lucide names ([#525](https://github.com/lifekit-hq/lifekit-common/issues/525)) ([1049f8a](https://github.com/lifekit-hq/lifekit-common/commit/1049f8a494e0d2478d6804e5e69aaa191c81b251))
+* **ui:** draw the bottom sheet on the drawer's shell so the route scan reads it clean ([#526](https://github.com/lifekit-hq/lifekit-common/issues/526)) ([6d4735f](https://github.com/lifekit-hq/lifekit-common/commit/6d4735f7b4efd61aeaa412e5ee30201e6b824957))
+* **ui:** keep a list card's rounded corners whole under swipe rows ([#524](https://github.com/lifekit-hq/lifekit-common/issues/524)) ([3e77714](https://github.com/lifekit-hq/lifekit-common/commit/3e77714355bdc23f00b41a70842368b41f0a507e))
+* **ui:** make the drawer a modal dialog with a focus trap ([#529](https://github.com/lifekit-hq/lifekit-common/issues/529)) ([751a18e](https://github.com/lifekit-hq/lifekit-common/commit/751a18ecf2357bb061c3955ff3ef526a7cc245c9))
+
 ## [7.4.0](https://github.com/lifekit-hq/lifekit-common/compare/v7.3.2...v7.4.0) (2026-12-30)
 
 
