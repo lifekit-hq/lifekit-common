@@ -1,6 +1,8 @@
 node_modules/
 dist/
 storybook-static/
+# Storybook's project record, written beside the config on each run; not committed.
+storybook.lock
 coverage/
 .angular/
 out-tsc/
