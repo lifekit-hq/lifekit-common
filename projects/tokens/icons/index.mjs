@@ -7,10 +7,17 @@
  * source and reports each quoted PascalCase string that is a Lucide icon name and is in neither set.
  * No browser, no Lucide install: the Lucide catalog ships beside the subset.
  *
+ * Lucide's old names (`CheckCircle2`, renamed `CircleCheck`) render empty too unless the subset or
+ * the app registers them under that name. Several are also ordinary words (`'Home'` is a key,
+ * `'Edit'` a label), so an old name counts only as the value of an icon key or attribute: one whose
+ * name contains `icon` (`icon="CheckCircle2"`, `[icon]="'AlertCircle'"`, `leadingIcon: 'Edit'`), or
+ * `name=` (`<cmn-icon name="Home">`).
+ *
  * Reported (`rule`):
  *
  *   missing-icon        a Lucide icon name the app uses, outside the subset and the app's own
- *                       `provideLucideIcons` / `new LucideIconProvider` registrations
+ *                       `provideLucideIcons` / `new LucideIconProvider` registrations, or an old
+ *                       Lucide name given to an icon key or attribute and registered nowhere
  *   registration        a registration this scan cannot read (a spread, a computed key, or a
  *                       value that is not an object literal), so the names it registers are unknown
  */
@@ -19,7 +26,7 @@ import {extname, join, relative, sep} from 'node:path';
 
 import {lineAt, maskComments} from '../drift/source.mjs';
 
-const {subset, catalog} = JSON.parse(
+const {subset, catalog, renamed} = JSON.parse(
   readFileSync(new URL('./lucide-icons.json', import.meta.url), 'utf8')
 );
 
@@ -27,15 +34,27 @@ export const ICON_RULES = ['missing-icon', 'registration'];
 /** The Lucide icons `<cmn-icon>` renders without the app registering anything. */
 export const ICON_SUBSET = new Set(subset);
 const CATALOG = new Set(catalog);
+/** Lucide's old icon names, each with the current name of the icon it draws. */
+const RENAMED = new Map(Object.entries(renamed));
 
 const SCANNED = new Set(['.ts', '.tsx', '.html']);
 const SKIPPED_FILE = /\.(?:spec|test|stories)\.[cm]?[jt]sx?$|\.d\.ts$/;
 const SKIPPED_DIR = new Set(['node_modules', 'dist', 'storybook-static', 'coverage']);
 const QUOTED_PASCAL = /(['"`])([A-Z][A-Za-z0-9]*)\1/g;
+/** The key or attribute a value on this line is given to: `icon: `, `name=`, `[icon]="`. */
+const KEY_BEFORE = /([A-Za-z_$][\w$-]*)\]?\s*([:=])\s*"?$/;
 const REGISTRATION = /\b(?:provideLucideIcons|LucideIconProvider)\s*\(/g;
 const ENTRY_KEY = /^(?:([A-Za-z_$][\w$]*)|'([^']+)'|"([^"]+)")\s*(?::|$)/;
 const OPENERS = {'(': ')', '[': ']', '{': '}'};
 const CLOSERS = new Set(Object.values(OPENERS));
+
+/** Whether the quoted string at `offset` is the value of an icon key or a `name=` attribute. */
+function isIconValue(code, offset) {
+  const before = KEY_BEFORE.exec(code.slice(code.lastIndexOf('\n', offset - 1) + 1, offset));
+  if (!before) return false;
+  const [, key, sign] = before;
+  return /icon/i.test(key) || (key === 'name' && sign === '=');
+}
 
 /** HTML comments blanked, newlines kept, so offsets and line numbers survive. */
 const maskHtmlComments = text => text.replace(/<!--[\s\S]*?-->/g, c => c.replace(/[^\n]/g, ' '));
@@ -118,7 +137,10 @@ export function scanIcons(file, text) {
   const code = masked(file, text);
   const used = [];
   for (const match of code.matchAll(QUOTED_PASCAL)) {
-    if (CATALOG.has(match[2])) used.push({name: match[2], offset: match.index});
+    const name = match[2];
+    if (CATALOG.has(name) || (RENAMED.has(name) && isIconValue(code, match.index))) {
+      used.push({name, offset: match.index});
+    }
   }
   const registered = [];
   const unreadable = [];
@@ -169,6 +191,9 @@ export function checkIcons(paths, {cwd = process.cwd()} = {}) {
     }
   }
   const registered = new Set(scanned.flatMap(file => file.registered));
+  const renders = name => ICON_SUBSET.has(name) || registered.has(name);
+  const fix = name =>
+    `register it with provideLucideIcons({${name}}), or add it to scripts/icon-set/consumers.json in lifekit-common`;
   const findings = [];
   for (const {shown, used, unreadable} of scanned) {
     for (const {line} of unreadable) {
@@ -182,13 +207,16 @@ export function checkIcons(paths, {cwd = process.cwd()} = {}) {
     }
     const seen = new Set();
     for (const {name, line} of used) {
-      if (ICON_SUBSET.has(name) || registered.has(name) || seen.has(`${name}|${line}`)) continue;
+      if (renders(name) || seen.has(`${name}|${line}`)) continue;
       seen.add(`${name}|${line}`);
+      const current = RENAMED.get(name);
       findings.push({
         file: shown,
         line,
         rule: 'missing-icon',
-        message: `"${name}" is a Lucide icon outside the <cmn-icon> subset and this app's provideLucideIcons registrations, so it renders empty: register it with provideLucideIcons({${name}}), or add it to scripts/icon-set/consumers.json in lifekit-common`,
+        message: current
+          ? `"${name}" is Lucide's old name for "${current}", outside the <cmn-icon> subset and this app's provideLucideIcons registrations, so it renders empty: use "${current}"${renders(current) ? ', which renders' : `, and ${fix(current)}`}`
+          : `"${name}" is a Lucide icon outside the <cmn-icon> subset and this app's provideLucideIcons registrations, so it renders empty: ${fix(name)}`,
       });
     }
   }

@@ -127,6 +127,28 @@ describe('IconComponent', () => {
     expect((fixture.nativeElement as HTMLElement).querySelector('lucide-icon svg')).not.toBeNull();
   });
 
+  it.each(['CheckCircle2', 'SearchX', 'Shield'])(
+    'draws %s, which finance-sentry names, with nothing registered by the app',
+    name => {
+      fixture.componentRef.setInput('name', name);
+      fixture.detectChanges();
+      expect(
+        (fixture.nativeElement as HTMLElement).querySelector('lucide-icon svg')
+      ).not.toBeNull();
+    }
+  );
+
+  it("draws Lucide's old name CheckCircle2 as the icon it was renamed to, CircleCheck", () => {
+    const drawn = (name: string): string => {
+      const icon = TestBed.createComponent(IconComponent);
+      icon.componentRef.setInput('name', name);
+      icon.detectChanges();
+      return (icon.nativeElement as HTMLElement).querySelector('lucide-icon svg')?.innerHTML ?? '';
+    };
+    expect(drawn('CheckCircle2')).not.toBe('');
+    expect(drawn('CheckCircle2')).toBe(drawn('CircleCheck'));
+  });
+
   it('leaves a real Lucide icon outside the subset unrendered instead of throwing', () => {
     expect('Anvil' in CMN_LUCIDE_ICONS).toBe(false);
     expect('Anvil' in icons).toBe(true);

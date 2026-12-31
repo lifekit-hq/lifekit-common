@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
-import {mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
+import {mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
-import {join} from 'node:path';
+import {join, relative} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {afterEach, beforeEach, describe, it} from 'node:test';
 
@@ -12,15 +12,19 @@ const BIN = fileURLToPath(new URL('../bin/lifekit-chrome-check.mjs', import.meta
 const UI_ICON_SET = fileURLToPath(
   new URL('../../ui/src/lib/components/icon/lucide-icon-set.ts', import.meta.url)
 );
+const PROJECTS = fileURLToPath(new URL('../../', import.meta.url));
 
 // Outside the subset today; if a library change ever adds one, pick another.
 const OUTSIDE = ['Anchor', 'Rocket'];
+// Lucide's old names for OctagonAlert, which is outside the subset, and CircleAlert, which is in it.
+const OLD_OUTSIDE = 'AlertOctagon';
+const OLD_OF_SUBSET = 'AlertCircle';
 
 describe('the shipped subset', () => {
   it('is the one <cmn-icon> registers, and holds the icons basket was missing', () => {
-    const registered = [...readFileSync(UI_ICON_SET, 'utf8').matchAll(/^ {2}(\w+),$/gm)].map(
-      m => m[1]
-    );
+    const registered = [
+      ...readFileSync(UI_ICON_SET, 'utf8').matchAll(/^ {2}(\w+)(?:: \w+)?,$/gm),
+    ].map(m => m[1]);
     assert.deepEqual([...ICON_SUBSET].sort(), [...new Set(registered)].sort());
     for (const name of ['BadgePercent', 'WalletCards', 'Maximize2']) {
       assert.ok(ICON_SUBSET.has(name), name);
@@ -28,7 +32,33 @@ describe('the shipped subset', () => {
   });
 
   it('leaves the icons these tests rely on outside it', () => {
-    for (const name of OUTSIDE) assert.ok(!ICON_SUBSET.has(name), name);
+    for (const name of [...OUTSIDE, OLD_OUTSIDE, OLD_OF_SUBSET, 'OctagonAlert']) {
+      assert.ok(!ICON_SUBSET.has(name), name);
+    }
+    assert.ok(ICON_SUBSET.has('CircleAlert'));
+  });
+});
+
+describe("the library's own sources", () => {
+  // The generator's sources: every non-spec .ts under projects/ui/src and projects/core/src,
+  // stories included, since the hosted Storybook is what the apps copy icon names from.
+  const sources = dir =>
+    readdirSync(dir, {withFileTypes: true}).flatMap(entry => {
+      const full = join(dir, entry.name);
+      if (entry.isDirectory()) return sources(full);
+      return entry.name.endsWith('.ts') && !entry.name.endsWith('.spec.ts') ? [full] : [];
+    });
+
+  it('give <cmn-icon> only names it draws', () => {
+    const blank = [];
+    for (const root of ['ui/src', 'core/src']) {
+      for (const file of sources(join(PROJECTS, root))) {
+        for (const {name, line} of scanIcons(file, readFileSync(file, 'utf8')).used) {
+          if (!ICON_SUBSET.has(name)) blank.push(`${relative(PROJECTS, file)}:${line} ${name}`);
+        }
+      }
+    }
+    assert.deepEqual(blank, []);
   });
 });
 
@@ -72,6 +102,36 @@ describe('scanIcons', () => {
     );
     assert.deepEqual(provider.registered, [OUTSIDE[0]]);
     assert.deepEqual(provider.unreadable, []);
+  });
+
+  it("counts Lucide's old names given to an icon key or a name attribute", () => {
+    const lines = [
+      `<cmn-empty-state icon="${OLD_OUTSIDE}" />`,
+      `<cmn-button [icon]="'${OLD_OUTSIDE}'" />`,
+      `<cmn-icon name="${OLD_OUTSIDE}" size="md" />`,
+      `const meta = {icon: '${OLD_OUTSIDE}', label: 'Policy'};`,
+      `const action = {leadingIcon: '${OLD_OUTSIDE}'};`,
+    ];
+    for (const line of lines) {
+      assert.deepEqual(scanIcons('a.ts', line).used, [{name: OLD_OUTSIDE, line: 1}], line);
+    }
+  });
+
+  it("leaves Lucide's old names alone where they are words: keys, labels, titles", () => {
+    const {used} = scanIcons(
+      'a.ts',
+      [
+        "case 'Home':",
+        "if (event.key === 'Home') {}",
+        "{id: 'edit', label: 'Edit', icon: 'Pencil'},",
+        "{title: 'Home', name: 'Home'},",
+        `<cmn-button icon="Pencil" ariaLabel="Edit" />`,
+      ].join('\n')
+    );
+    assert.deepEqual(used, [
+      {name: 'Pencil', line: 3},
+      {name: 'Pencil', line: 5},
+    ]);
   });
 
   it('flags a registration it cannot read', () => {
@@ -124,6 +184,32 @@ describe('checkIcons', () => {
     const {findings} = app({
       'src/a.ts': `const tab = {icon: '${OUTSIDE[0]}'};`,
       'src/app.config.ts': `export const c = [provideLucideIcons({${OUTSIDE[0]}})];`,
+    });
+    assert.deepEqual(findings, []);
+  });
+
+  it('fails an old Lucide name the subset lacks, naming the icon it was renamed to', () => {
+    const {findings} = app({'src/a.html': `<cmn-empty-state\n  icon="${OLD_OUTSIDE}"\n/>`});
+    assert.deepEqual(
+      findings.map(f => `${f.file}:${f.line} ${f.rule}`),
+      ['src/a.html:2 missing-icon']
+    );
+    assert.match(findings[0].message, /"AlertOctagon" is Lucide's old name for "OctagonAlert"/);
+    assert.match(findings[0].message, /provideLucideIcons\(\{OctagonAlert\}\)/);
+  });
+
+  it('points an old name at its current one when that one renders', () => {
+    const {findings} = app({'src/a.html': `<cmn-icon name="${OLD_OF_SUBSET}" />`});
+    assert.equal(findings.length, 1);
+    assert.match(findings[0].message, /: use "CircleAlert", which renders$/);
+  });
+
+  it('passes an old name the subset or the app registers', () => {
+    const {findings} = app({
+      // finance-sentry's Alerts empty state names CheckCircle2, which the subset registers.
+      'src/alerts.component.html': `<cmn-empty-state\n  icon="CheckCircle2"\n  iconClass="text-status-success"\n/>`,
+      'src/b.html': `<cmn-empty-state icon="${OLD_OUTSIDE}" />`,
+      'src/app.config.ts': `export const c = [provideLucideIcons({${OLD_OUTSIDE}})];`,
     });
     assert.deepEqual(findings, []);
   });

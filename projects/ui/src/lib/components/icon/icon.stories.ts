@@ -81,7 +81,7 @@ export const CommonIcons: Story = {
   render: () => ({
     template: `
       <div class="flex items-center gap-cmn-4 flex-wrap">
-        <cmn-icon name="Home" size="md" />
+        <cmn-icon name="House" size="md" />
         <cmn-icon name="User" size="md" />
         <cmn-icon name="Settings" size="md" />
         <cmn-icon name="Bell" size="md" />
