@@ -136,7 +136,7 @@ Counts are a point-in-time measurement; re-measure before relying on them for a 
 | description-list    | new (added for key-value data, #198); fs 0 · dash 0                             | templated   | keep-own        | Label and value pairs as `<dl>`/`<dt>`/`<dd>`; items capture their projected value as a template the list draws into each `<dd>`, so no wrapper element breaks `<dl>` content rules                                                                   |
 | disclosure-row      | fs 2 · dash 0                                                                   | templated   | keep-own        | Named `ng-content` slots (status/actions) with a toggle button (`aria-expanded`); institution+amount is a finance-domain pattern; reasonable Lit target later once slot API is stable                                                                 |
 | donut-chart         | fs 3 · dash 0                                                                   | simple-leaf | element-rewrite | charts-core Lit path; chrome/legend variants map to attributes and slots                                                                                                                                                                              |
-| drawer              | fs 0 · dash 0                                                                   | templated   | keep-own        | CDK portal + entering/open/closing state machine + `beforeClose$` subscription; a11y focus management via CDK; see §"Expensive components"                                                                                                            |
+| drawer              | fs 0 · dash 0                                                                   | templated   | keep-own        | Extends `CdkDialogContainer`, opened as a CDK Dialog: `role=dialog`, `aria-modal`, focus trap and return, page hidden from AT; entering/open/closing state machine; see §"Expensive components"                                                       |
 | empty-state         | fs 20 · dash 3                                                                  | simple-leaf | element-rewrite | Icon + required title and body + a `first-use`/`no-results`/`error` kind + optional primary and secondary actions (built-in buttons or `[cta]`/`[secondary]` slots); no state of its own                                                              |
 | error-summary       | new (added for guardrail V2, #188); fs 0 · dash 0                               | interactive | keep-own        | Lists the errors its `cmn-form-field`s show, each linking to its field, and moves focus to the summary on a submit with errors; reads fields through a root registry keyed by the form directive, so Angular-only; no Lit twin                        |
 | filter-bar          | new (added for the phone list standard); fs 0 · dash 0                          | interactive | keep-own        | Search row plus a Filters button that opens a consumer `cmnFilterBarSheet` template through `CmnDrawerService` (bottom sheet on a phone, side drawer from `md`); removable applied-filter chips; drawer/overlay behaviour                             |
@@ -263,17 +263,23 @@ bundle cost and its own theming layer. The CDK extension model is the correct fo
 
 ### drawer
 
-**What it does today:** `CmnDrawerContainerComponent` uses `CdkPortalOutlet` to render drawer
-content into a slide-in panel. Manages an `entering → open → closing` state machine via
-`requestAnimationFrame`, reacts to `drawerRef.beforeClose$` to trigger the CSS closing state
-before the overlay is removed. Title is a `signal()` set by the opening call. Below `md` it opens
-as a bottom sheet (drag handle with drag-to-dismiss, 90dvh max height, safe-area padding) and
-re-lays out if the viewport crosses `md` while open; `mode` pins the side panel or the sheet.
+**What it does today:** `CmnDrawerService` opens the drawer as a CDK Dialog whose container,
+`CmnDrawerContainerComponent`, extends `CdkDialogContainer`, so a drawer is a modal dialog: it
+carries `role="dialog"` and `aria-modal="true"`, is named by its title, takes focus when it opens,
+keeps Tab inside it, gives focus back to the opener when it closes, and hides the page behind it
+from assistive technology. CDK keeps one record of open dialogs for drawers and `cmn-dialog`
+alike, so a confirm opened over a drawer leaves the page hidden when it closes. The container
+manages an `entering → open → closing` state machine via `requestAnimationFrame` and reacts to
+`drawerRef.beforeClose$` to trigger the CSS closing state; the ref disposes the overlay after the
+exit, which closes the CDK dialog with it. Title is a `signal()` set by the opening call. Below
+`md` it opens as a bottom sheet (drag handle with drag-to-dismiss, 90dvh max height, safe-area
+padding) and re-lays out if the viewport crosses `md` while open; `mode` pins the side panel or
+the sheet.
 
-**Verdict: keep-own.** CDK Portal handles overlay rendering; the container adds the animation
-state machine and token-based chrome. ng-zorro's `nz-drawer` would again bring its own
-stylesheet and theming layer. The CDK-backed pattern is correct and consistent with how
-`dialog` is built.
+**Verdict: keep-own.** CDK Dialog handles the overlay, focus and modal semantics; the container
+adds the animation state machine and token-based chrome. ng-zorro's `nz-drawer` would again bring
+its own stylesheet and theming layer. The CDK-backed pattern is correct and the same one `dialog`
+is built on.
 
 ---
 

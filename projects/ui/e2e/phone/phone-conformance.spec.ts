@@ -513,7 +513,7 @@ for (const size of NOTICE_WIDTHS) {
     test('floating action | visible, then hidden while a sheet is open', async ({page}) => {
       await open(page, layoutStory('phone-overlay-sheet-open'));
       await page.waitForSelector('cmn-drawer-container', {state: 'visible'});
-      await expect(page.getByRole('button', {name: 'Ask Ledger'})).toBeHidden();
+      await expect(page.getByLabel('Ask Ledger')).toBeHidden();
     });
 
     test('floating action | shown with no sheet open', async ({page}) => {

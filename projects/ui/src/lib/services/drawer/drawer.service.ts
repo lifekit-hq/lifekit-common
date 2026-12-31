@@ -1,7 +1,8 @@
+import {Dialog} from '@angular/cdk/dialog';
 import {BreakpointObserver} from '@angular/cdk/layout';
 import {Overlay, type OverlayRef, type PositionStrategy} from '@angular/cdk/overlay';
-import {ComponentPortal, type ComponentType} from '@angular/cdk/portal';
-import {computed, inject, Injectable, Injector, signal} from '@angular/core';
+import {type ComponentType} from '@angular/cdk/portal';
+import {computed, inject, Injectable, signal} from '@angular/core';
 import {distinctUntilChanged, map, skip, startWith, takeUntil} from 'rxjs';
 
 import {CMN_DRAWER_DATA, type CmnDrawerOpenConfig} from '../../components/drawer/drawer-config';
@@ -20,8 +21,8 @@ interface DrawerLayout {
 
 @Injectable({providedIn: 'root'})
 export class CmnDrawerService {
+  private readonly dialog = inject(Dialog);
   private readonly overlay = inject(Overlay);
-  private readonly injector = inject(Injector);
   private readonly breakpoints = inject(BreakpointObserver);
   private readonly openSheets = signal(0);
 
@@ -40,15 +41,36 @@ export class CmnDrawerService {
     const sheet =
       mode === 'sheet' || (mode === 'responsive' && !this.breakpoints.isMatched(CMN_MEDIA_MD));
 
-    const overlayRef = this.overlay.create({
+    const refProvider = {provide: CmnDrawerRef, useValue: drawerRef};
+
+    // A drawer is a modal dialog. CDK's dialog traps focus in it, moves focus in when it opens and
+    // back to the opener when it closes, and hides the page behind it from assistive technology,
+    // keeping that one record across every open drawer and cmn-dialog.
+    const dialogRef = this.dialog.open<R, D, C>(component, {
       ...this.layout(config, sheet),
       hasBackdrop: true,
       backdropClass: 'cmn-drawer-backdrop',
       panelClass: sheet ? ['cmn-drawer-panel', SHEET_PANEL_CLASS] : 'cmn-drawer-panel',
       scrollStrategy: this.overlay.scrollStrategies.block(),
+      ariaModal: true,
+      // The drawer itself takes focus, as a bottom sheet does: its title is read first, and content
+      // that focuses one of its own fields keeps that focus.
+      autoFocus: 'dialog',
+      // CDK would remove the drawer at once on Escape or a scrim click; the ref closes it after its
+      // exit animation instead (below).
+      disableClose: true,
+      // CDK would remove the drawer on a history change, skipping its exit animation; the code that
+      // opened it decides when it closes.
+      closeOnNavigation: false,
+      container: {type: CmnDrawerContainerComponent, providers: () => [refProvider]},
+      providers: [refProvider, {provide: CMN_DRAWER_DATA, useValue: config.data ?? null}],
     });
 
-    drawerRef.overlayRef = overlayRef;
+    // The ref disposes the overlay, which closes the CDK dialog with it.
+    drawerRef.overlayRef = dialogRef.overlayRef;
+    // CDK closes a drawer by itself only when told to, as by `Dialog.closeAll()`. The ref still
+    // reports that close, so `afterClosed` fires and `sheetOpen` stops counting it.
+    dialogRef.closed.subscribe(() => drawerRef.close());
 
     let counted = sheet;
     if (counted) {
@@ -62,36 +84,22 @@ export class CmnDrawerService {
     };
     drawerRef.beforeClose$.subscribe({complete: () => setCounted(false)});
 
-    overlayRef.backdropClick().subscribe(() => {
+    dialogRef.backdropClick.subscribe(() => {
       if (!config.disableClose) {
         drawerRef.close();
       }
     });
 
-    overlayRef.keydownEvents().subscribe(e => {
+    dialogRef.keydownEvents.subscribe(e => {
       if (e.key === 'Escape' && !config.disableClose) {
         drawerRef.close();
       }
     });
 
-    const childInjector = Injector.create({
-      providers: [
-        {provide: CmnDrawerRef, useValue: drawerRef},
-        {provide: CMN_DRAWER_DATA, useValue: config.data ?? null},
-      ],
-      parent: this.injector,
-    });
-
-    const containerPortal = new ComponentPortal(CmnDrawerContainerComponent, null, childInjector);
-    const containerRef = overlayRef.attach(containerPortal);
-
-    containerRef.instance.title.set(config.title ?? '');
-    containerRef.instance.sheet.set(sheet);
-    containerRef.instance.disableClose.set(config.disableClose ?? false);
-    containerRef.changeDetectorRef.detectChanges();
-
-    const contentPortal = new ComponentPortal(component, null, childInjector);
-    containerRef.instance.portalOutlet().attach(contentPortal);
+    const container = dialogRef.containerInstance as CmnDrawerContainerComponent;
+    container.title.set(config.title ?? '');
+    container.sheet.set(sheet);
+    container.disableClose.set(config.disableClose ?? false);
 
     if (mode === 'responsive') {
       // Re-lay out an open drawer when the viewport crosses `md` (rotation, resize).
@@ -105,10 +113,9 @@ export class CmnDrawerService {
           takeUntil(drawerRef.beforeClose$)
         )
         .subscribe(isSheet => {
-          this.applyLayout(overlayRef, config, isSheet);
+          this.applyLayout(dialogRef.overlayRef, config, isSheet);
           setCounted(isSheet);
-          containerRef.instance.sheet.set(isSheet);
-          containerRef.changeDetectorRef.detectChanges();
+          container.sheet.set(isSheet);
         });
     }
 
